@@ -1,10 +1,9 @@
 use crate::application::dtos::order::order_dto::OrderSummaryDto;
-use crate::domain::entities::order::order::OrderStatus;
-use crate::domain::shared::errors::DomainError;
+use crate::domain::shared::errors::OrderError;
 use crate::presentation::i18n::en::OrderMessages;
 
-pub fn localized_error<'a>(msg: &'a OrderMessages, err: &'a DomainError) -> &'a str {
-    msg.error_message(&err.code).unwrap_or(err.message.as_str())
+pub fn localized_error<'a>(msg: &OrderMessages, err: &'a OrderError) -> &'a str {
+    msg.error_message(err.code()).unwrap_or(err.message())
 }
 
 pub fn escape_html(text: &str) -> String {
@@ -23,12 +22,22 @@ pub fn layout(locale: &str, title: &str, content: &str) -> String {
     )
 }
 
-pub fn render_create_order_page(error: Option<&DomainError>, msg: &OrderMessages) -> String {
+fn render_line_row() -> String {
+    r#"<div class="order-line">
+  <input name="productId" placeholder="Product ID" />
+  <input name="quantity" type="number" value="1" />
+  <input name="unitAmount" type="number" value="1000" />
+  <select name="currency"><option value="JPY">JPY</option><option value="USD">USD</option></select>
+</div>"#
+        .to_string()
+}
+
+pub fn render_create_order_page(error: Option<&OrderError>, msg: &OrderMessages) -> String {
     let banner = match error {
-        Some(e) => format!(
+        Some(err) => format!(
             "<div data-testid='error-banner'>{}: {}</div>",
-            escape_html(&e.code),
-            escape_html(localized_error(msg, e))
+            escape_html(err.code()),
+            escape_html(localized_error(msg, err))
         ),
         None => String::new(),
     };
@@ -40,14 +49,24 @@ pub fn render_create_order_page(error: Option<&DomainError>, msg: &OrderMessages
 <form method="POST" action="/orders">
   <input name="orderId" placeholder="Order ID" />
   <input name="customerId" placeholder="Customer ID" />
-  <input name="productId" placeholder="Product ID" />
-  <input name="quantity" type="number" value="1" />
-  <input name="unitAmount" type="number" value="1000" />
-  <select name="currency"><option value="JPY">JPY</option><option value="USD">USD</option></select>
+  <div id="order-lines">{}</div>
+  <button type="button" data-testid="add-line-btn" onclick="addOrderLine()">Add line</button>
   <button type="submit" data-testid="place-order-btn">{}</button>
-</form>"#,
+</form>
+<script>
+function addOrderLine() {{
+  var container = document.getElementById("order-lines");
+  if (container.querySelectorAll(".order-line").length >= 5) return;
+  var row = container.querySelector(".order-line").cloneNode(true);
+  row.querySelectorAll("input").forEach(function (input) {{
+    input.value = input.type === "number" ? (input.name === "quantity" ? "1" : "1000") : "";
+  }});
+  container.appendChild(row);
+}}
+</script>"#,
             escape_html(msg.place_order_title),
             banner,
+            render_line_row(),
             escape_html(msg.place_order_button)
         ),
     )
@@ -55,41 +74,33 @@ pub fn render_create_order_page(error: Option<&DomainError>, msg: &OrderMessages
 
 pub fn render_order_detail_page(
     order: &OrderSummaryDto,
-    error: Option<&DomainError>,
+    error: Option<&OrderError>,
     msg: &OrderMessages,
 ) -> String {
     let banner = match error {
-        Some(e) => format!(
+        Some(err) => format!(
             "<div data-testid='error-banner'>{}: {}</div>",
-            escape_html(&e.code),
-            escape_html(localized_error(msg, e))
+            escape_html(err.code()),
+            escape_html(localized_error(msg, err))
         ),
         None => String::new(),
     };
     let rows: String = order
         .lines
         .iter()
-        .map(|l| {
+        .map(|line| {
             format!(
                 "<tr><td>{}</td><td>{}</td><td>{} {}</td></tr>",
-                escape_html(&l.product_id),
-                l.quantity,
-                l.unit_price.amount,
-                l.unit_price.currency.as_str()
+                escape_html(&line.product_id),
+                line.quantity,
+                line.unit_price.amount(),
+                line.unit_price.currency().as_str()
             )
         })
         .collect();
-    let confirm_disabled = if order.status == OrderStatus::Draft {
-        ""
-    } else {
-        " disabled"
-    };
-    let cancel_disabled = if order.status == OrderStatus::Cancelled {
-        " disabled"
-    } else {
-        ""
-    };
-    let oid = escape_html(&order.order_id);
+    let confirm_disabled = if order.can_confirm { "" } else { " disabled" };
+    let cancel_disabled = if order.can_cancel { "" } else { " disabled" };
+    let order_id = escape_html(&order.order_id);
     layout(
         msg.locale,
         &format!("{} {}", msg.order_prefix, order.order_id),
@@ -102,20 +113,20 @@ pub fn render_order_detail_page(
 <form method="POST" action="/orders/{}/confirm"><button type="submit" data-testid="confirm-btn"{}>{}</button></form>
 <form method="POST" action="/orders/{}/cancel"><button type="submit" data-testid="cancel-btn"{}>{}</button></form>"#,
             escape_html(msg.order_prefix),
-            oid,
+            order_id,
             banner,
             escape_html(msg.customer_label),
             escape_html(&order.customer_id),
             escape_html(msg.status_label),
             order.status.as_str(),
             escape_html(msg.total_label),
-            order.total.amount,
-            order.total.currency.as_str(),
+            order.total.amount(),
+            order.total.currency().as_str(),
             rows,
-            oid,
+            order_id,
             confirm_disabled,
             escape_html(msg.confirm_button),
-            oid,
+            order_id,
             cancel_disabled,
             escape_html(msg.cancel_button)
         ),

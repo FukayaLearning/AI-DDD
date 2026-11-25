@@ -95,9 +95,14 @@ try {
       const loaded = waitLoad();
       await send("Runtime.evaluate", { expression: `(() => { document.querySelector(${JSON.stringify(act.selector)}).click(); })()`, returnByValue: true }, sessionId);
       await loaded;
+    } else if (act.type === "clickNowait") {
+      await send("Runtime.evaluate", { expression: `(() => { document.querySelector(${JSON.stringify(act.selector)}).click(); })()`, returnByValue: true }, sessionId);
     } else if (act.type === "assertText") {
       const res = await send("Runtime.evaluate", { expression: `document.querySelector(${JSON.stringify(act.selector)})?.textContent ?? null`, returnByValue: true }, sessionId);
       assert.equal(res.result?.value ?? null, act.expected);
+    } else if (act.type === "assertContains") {
+      const res = await send("Runtime.evaluate", { expression: `document.querySelector(${JSON.stringify(act.selector)})?.textContent ?? ""`, returnByValue: true }, sessionId);
+      assert.ok(String(res.result?.value ?? "").includes(act.expected), `expected text to contain ${JSON.stringify(act.expected)}, got ${JSON.stringify(res.result?.value)}`);
     } else if (act.type === "assertDisabled") {
       const res = await send("Runtime.evaluate", { expression: `Boolean(document.querySelector(${JSON.stringify(act.selector)})?.disabled)`, returnByValue: true }, sessionId);
       assert.equal(Boolean(res.result?.value), act.expected);
