@@ -45,5 +45,7 @@ var EnMessages = OrderMessages{
 		"INSUFFICIENT_STOCK":   "Insufficient stock",
 		"PAYMENT_DECLINED":     "Payment was declined",
 		"EXTERNAL_TIMEOUT":     "External service is unavailable",
+		"EVENT_PUBLISH_FAILED": "Failed to publish domain events",
+		"CONFLICT":             "Order was modified concurrently",
 	},
 }

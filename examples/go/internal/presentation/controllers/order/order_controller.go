@@ -9,10 +9,63 @@ import (
 	"strings"
 
 	orderdto "example.com/ordering-go/internal/application/dtos/order"
+	"example.com/ordering-go/internal/domain/shared"
 	sharedvo "example.com/ordering-go/internal/domain/value_objects/shared"
 	"example.com/ordering-go/internal/presentation/i18n"
 	orderview "example.com/ordering-go/internal/presentation/views/order"
 )
+
+func orderErrorPtr(err shared.OrderError) *shared.OrderError {
+	return &err
+}
+
+func parseLines(form url.Values) []orderdto.PlaceOrderLineInput {
+	productIds := form["productId"]
+	quantities := form["quantity"]
+	unitAmounts := form["unitAmount"]
+	currencies := form["currency"]
+	count := 0
+	for _, length := range []int{len(productIds), len(quantities), len(unitAmounts), len(currencies)} {
+		if length > count {
+			count = length
+		}
+	}
+	lines := make([]orderdto.PlaceOrderLineInput, 0, count)
+	for i := 0; i < count; i++ {
+		productId := ""
+		if i < len(productIds) {
+			productId = productIds[i]
+		}
+		quantity := 0
+		if i < len(quantities) {
+			if parsed, err := strconv.Atoi(quantities[i]); err == nil {
+				quantity = parsed
+			}
+		}
+		unitAmount := int64(-1)
+		if i < len(unitAmounts) {
+			if parsed, err := strconv.ParseInt(unitAmounts[i], 10, 64); err == nil {
+				unitAmount = parsed
+			}
+		}
+		currency := sharedvo.Currency("")
+		if i < len(currencies) {
+			currency = sharedvo.Currency(currencies[i])
+		}
+		lines = append(lines, orderdto.PlaceOrderLineInput{
+			ProductId:  productId,
+			Quantity:   quantity,
+			UnitAmount: unitAmount,
+			Currency:   currency,
+		})
+	}
+	return lines
+}
+
+func renderNotFound(w http.ResponseWriter, msg i18n.OrderMessages) {
+	w.WriteHeader(http.StatusNotFound)
+	_, _ = w.Write([]byte(orderview.RenderLayout(msg.Locale, msg.NotFoundTitle, fmt.Sprintf("<p data-testid='not-found'>%s</p>", html.EscapeString(msg.NotFoundBody)))))
+}
 
 // @implements REQ-ORD-004
 func NewOrderWebHandler(useCases orderdto.OrderUseCases, msg i18n.OrderMessages) http.Handler {
@@ -36,25 +89,22 @@ func NewOrderWebHandler(useCases orderdto.OrderUseCases, msg i18n.OrderMessages)
 				_, _ = w.Write([]byte(orderview.RenderOrderDetailPage(res.Value, nil, msg)))
 				return
 			}
-			w.WriteHeader(http.StatusNotFound)
-			_, _ = w.Write([]byte(orderview.RenderLayout(msg.Locale, msg.NotFoundTitle, fmt.Sprintf("<p data-testid='not-found'>%s</p>", html.EscapeString(msg.NotFoundBody)))))
+			renderNotFound(w, msg)
 			return
 		}
 
 		if r.Method == http.MethodPost {
 			if r.URL.Path == "/orders" {
-				_ = r.ParseForm()
-				qty, _ := strconv.Atoi(r.FormValue("quantity"))
-				amt, _ := strconv.ParseInt(r.FormValue("unitAmount"), 10, 64)
+				if err := r.ParseForm(); err != nil {
+					parseErr := shared.NewOrderErrorFromDomain(shared.NewDomainError("EMPTY_ORDER_LINES", "Malformed form data"))
+					w.WriteHeader(http.StatusUnprocessableEntity)
+					_, _ = w.Write([]byte(orderview.RenderCreateOrderPage(orderErrorPtr(parseErr), msg)))
+					return
+				}
 				res := useCases.PlaceOrder(orderdto.PlaceOrderCommand{
 					OrderId:    r.FormValue("orderId"),
 					CustomerId: r.FormValue("customerId"),
-					Lines: []orderdto.PlaceOrderLineInput{{
-						ProductId:  r.FormValue("productId"),
-						Quantity:   qty,
-						UnitAmount: amt,
-						Currency:   sharedvo.Currency(r.FormValue("currency")),
-					}},
+					Lines:      parseLines(r.Form),
 				})
 				if !res.Ok {
 					w.WriteHeader(http.StatusUnprocessableEntity)
@@ -105,7 +155,6 @@ func NewOrderWebHandler(useCases orderdto.OrderUseCases, msg i18n.OrderMessages)
 			}
 		}
 
-		w.WriteHeader(http.StatusNotFound)
-		_, _ = w.Write([]byte(orderview.RenderLayout(msg.Locale, msg.NotFoundTitle, fmt.Sprintf("<p data-testid='not-found'>%s</p>", html.EscapeString(msg.NotFoundBody)))))
+		renderNotFound(w, msg)
 	})
 }
