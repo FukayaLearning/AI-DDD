@@ -1,10 +1,24 @@
 # Tasks
 
-- [x] 1.1 Sync `docs/domain/ubiquitous-language.md` and `docs/domain/context-map.md`
-- [x] 1.2 Implement Domain Value Objects, Aggregate, Events, Ports, and unit tests
-- [x] 2.1 Implement pure `order_mapper` and unit tests
+## 1. Strategic Docs & Domain Layer TDD (100% C1)
+
+- [x] 1.1 Sync `docs/domain/ubiquitous-language.md` and `docs/domain/context-map.md`, including Core Domain / Generic Subdomain / Shared Kernel decisions
+- [x] 1.2 Implement encapsulated Value Objects, `Order::create`/`Order::reconstitute`, identity equality, event pull/clear lifecycle, `DomainResult` totals, separated error types, `version`, and unit tests
+
+## 2. Infrastructure Layer 3-Part TDD (100% C1 outside `drivers/`)
+
+- [x] 2.1 Implement pure `order_mapper` (no event persistence) and unit tests
 - [x] 2.2 Implement branchless `kv_driver.rs` and `http_driver.rs` under `src/infrastructure/drivers/`
-- [x] 2.3 Implement `DriverOrderRepository`, `InventoryGateway`, `PaymentGateway`, and mock-driver unit tests
-- [x] 3.1 Implement `OrderApplicationService` and 1-to-1 OpenSpec scenario tests
-- [x] 4.1 Implement `order_web_server` and run Mock + Headless Chromium browser tests
-- [x] 5.1 Run `ai-ddd verify`, `cargo test --offline`, and binary integration test
+- [x] 2.3 Implement `DriverOrderRepository` (version conflict), `InventoryGateway` / `PaymentGateway` (reserve/release, charge/refund), `LoggingEventPublisher`, and mock-driver abnormal-path unit tests
+
+## 3. Application Layer Scenario TDD (100% C1)
+
+- [x] 3.1 Implement `OrderApplicationService`, `DomainEventPublisher` publication after save, compensation, post-transition aggregate use, and 1-to-1 OpenSpec scenario tests
+
+## 4. Presentation Layer Mock x Chromium Web UI TDD (100% C1)
+
+- [x] 4.1 Implement the Web UI server with `can_confirm`/`can_cancel`, safe input parsing, 1..5 line form, and run Mock + Headless Chromium browser tests across all UI branches
+
+## 5. Governance & Integration Verification
+
+- [x] 5.1 Run `ai-ddd verify`, `ai-ddd trace --check`, and binary process integration test
