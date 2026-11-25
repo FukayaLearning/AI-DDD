@@ -49,4 +49,4 @@
 - [x] 7.1 `README.md` のレイヤ構成・schema バージョン表記を実体（`version: 4`、`application/{services,ports,dtos}`、`infrastructure/{repositories,gateways,mappers,drivers}`）に合わせ、1 Repository = 1 Bounded Context がプラットフォーム規約である旨を明記する
 - [x] 7.2 4 言語のアーカイブ済み変更に `test-plan.md`、`REQ-`/`SCN-` ID、`i18n/ja/` を追補し、現行 schema v4 に適合させる（参照教材の整備であり、本番履歴の改変ではない）
 - [x] 7.3 各実装の `openspec/schemas/ddd-driven/` コピーをルートと同期し、`npm run verify:examples` でドリフトがないことを確認する
-- [ ] 7.4 `npm test` と `npm run verify:examples` を実行し、全スイート・全リファレンス実装・トレーサビリティ・翻訳検証がエラーなしで通過することを確認する
+- [x] 7.4 `npm test` と `npm run verify:examples` を実行し、全スイート・全リファレンス実装・トレーサビリティ・翻訳検証がエラーなしで通過することを確認する
