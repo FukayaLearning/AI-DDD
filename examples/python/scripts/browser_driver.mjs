@@ -115,6 +115,11 @@ try {
         returnByValue: true,
       }, sessionId);
       await loaded;
+    } else if (act.type === "clickNoWait") {
+      await send("Runtime.evaluate", {
+        expression: `(() => { document.querySelector(${JSON.stringify(act.selector)}).click(); })()`,
+        returnByValue: true,
+      }, sessionId);
     } else if (act.type === "assertText") {
       const res = await send("Runtime.evaluate", {
         expression: `document.querySelector(${JSON.stringify(act.selector)})?.textContent ?? null`,

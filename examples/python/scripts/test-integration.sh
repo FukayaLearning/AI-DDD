@@ -7,21 +7,29 @@ import json, os, pathlib, re, shutil, subprocess, tempfile, threading, time, url
 inv_mode = "ok"
 pay_mode = "ok"
 
+def respond(handler, status):
+    handler.send_response(status)
+    handler.end_headers()
+    try:
+        handler.wfile.write(b"{}")
+    except BrokenPipeError:
+        pass
+
 class InvHandler(BaseHTTPRequestHandler):
     def log_message(self, *args): pass
     def do_POST(self):
         if inv_mode == "short":
-            self.send_response(409); self.end_headers(); self.wfile.write(b"{}"); return
-        self.send_response(200); self.end_headers(); self.wfile.write(b"{}")
+            respond(self, 409); return
+        respond(self, 200)
 
 class PayHandler(BaseHTTPRequestHandler):
     def log_message(self, *args): pass
     def do_POST(self):
         if pay_mode == "declined":
-            self.send_response(402); self.end_headers(); self.wfile.write(b"{}"); return
+            respond(self, 402); return
         if pay_mode == "slow":
             time.sleep(0.5)
-        self.send_response(200); self.end_headers(); self.wfile.write(b"{}")
+        respond(self, 200)
 
 inv = HTTPServer(("127.0.0.1", 0), InvHandler)
 pay = HTTPServer(("127.0.0.1", 0), PayHandler)
@@ -65,11 +73,14 @@ try:
         "quantity": "2", "unitAmount": "1500", "currency": "JPY",
     })
     assert st == 200 and "Draft" in body and "3000 JPY" in body
+    assert json.loads((pathlib.Path(data_dir) / "ORD-INT-1.json").read_text())["version"] == 1
     st, body = http_req(f"{base_url}/orders/ORD-INT-1/confirm", "POST")
     assert st == 200 and "Confirmed" in body
+    assert json.loads((pathlib.Path(data_dir) / "ORD-INT-1.json").read_text())["version"] == 2
     st, body = http_req(f"{base_url}/orders/ORD-INT-1/cancel", "POST")
     assert st == 200 and "Cancelled" in body
     assert (pathlib.Path(data_dir) / "ORD-INT-1.json").exists()
+    assert json.loads((pathlib.Path(data_dir) / "ORD-INT-1.json").read_text())["version"] == 3
 
     # IT-ORD-003: Invalid state transition
     st, body = http_req(f"{base_url}/orders/ORD-INT-1/confirm", "POST")
@@ -147,7 +158,17 @@ try:
     finally:
         e_proc.terminate(); e_proc.wait(timeout=5)
 
-    print("PASS: Python Ordering integration tests (IT-ORD-001..010) verified drivers/ and main.py")
+    # IT-ORD-011: Multiple order lines (1..5)
+    st, body = http_req(f"{base_url}/orders", "POST", [
+        ("orderId", "ORD-MULTI"), ("customerId", "CUST-INT"),
+        ("productId", "SKU-1"), ("quantity", "1"), ("unitAmount", "1000"), ("currency", "JPY"),
+        ("productId", "SKU-2"), ("quantity", "2"), ("unitAmount", "1500"), ("currency", "JPY"),
+    ])
+    assert st == 200 and "4000 JPY" in body and "SKU-1" in body and "SKU-2" in body
+    record = json.loads((pathlib.Path(data_dir) / "ORD-MULTI.json").read_text())
+    assert record["version"] == 1 and len(record["lines"]) == 2
+
+    print("PASS: Python Ordering integration tests (IT-ORD-001..011) verified drivers/ and main.py")
 finally:
     proc.terminate()
     proc.wait(timeout=5)
