@@ -8,7 +8,7 @@ class PlaceOrderLineInput:
     product_id: str
     quantity: int
     unit_amount: int
-    currency: Currency
+    currency: str
 
 
 @dataclass(frozen=True)
@@ -30,5 +30,8 @@ class OrderSummaryDto:
     order_id: str
     customer_id: str
     status: OrderStatus
+    version: int
     total: Money
+    can_confirm: bool
+    can_cancel: bool
     lines: tuple[OrderLineDto, ...]

@@ -23,7 +23,7 @@
 ## 4. Python リファレンス実装のモデル整合性強化
 
 - [x] 4.1 ドメイン層を更新する: 値オブジェクトの `__post_init__` 検証と通貨の実行時検証、`Order.create` / `reconstitute` の分離、`__eq__` の `OrderId` 限定、`pull_events` / `clear_events`、`total_amount` の `Result` 化、エラー型分離、`version` 追加を実装し、`UT-` テストと 100% C1 coverage を確認する
-- [ ] 4.2 アプリケーション層を更新する: `DomainEventPublisher` ポート、`save` 後の発行とクリア、遷移後の集約使用、`release_stock` / `refund` 補償、冪等キーを実装し、Scenario ごとの 1-to-1 `UT-` テストを追加する
+- [x] 4.2 アプリケーション層を更新する: `DomainEventPublisher` ポート、`save` 後の発行とクリア、遷移後の集約使用、`release_stock` / `refund` 補償、冪等キーを実装し、Scenario ごとの 1-to-1 `UT-` テストを追加する
 - [ ] 4.3 インフラストラクチャ層を更新する: イベント永続化の除去、`reconstitute` 使用、`version` と競合検出、`LoggingEventPublisher`、補償 gateway を実装し、モックドライバの異常系 `UT-` テストを追加する
 - [ ] 4.4 Presentation 層を更新する: `can_confirm` / `can_cancel`、安全な入力解析（`KeyError`/`ValueError` を 500 にしない）、1〜5 明細の動的フォームを実装し、ブラウザテストと 100% C1 coverage を確認する
 - [ ] 4.5 ドメイン文書・仕様・設計・トレーサビリティ・アーカイブを更新し、`ai-ddd verify --target examples/python` と `trace --check` および全テストを通過させる
