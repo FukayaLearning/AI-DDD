@@ -1,123 +1,103 @@
-use crate::domain::entities::order::order::{DomainEvent, Order, OrderLine, OrderStatus};
-use crate::domain::shared::errors::DomainError;
+use crate::domain::entities::order::order::{Order, OrderLine, OrderStatus};
+use crate::domain::shared::errors::InfrastructureError;
 use crate::domain::shared::result::DomainResult;
-use crate::domain::value_objects::order::quantity::create_quantity;
-use crate::domain::value_objects::shared::identifiers::{
-    create_customer_id, create_order_id, create_product_id,
-};
-use crate::domain::value_objects::shared::money::{create_money, Currency};
+use crate::domain::value_objects::order::quantity::Quantity;
+use crate::domain::value_objects::shared::identifiers::{CustomerId, OrderId, ProductId};
+use crate::domain::value_objects::shared::money::{Currency, Money};
 
+/// Persists the aggregate's durable state only. Transient domain events are
+/// deliberately omitted from the record.
 pub fn encode_order_record(order: &Order) -> String {
+    encode_order_record_with_version(order, order.version())
+}
+
+pub fn encode_order_record_with_version(order: &Order, version: i64) -> String {
     let lines_part: Vec<String> = order
-        .lines
+        .lines()
         .iter()
-        .map(|l| {
+        .map(|line| {
             format!(
                 "{}:{}:{}:{}",
-                l.product_id.0,
-                l.quantity.0,
-                l.unit_price.amount,
-                l.unit_price.currency.as_str()
+                line.product_id().value(),
+                line.quantity().value(),
+                line.unit_price().amount(),
+                line.unit_price().currency().as_str()
             )
         })
         .collect();
-    let events_part: Vec<String> = order
-        .events
-        .iter()
-        .map(|ev| match ev {
-            DomainEvent::OrderConfirmedEvent {
-                order_id,
-                total_amount,
-            } => format!(
-                "OrderConfirmedEvent:{}:{}:{}",
-                order_id,
-                total_amount.amount,
-                total_amount.currency.as_str()
-            ),
-            DomainEvent::OrderCancelledEvent {
-                order_id,
-                previous_status,
-            } => format!(
-                "OrderCancelledEvent:{}:{}",
-                order_id,
-                previous_status.as_str()
-            ),
-        })
-        .collect();
     format!(
-        "id={}\ncustomerId={}\nstatus={}\nlines={}\nevents={}",
-        order.id.0,
-        order.customer_id.0,
-        order.status.as_str(),
-        lines_part.join(";"),
-        events_part.join(";")
+        "id={}\ncustomerId={}\nstatus={}\nversion={}\nlines={}",
+        order.id().value(),
+        order.customer_id().value(),
+        order.status().as_str(),
+        version,
+        lines_part.join(";")
     )
 }
 
-pub fn decode_order_record(raw: &str) -> DomainResult<Order, DomainError> {
-    let mut id_val = None;
-    let mut cust_val = None;
-    let mut status_val = None;
-    let mut lines_val = None;
-    let mut events_val = None;
+fn repository_error(message: &str) -> InfrastructureError {
+    InfrastructureError::new("REPOSITORY_ERROR", message)
+}
+
+pub fn decode_order_record(raw: &str) -> DomainResult<Order, InfrastructureError> {
+    let mut id_value = None;
+    let mut customer_value = None;
+    let mut status_value = None;
+    let mut version_value = None;
+    let mut lines_value = None;
 
     for line in raw.lines() {
-        if let Some((k, v)) = line.split_once('=') {
-            match k {
-                "id" => id_val = Some(v),
-                "customerId" => cust_val = Some(v),
-                "status" => status_val = Some(v),
-                "lines" => lines_val = Some(v),
-                "events" => events_val = Some(v),
+        if let Some((key, value)) = line.split_once('=') {
+            match key {
+                "id" => id_value = Some(value),
+                "customerId" => customer_value = Some(value),
+                "status" => status_value = Some(value),
+                "version" => version_value = Some(value),
+                "lines" => lines_value = Some(value),
+                // Legacy records may still contain an events field. Events are
+                // not part of durable state, so it is intentionally ignored.
                 _ => {}
             }
         }
     }
 
-    let id_str = match id_val {
-        Some(v) => v,
-        None => return DomainResult::Err(DomainError::new("REPOSITORY_ERROR", "Missing id field")),
+    let id_str = match id_value {
+        Some(value) => value,
+        None => return DomainResult::Err(repository_error("Missing id field")),
     };
-    let cust_str = match cust_val {
-        Some(v) => v,
-        None => {
-            return DomainResult::Err(DomainError::new(
-                "REPOSITORY_ERROR",
-                "Missing customerId field",
-            ))
-        }
+    let customer_str = match customer_value {
+        Some(value) => value,
+        None => return DomainResult::Err(repository_error("Missing customerId field")),
     };
-    let status_str = match status_val {
-        Some(v) => v,
-        None => {
-            return DomainResult::Err(DomainError::new("REPOSITORY_ERROR", "Missing status field"))
-        }
+    let status_str = match status_value {
+        Some(value) => value,
+        None => return DomainResult::Err(repository_error("Missing status field")),
     };
-    let lines_str = match lines_val {
-        Some(v) => v,
-        None => {
-            return DomainResult::Err(DomainError::new("REPOSITORY_ERROR", "Missing lines field"))
-        }
+    let lines_str = match lines_value {
+        Some(value) => value,
+        None => return DomainResult::Err(repository_error("Missing lines field")),
     };
-    let events_str = events_val.unwrap_or("");
 
-    let oid = match create_order_id(id_str) {
-        DomainResult::Ok(v) => v,
-        DomainResult::Err(e) => {
-            return DomainResult::Err(DomainError::new("REPOSITORY_ERROR", &e.message))
-        }
+    // Migration: records written before optimistic concurrency are version 0.
+    let version: i64 = match version_value {
+        Some(value) => match value.parse() {
+            Ok(number) => number,
+            Err(_) => return DomainResult::Err(repository_error("Invalid version")),
+        },
+        None => 0,
     };
-    let cid = match create_customer_id(cust_str) {
-        DomainResult::Ok(v) => v,
-        DomainResult::Err(e) => {
-            return DomainResult::Err(DomainError::new("REPOSITORY_ERROR", &e.message))
-        }
+
+    let order_id = match OrderId::new(id_str) {
+        DomainResult::Ok(value) => value,
+        DomainResult::Err(error) => return DomainResult::Err(repository_error(&error.message)),
+    };
+    let customer_id = match CustomerId::new(customer_str) {
+        DomainResult::Ok(value) => value,
+        DomainResult::Err(error) => return DomainResult::Err(repository_error(&error.message)),
     };
     let status = match OrderStatus::from_str(status_str) {
-        DomainResult::Ok(v) => v,
-        DomainResult::Err(e) => {
-            return DomainResult::Err(DomainError::new("REPOSITORY_ERROR", &e.message))
-        }
+        DomainResult::Ok(value) => value,
+        DomainResult::Err(error) => return DomainResult::Err(repository_error(&error.message)),
     };
 
     let mut lines = Vec::new();
@@ -125,100 +105,46 @@ pub fn decode_order_record(raw: &str) -> DomainResult<Order, DomainError> {
         for chunk in lines_str.split(';') {
             let parts: Vec<&str> = chunk.split(':').collect();
             if parts.len() != 4 {
-                return DomainResult::Err(DomainError::new(
-                    "REPOSITORY_ERROR",
-                    "Invalid line entry",
-                ));
+                return DomainResult::Err(repository_error("Invalid line entry"));
             }
-            let pid = match create_product_id(parts[0]) {
-                DomainResult::Ok(v) => v,
-                DomainResult::Err(e) => {
-                    return DomainResult::Err(DomainError::new("REPOSITORY_ERROR", &e.message))
+            let product_id = match ProductId::new(parts[0]) {
+                DomainResult::Ok(value) => value,
+                DomainResult::Err(error) => {
+                    return DomainResult::Err(repository_error(&error.message))
                 }
             };
-            let qty_num: u32 = match parts[1].parse() {
-                Ok(n) => n,
-                Err(_) => {
-                    return DomainResult::Err(DomainError::new(
-                        "REPOSITORY_ERROR",
-                        "Invalid quantity",
-                    ))
+            let quantity_number: i64 = match parts[1].parse() {
+                Ok(number) => number,
+                Err(_) => return DomainResult::Err(repository_error("Invalid quantity")),
+            };
+            let quantity = match Quantity::new(quantity_number) {
+                DomainResult::Ok(value) => value,
+                DomainResult::Err(error) => {
+                    return DomainResult::Err(repository_error(&error.message))
                 }
             };
-            let qty = match create_quantity(qty_num) {
-                DomainResult::Ok(v) => v,
-                DomainResult::Err(e) => {
-                    return DomainResult::Err(DomainError::new("REPOSITORY_ERROR", &e.message))
+            let amount: i64 = match parts[2].parse() {
+                Ok(number) => number,
+                Err(_) => return DomainResult::Err(repository_error("Invalid amount")),
+            };
+            let currency = match Currency::from_str(parts[3]) {
+                DomainResult::Ok(value) => value,
+                DomainResult::Err(error) => {
+                    return DomainResult::Err(repository_error(&error.message))
                 }
             };
-            let amt_num: i64 = match parts[2].parse() {
-                Ok(n) => n,
-                Err(_) => {
-                    return DomainResult::Err(DomainError::new(
-                        "REPOSITORY_ERROR",
-                        "Invalid amount",
-                    ))
+            let unit_price = match Money::new(amount, currency) {
+                DomainResult::Ok(value) => value,
+                DomainResult::Err(error) => {
+                    return DomainResult::Err(repository_error(&error.message))
                 }
             };
-            let cur = match Currency::from_str(parts[3]) {
-                DomainResult::Ok(v) => v,
-                DomainResult::Err(e) => {
-                    return DomainResult::Err(DomainError::new("REPOSITORY_ERROR", &e.message))
-                }
-            };
-            let price = match create_money(amt_num, cur) {
-                DomainResult::Ok(v) => v,
-                DomainResult::Err(e) => {
-                    return DomainResult::Err(DomainError::new("REPOSITORY_ERROR", &e.message))
-                }
-            };
-            lines.push(OrderLine {
-                product_id: pid,
-                quantity: qty,
-                unit_price: price,
-            });
+            lines.push(OrderLine::new(product_id, quantity, unit_price));
         }
     }
 
-    let mut events = Vec::new();
-    if !events_str.is_empty() {
-        for chunk in events_str.split(';') {
-            let parts: Vec<&str> = chunk.split(':').collect();
-            if parts[0] == "OrderConfirmedEvent" && parts.len() == 4 {
-                let amt: i64 = parts[2].parse().unwrap_or(0);
-                let cur = match Currency::from_str(parts[3]) {
-                    DomainResult::Ok(v) => v,
-                    DomainResult::Err(e) => {
-                        return DomainResult::Err(DomainError::new("REPOSITORY_ERROR", &e.message))
-                    }
-                };
-                let money = match create_money(amt, cur) {
-                    DomainResult::Ok(v) => v,
-                    DomainResult::Err(e) => {
-                        return DomainResult::Err(DomainError::new("REPOSITORY_ERROR", &e.message))
-                    }
-                };
-                events.push(DomainEvent::OrderConfirmedEvent {
-                    order_id: parts[1].to_string(),
-                    total_amount: money,
-                });
-            } else if parts[0] == "OrderCancelledEvent" && parts.len() == 3 {
-                let prev = match OrderStatus::from_str(parts[2]) {
-                    DomainResult::Ok(v) => v,
-                    DomainResult::Err(e) => {
-                        return DomainResult::Err(DomainError::new("REPOSITORY_ERROR", &e.message))
-                    }
-                };
-                events.push(DomainEvent::OrderCancelledEvent {
-                    order_id: parts[1].to_string(),
-                    previous_status: prev,
-                });
-            }
-        }
-    }
-
-    match Order::create(oid, cid, lines, status, events) {
-        DomainResult::Ok(o) => DomainResult::Ok(o),
-        DomainResult::Err(e) => DomainResult::Err(DomainError::new("REPOSITORY_ERROR", &e.message)),
+    match Order::reconstitute(order_id, customer_id, lines, status, version) {
+        DomainResult::Ok(order) => DomainResult::Ok(order),
+        DomainResult::Err(error) => DomainResult::Err(repository_error(&error.message)),
     }
 }
