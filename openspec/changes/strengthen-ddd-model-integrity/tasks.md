@@ -26,7 +26,7 @@
 - [x] 4.2 アプリケーション層を更新する: `DomainEventPublisher` ポート、`save` 後の発行とクリア、遷移後の集約使用、`release_stock` / `refund` 補償、冪等キーを実装し、Scenario ごとの 1-to-1 `UT-` テストを追加する
 - [x] 4.3 インフラストラクチャ層を更新する: イベント永続化の除去、`reconstitute` 使用、`version` と競合検出、`LoggingEventPublisher`、補償 gateway を実装し、モックドライバの異常系 `UT-` テストを追加する
 - [x] 4.4 Presentation 層を更新する: `can_confirm` / `can_cancel`、安全な入力解析（`KeyError`/`ValueError` を 500 にしない）、1〜5 明細の動的フォームを実装し、ブラウザテストと 100% C1 coverage を確認する
-- [ ] 4.5 ドメイン文書・仕様・設計・トレーサビリティ・アーカイブを更新し、`ai-ddd verify --target examples/python` と `trace --check` および全テストを通過させる
+- [x] 4.5 ドメイン文書・仕様・設計・トレーサビリティ・アーカイブを更新し、`ai-ddd verify --target examples/python` と `trace --check` および全テストを通過させる
 
 ## 5. Go リファレンス実装のモデル整合性強化
 
