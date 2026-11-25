@@ -31,7 +31,7 @@
 ## 5. Go リファレンス実装のモデル整合性強化
 
 - [x] 5.1 ドメイン層を更新する: 集約・値オブジェクトのフィールド非公開化とアクセサ、`NewOrder` / `RehydrateOrder` の分離、`Equals` の `OrderId` 限定、`PullEvents` / `ClearEvents`、`TotalAmount` の `Result` 化、エラー型分離、`Version` 追加を実装し、`UT-` テストと 100% C1 coverage を確認する
-- [ ] 5.2 アプリケーション層を更新する: `DomainEventPublisher` ポート、`Save` 後の発行とクリア、遷移後の集約使用、`ReleaseStock` / `Refund` 補償、冪等キーを実装し、Scenario ごとの 1-to-1 `UT-` テストを追加する
+- [x] 5.2 アプリケーション層を更新する: `DomainEventPublisher` ポート、`Save` 後の発行とクリア、遷移後の集約使用、`ReleaseStock` / `Refund` 補償、冪等キーを実装し、Scenario ごとの 1-to-1 `UT-` テストを追加する
 - [ ] 5.3 インフラストラクチャ層を更新する: イベント永続化の除去、`RehydrateOrder` 使用、`Version` と競合検出、`LoggingEventPublisher`、補償 gateway を実装し、モックドライバの異常系 `UT-` テストを追加する
 - [ ] 5.4 Presentation 層を更新する: `CanConfirm` / `CanCancel`、入力解析エラーの `Result` 化、1〜5 明細の動的フォームを実装し、ブラウザテストと 100% C1 coverage を確認する
 - [ ] 5.5 ドメイン文書・仕様・設計・トレーサビリティ・アーカイブを更新し、`ai-ddd verify --target examples/go` と `trace --check` および全テストを通過させる

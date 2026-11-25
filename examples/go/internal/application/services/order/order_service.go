@@ -2,6 +2,7 @@ package ordersvc
 
 import (
 	orderdto "example.com/ordering-go/internal/application/dtos/order"
+	eventsport "example.com/ordering-go/internal/application/ports/events"
 	inventoryport "example.com/ordering-go/internal/application/ports/inventory"
 	paymentport "example.com/ordering-go/internal/application/ports/payment"
 	domainorder "example.com/ordering-go/internal/domain/entities/order"
@@ -15,120 +16,190 @@ type OrderApplicationService struct {
 	orders    orderrepo.OrderRepository
 	inventory inventoryport.InventoryPort
 	payment   paymentport.PaymentPort
+	events    eventsport.DomainEventPublisher
 }
 
 func NewOrderApplicationService(
 	orders orderrepo.OrderRepository,
 	inventory inventoryport.InventoryPort,
 	payment paymentport.PaymentPort,
+	events eventsport.DomainEventPublisher,
 ) *OrderApplicationService {
-	return &OrderApplicationService{orders: orders, inventory: inventory, payment: payment}
+	return &OrderApplicationService{orders: orders, inventory: inventory, payment: payment, events: events}
 }
 
-func toDto(order domainorder.Order) orderdto.OrderSummaryDto {
-	lines := make([]orderdto.OrderLineDto, len(order.Lines))
-	for i, l := range order.Lines {
-		lines[i] = orderdto.OrderLineDto{ProductId: l.ProductId.Value, Quantity: l.Quantity.Value, UnitPrice: l.UnitPrice}
+func domainFailure(err shared.DomainError) shared.Result[orderdto.OrderSummaryDto, shared.OrderError] {
+	return shared.Failure[orderdto.OrderSummaryDto, shared.OrderError](shared.NewOrderErrorFromDomain(err))
+}
+
+func infrastructureFailure(err shared.InfrastructureError) shared.Result[orderdto.OrderSummaryDto, shared.OrderError] {
+	return shared.Failure[orderdto.OrderSummaryDto, shared.OrderError](shared.NewOrderErrorFromInfrastructure(err))
+}
+
+func toDto(order domainorder.Order) shared.Result[orderdto.OrderSummaryDto, shared.OrderError] {
+	total := order.TotalAmount()
+	if !total.Ok {
+		return domainFailure(*total.Error)
 	}
-	return orderdto.OrderSummaryDto{
-		OrderId:    order.Id.Value,
-		CustomerId: order.CustomerId.Value,
-		Status:     order.Status,
-		Total:      order.TotalAmount(),
+	lines := make([]orderdto.OrderLineDto, len(order.Lines()))
+	for i, line := range order.Lines() {
+		lines[i] = orderdto.OrderLineDto{
+			ProductId: line.ProductID().Value(),
+			Quantity:  line.Quantity().Value(),
+			UnitPrice: line.UnitPrice(),
+		}
+	}
+	return shared.Success[orderdto.OrderSummaryDto, shared.OrderError](orderdto.OrderSummaryDto{
+		OrderId:    order.ID().Value(),
+		CustomerId: order.CustomerID().Value(),
+		Status:     order.Status(),
+		Version:    order.Version(),
+		Total:      total.Value,
+		CanConfirm: order.CanConfirm(),
+		CanCancel:  order.CanCancel(),
 		Lines:      lines,
+	})
+}
+
+func toReserveItems(lines []domainorder.OrderLine) []inventoryport.ReserveStockItem {
+	items := make([]inventoryport.ReserveStockItem, len(lines))
+	for i, line := range lines {
+		items[i] = inventoryport.ReserveStockItem{
+			ProductID: line.ProductID().Value(),
+			Quantity:  line.Quantity().Value(),
+		}
 	}
+	return items
 }
 
 // @implements REQ-ORD-001
-func (s *OrderApplicationService) PlaceOrder(cmd orderdto.PlaceOrderCommand) shared.Result[orderdto.OrderSummaryDto, shared.DomainError] {
-	idRes := sharedvo.CreateOrderId(cmd.OrderId)
+func (s *OrderApplicationService) PlaceOrder(cmd orderdto.PlaceOrderCommand) shared.Result[orderdto.OrderSummaryDto, shared.OrderError] {
+	idRes := sharedvo.NewOrderId(cmd.OrderId)
 	if !idRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*idRes.Error)
+		return domainFailure(*idRes.Error)
 	}
-	custRes := sharedvo.CreateCustomerId(cmd.CustomerId)
-	if !custRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*custRes.Error)
+	customerRes := sharedvo.NewCustomerId(cmd.CustomerId)
+	if !customerRes.Ok {
+		return domainFailure(*customerRes.Error)
 	}
 	built := make([]domainorder.OrderLine, 0, len(cmd.Lines))
 	for _, item := range cmd.Lines {
-		pRes := sharedvo.CreateProductId(item.ProductId)
-		if !pRes.Ok {
-			return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*pRes.Error)
+		productRes := sharedvo.NewProductId(item.ProductId)
+		if !productRes.Ok {
+			return domainFailure(*productRes.Error)
 		}
-		qRes := ordervo.CreateQuantity(item.Quantity)
-		if !qRes.Ok {
-			return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*qRes.Error)
+		quantityRes := ordervo.NewQuantity(item.Quantity)
+		if !quantityRes.Ok {
+			return domainFailure(*quantityRes.Error)
 		}
-		mRes := sharedvo.CreateMoney(item.UnitAmount, item.Currency)
-		if !mRes.Ok {
-			return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*mRes.Error)
+		moneyRes := sharedvo.NewMoney(item.UnitAmount, item.Currency)
+		if !moneyRes.Ok {
+			return domainFailure(*moneyRes.Error)
 		}
-		built = append(built, domainorder.OrderLine{ProductId: pRes.Value, Quantity: qRes.Value, UnitPrice: mRes.Value})
+		built = append(built, domainorder.NewOrderLine(productRes.Value, quantityRes.Value, moneyRes.Value))
 	}
-	orderRes := domainorder.CreateOrder(idRes.Value, custRes.Value, built, domainorder.StatusDraft, nil)
+	orderRes := domainorder.NewOrder(idRes.Value, customerRes.Value, built)
 	if !orderRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*orderRes.Error)
+		return domainFailure(*orderRes.Error)
 	}
-	if saveRes := s.orders.Save(orderRes.Value); !saveRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*saveRes.Error)
+	order := orderRes.Value
+	if saveRes := s.orders.Save(order); !saveRes.Ok {
+		return infrastructureFailure(*saveRes.Error)
 	}
-	return shared.Success[orderdto.OrderSummaryDto, shared.DomainError](toDto(orderRes.Value))
+	if publishRes := s.events.Publish(order.PullEvents()); !publishRes.Ok {
+		return infrastructureFailure(*publishRes.Error)
+	}
+	return toDto(order)
 }
 
 // @implements REQ-ORD-002
-func (s *OrderApplicationService) ConfirmOrder(rawOrderId string) shared.Result[orderdto.OrderSummaryDto, shared.DomainError] {
-	idRes := sharedvo.CreateOrderId(rawOrderId)
+func (s *OrderApplicationService) ConfirmOrder(rawOrderId string) shared.Result[orderdto.OrderSummaryDto, shared.OrderError] {
+	idRes := sharedvo.NewOrderId(rawOrderId)
 	if !idRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*idRes.Error)
+		return domainFailure(*idRes.Error)
 	}
 	foundRes := s.orders.FindById(idRes.Value)
 	if !foundRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*foundRes.Error)
+		return infrastructureFailure(*foundRes.Error)
 	}
 	confirmedRes := foundRes.Value.Confirm()
 	if !confirmedRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*confirmedRes.Error)
+		return domainFailure(*confirmedRes.Error)
 	}
-	if stockRes := s.inventory.ReserveStock(foundRes.Value.Id, foundRes.Value.Lines); !stockRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*stockRes.Error)
+	confirmed := confirmedRes.Value
+	totalRes := confirmed.TotalAmount()
+	if !totalRes.Ok {
+		return domainFailure(*totalRes.Error)
 	}
-	if payRes := s.payment.Charge(foundRes.Value.Id, foundRes.Value.TotalAmount()); !payRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*payRes.Error)
+	items := toReserveItems(confirmed.Lines())
+	if stockRes := s.inventory.ReserveStock(confirmed.ID(), items); !stockRes.Ok {
+		return infrastructureFailure(*stockRes.Error)
 	}
-	if saveRes := s.orders.Save(confirmedRes.Value); !saveRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*saveRes.Error)
+	if payRes := s.payment.Charge(confirmed.ID(), totalRes.Value); !payRes.Ok {
+		if releaseRes := s.inventory.ReleaseStock(confirmed.ID(), items); !releaseRes.Ok {
+			return infrastructureFailure(*releaseRes.Error)
+		}
+		return infrastructureFailure(*payRes.Error)
 	}
-	return shared.Success[orderdto.OrderSummaryDto, shared.DomainError](toDto(confirmedRes.Value))
+	if saveRes := s.orders.Save(confirmed); !saveRes.Ok {
+		if refundRes := s.payment.Refund(confirmed.ID(), totalRes.Value); !refundRes.Ok {
+			return infrastructureFailure(*refundRes.Error)
+		}
+		return infrastructureFailure(*saveRes.Error)
+	}
+	if publishRes := s.events.Publish(confirmed.PullEvents()); !publishRes.Ok {
+		return infrastructureFailure(*publishRes.Error)
+	}
+	return toDto(confirmed)
 }
 
 // @implements REQ-ORD-003
-func (s *OrderApplicationService) CancelOrder(rawOrderId string) shared.Result[orderdto.OrderSummaryDto, shared.DomainError] {
-	idRes := sharedvo.CreateOrderId(rawOrderId)
+func (s *OrderApplicationService) CancelOrder(rawOrderId string) shared.Result[orderdto.OrderSummaryDto, shared.OrderError] {
+	idRes := sharedvo.NewOrderId(rawOrderId)
 	if !idRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*idRes.Error)
+		return domainFailure(*idRes.Error)
 	}
 	foundRes := s.orders.FindById(idRes.Value)
 	if !foundRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*foundRes.Error)
+		return infrastructureFailure(*foundRes.Error)
 	}
-	cancelledRes := foundRes.Value.Cancel()
+	found := foundRes.Value
+	cancelledRes := found.Cancel()
 	if !cancelledRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*cancelledRes.Error)
+		return domainFailure(*cancelledRes.Error)
 	}
-	if saveRes := s.orders.Save(cancelledRes.Value); !saveRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*saveRes.Error)
+	cancelled := cancelledRes.Value
+	if found.Status() == domainorder.StatusConfirmed {
+		totalRes := found.TotalAmount()
+		if !totalRes.Ok {
+			return domainFailure(*totalRes.Error)
+		}
+		items := toReserveItems(found.Lines())
+		if releaseRes := s.inventory.ReleaseStock(found.ID(), items); !releaseRes.Ok {
+			return infrastructureFailure(*releaseRes.Error)
+		}
+		if refundRes := s.payment.Refund(found.ID(), totalRes.Value); !refundRes.Ok {
+			return infrastructureFailure(*refundRes.Error)
+		}
 	}
-	return shared.Success[orderdto.OrderSummaryDto, shared.DomainError](toDto(cancelledRes.Value))
+	if saveRes := s.orders.Save(cancelled); !saveRes.Ok {
+		return infrastructureFailure(*saveRes.Error)
+	}
+	if publishRes := s.events.Publish(cancelled.PullEvents()); !publishRes.Ok {
+		return infrastructureFailure(*publishRes.Error)
+	}
+	return toDto(cancelled)
 }
 
-func (s *OrderApplicationService) GetOrder(rawOrderId string) shared.Result[orderdto.OrderSummaryDto, shared.DomainError] {
-	idRes := sharedvo.CreateOrderId(rawOrderId)
+// @implements REQ-ORD-004
+func (s *OrderApplicationService) GetOrder(rawOrderId string) shared.Result[orderdto.OrderSummaryDto, shared.OrderError] {
+	idRes := sharedvo.NewOrderId(rawOrderId)
 	if !idRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*idRes.Error)
+		return domainFailure(*idRes.Error)
 	}
 	foundRes := s.orders.FindById(idRes.Value)
 	if !foundRes.Ok {
-		return shared.Failure[orderdto.OrderSummaryDto, shared.DomainError](*foundRes.Error)
+		return infrastructureFailure(*foundRes.Error)
 	}
-	return shared.Success[orderdto.OrderSummaryDto, shared.DomainError](toDto(foundRes.Value))
+	return toDto(foundRes.Value)
 }
