@@ -38,7 +38,7 @@
 
 ## 6. Rust リファレンス実装のモデル整合性強化
 
-- [ ] 6.1 ドメイン層を更新する: 集約・値オブジェクトのフィールド非公開化とアクセサ、`Order::create` / `Order::reconstitute` の分離、`PartialEq` の `id` 限定、`pull_events` / `clear_events`、`total_amount` の `DomainResult` 化、エラー型分離、`version` 追加を実装し、`UT-` テストと 100% C1 coverage を確認する
+- [x] 6.1 ドメイン層を更新する: 集約・値オブジェクトのフィールド非公開化とアクセサ、`Order::create` / `Order::reconstitute` の分離、`PartialEq` の `id` 限定、`pull_events` / `clear_events`、`total_amount` の `DomainResult` 化、エラー型分離、`version` 追加を実装し、`UT-` テストと 100% C1 coverage を確認する
 - [ ] 6.2 アプリケーション層を更新する: `DomainEventPublisher` ポート、`save` 後の発行とクリア、遷移後の集約使用、`release_stock` / `refund` 補償、冪等キーを実装し、Scenario ごとの 1-to-1 `UT-` テストを追加する
 - [ ] 6.3 インフラストラクチャ層を更新する: イベント永続化の除去、`reconstitute` 使用、`version` と競合検出、`LoggingEventPublisher`、補償 gateway を実装し、モックドライバの異常系 `UT-` テストを追加する
 - [ ] 6.4 Presentation 層を更新する: `can_confirm` / `can_cancel`、安全な入力解析（通貨の無言補正を廃止）、1〜5 明細の動的フォームを実装し、ブラウザテストと 100% C1 coverage を確認する
