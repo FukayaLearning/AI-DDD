@@ -7,8 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	domainorder "example.com/ordering-go/internal/domain/entities/order"
-	ordervo "example.com/ordering-go/internal/domain/value_objects/order"
+	inventoryport "example.com/ordering-go/internal/application/ports/inventory"
 	sharedvo "example.com/ordering-go/internal/domain/value_objects/shared"
 	inventorygw "example.com/ordering-go/internal/infrastructure/gateways/inventory"
 )
@@ -25,24 +24,45 @@ func (m mockHttp) PostJson(string, string) (*http.Response, error) {
 	return &http.Response{StatusCode: m.status, Body: io.NopCloser(strings.NewReader("{}"))}, nil
 }
 
-// UT-ORD-017, UT-ORD-018
-func TestUT_ORD_017_InventoryGateway(t *testing.T) {
-	oid := sharedvo.CreateOrderId("ORD-1").Value
-	lines := []domainorder.OrderLine{{
-		ProductId: sharedvo.CreateProductId("P1").Value,
-		Quantity:  ordervo.CreateQuantity(1).Value,
-		UnitPrice: sharedvo.CreateMoney(100, sharedvo.CurrencyJPY).Value,
-	}}
-	if !inventorygw.NewInventoryGateway(mockHttp{status: 200}, "http://inv").ReserveStock(oid, lines).Ok {
-		t.Fatalf("expected ok")
+func items() []inventoryport.ReserveStockItem {
+	return []inventoryport.ReserveStockItem{{ProductID: "P1", Quantity: 3}}
+}
+
+// UT-ORD-017
+func TestUT_ORD_017_InventoryReserveResponses(t *testing.T) {
+	orderId := sharedvo.NewOrderId("ORD-1").Value
+	if !inventorygw.NewInventoryGateway(mockHttp{status: 200}, "http://inv/reserve").ReserveStock(orderId, items()).Ok {
+		t.Fatalf("expected reserve success")
 	}
-	if inventorygw.NewInventoryGateway(mockHttp{status: 409}, "http://inv").ReserveStock(oid, lines).Error.Code != "INSUFFICIENT_STOCK" {
+	if inventorygw.NewInventoryGateway(mockHttp{status: 409}, "http://inv/reserve").ReserveStock(orderId, items()).Error.Code != "INSUFFICIENT_STOCK" {
 		t.Fatalf("expected INSUFFICIENT_STOCK")
 	}
-	if inventorygw.NewInventoryGateway(mockHttp{status: 500}, "http://inv").ReserveStock(oid, lines).Error.Code != "EXTERNAL_TIMEOUT" {
-		t.Fatalf("expected EXTERNAL_TIMEOUT")
+}
+
+// UT-ORD-018
+func TestUT_ORD_018_InventoryReserveFailures(t *testing.T) {
+	orderId := sharedvo.NewOrderId("ORD-1").Value
+	if inventorygw.NewInventoryGateway(mockHttp{status: 500}, "http://inv/reserve").ReserveStock(orderId, items()).Error.Code != "EXTERNAL_TIMEOUT" {
+		t.Fatalf("expected EXTERNAL_TIMEOUT for 500")
 	}
-	if inventorygw.NewInventoryGateway(mockHttp{err: errors.New("timeout")}, "http://inv").ReserveStock(oid, lines).Error.Code != "EXTERNAL_TIMEOUT" {
-		t.Fatalf("expected EXTERNAL_TIMEOUT")
+	if inventorygw.NewInventoryGateway(mockHttp{err: errors.New("timeout")}, "http://inv/reserve").ReserveStock(orderId, items()).Error.Code != "EXTERNAL_TIMEOUT" {
+		t.Fatalf("expected EXTERNAL_TIMEOUT for transport failure")
+	}
+}
+
+// UT-ORD-061
+func TestUT_ORD_061_InventoryReleaseResponses(t *testing.T) {
+	orderId := sharedvo.NewOrderId("ORD-1").Value
+	if !inventorygw.NewInventoryGateway(mockHttp{status: 200}, "http://inv").ReleaseStock(orderId, items()).Ok {
+		t.Fatalf("expected release success with a non-reserve endpoint")
+	}
+	if inventorygw.NewInventoryGateway(mockHttp{status: 200}, "http://inv/reserve").ReleaseStock(orderId, items()).Ok {
+		t.Fatalf("expected release success with a derived release endpoint")
+	}
+	if inventorygw.NewInventoryGateway(mockHttp{status: 500}, "http://inv/reserve").ReleaseStock(orderId, items()).Error.Code != "EXTERNAL_TIMEOUT" {
+		t.Fatalf("expected EXTERNAL_TIMEOUT for release 500")
+	}
+	if inventorygw.NewInventoryGateway(mockHttp{err: errors.New("timeout")}, "http://inv/reserve").ReleaseStock(orderId, items()).Error.Code != "EXTERNAL_TIMEOUT" {
+		t.Fatalf("expected EXTERNAL_TIMEOUT for release transport failure")
 	}
 }
