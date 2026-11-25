@@ -4,6 +4,7 @@ from http.server import ThreadingHTTPServer
 from src.application.services.order.order_service import OrderApplicationService
 from src.infrastructure.gateways.inventory.inventory_gateway import InventoryGateway
 from src.infrastructure.gateways.payment.payment_gateway import PaymentGateway
+from src.infrastructure.gateways.events.logging_event_publisher import LoggingEventPublisher
 from src.infrastructure.drivers.http.http_driver import UrllibHttpJsonDriver
 from src.infrastructure.drivers.kv.kv_driver import FileKvDriver
 from src.infrastructure.repositories.order.driver_order_repository import DriverOrderRepository
@@ -23,7 +24,8 @@ def create_ordering_app(
     repo = DriverOrderRepository(kv)
     inventory = InventoryGateway(http_drv, inventory_url)
     payment = PaymentGateway(http_drv, payment_url)
-    return OrderApplicationService(repo, inventory, payment)
+    events = LoggingEventPublisher()
+    return OrderApplicationService(repo, inventory, payment, events)
 
 
 def main() -> None:
