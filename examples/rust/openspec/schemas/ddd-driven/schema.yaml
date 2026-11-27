@@ -98,6 +98,10 @@ artifacts:
          - Use the uniform 3-level layout `<layer>/<tactical-pattern>/<aggregate-or-module>/`: `domain/shared/` + `domain/{entities,value_objects,services,repositories}/<aggregate>/` (with `domain/value_objects/shared/`), `application/{services,ports,dtos}/<aggregate|shared>/`, `infrastructure/{repositories/<agg>,gateways/<ext>,mappers/<agg|ext>,drivers/<tech>}/`, `presentation/{controllers,views,i18n}/<resource|shared>/`.
          - No loose source files at layer roots or directly under a tactical pattern folder (except `domain/shared/` and `presentation/i18n/`); module declaration files (`mod.rs`, `lib.rs`, `__init__.py`) are exempt.
          - If `locale.user` != `en`, translate `design.md` to `i18n/<locale>/design.md` and stamp it.
+      7. **Verification Evidence (`[verify]`)**:
+         - Identify tasks that assert verification results and will be tagged `[verify]`.
+         - Define `evidence/<task-id>/` with `README.md` (`Task:`, `Commit:`, `Files:`, `Result:`), `check.sh` + `result.txt`, or `review.md` for context checks.
+         - Evidence is committed with the task and preserved unchanged by `openspec archive`.
     requires:
       - proposal
 
@@ -146,10 +150,15 @@ artifacts:
       5. **Distribution & Integration Verification**:
          - Run `ai-ddd verify` (layer dependencies, zero inline coverage ignores, branchless `drivers/`, and DDD model-integrity checks).
          - Run distribution-specific integration test (`docker` / `binary` / `library`) verifying `drivers/` + `main`.
-      6. **Multi-Agent Execution & Zero-Context Review**:
+      6. **Verification Evidence (`[verify]`)**:
+         - Tag every task that asserts a verification result (schema validation, tests, coverage, traceability, drift) with `[verify]`.
+         - Each `[verify]` task MUST produce `openspec/changes/<change>/evidence/<task-id>/` with `README.md` (`Task:`, `Commit:`, `Files:`, `Result:` labels) and either (`check.sh` and `result.txt`) or `review.md` for non-executable context checks.
+         - `check.sh` MUST be POSIX sh, run from the repository root with repository-relative paths, be deterministic, and write a final `EXIT_CODE=<n>` line to `result.txt`.
+         - Commit the evidence with the task; `openspec archive` preserves `evidence/` unchanged.
+      7. **Multi-Agent Execution & Zero-Context Review**:
          - Delegate mechanical build/test/coverage runs to a lightweight execution subagent (`flash`/`flash_lite`).
          - Delegate final review to a **zero-context independent high-capability subagent (`pro`)** inspecting artifacts directly without inheriting authoring history.
-      7. **Git Workflow (skip if not under Git control)**:
+      8. **Git Workflow (skip if not under Git control)**:
          - Before task 1 in `openspec-apply`, confirm working-branch creation with the user and commit post-propose planning artifacts (`proposal.md`, `specs/`, `design.md`, `test-plan.md`, `tasks.md`) to that branch.
          - Commit once per completed task immediately after verification and marking `[x]`.
     requires:
@@ -165,6 +174,7 @@ apply:
     - Main Agent: Author and refine specifications, DDD 4-layer code, and tests within a single consistent context.
     - Execution Subagent (lightweight model): Run builds, `ai-ddd verify`, unit + Mock*Playwright tests, C1 100% coverage reports, and integration tests.
     - Review Subagent (high-capability model, ZERO prior conversation context): Independently audit spec-to-code alignment, Ubiquitous Language consistency, and C1 governance compliance from saved files only.
+    - For every `[verify]` task, run its `check.sh`, capture `result.txt`, and commit the `evidence/<task-id>/` directory with the task.
     Mark tasks `[x]` only after verification passes.
 
     Git Workflow (when inside a Git repository; skip if not under Git control):

@@ -50,3 +50,10 @@
 
 - **Distribution Mode**: `docker` | `binary` | `library`
 - **Integration Verification**: <!-- How drivers/ and main are verified end-to-end under the target distribution mode -->
+
+## Verification Evidence (`[verify]`)
+
+- **Verification Tasks**: <!-- Which tasks assert verification results and are tagged `[verify]` -->
+- **Evidence Layout**: <!-- `evidence/<task-id>/README.md` (Task/Commit/Files/Result), `check.sh` + `result.txt`, or `review.md` for context checks -->
+- **Reproducibility**: <!-- POSIX sh, repository-relative paths, deterministic checks, final EXIT_CODE line -->
+- **Archive**: <!-- `openspec archive` moves `evidence/` unchanged -->

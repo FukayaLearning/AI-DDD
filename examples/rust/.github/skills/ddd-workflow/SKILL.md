@@ -78,6 +78,11 @@ Use this skill whenever designing, implementing, testing, or verifying changes i
   - Model-integrity tests are mandatory: aggregate/value-object encapsulation, `create`/`reconstitute` separation, identity-based entity equality, value-object self-validation, and domain-event pull/publish/clear lifecycle.
 - **Model-Integrity Verification (`ai-ddd verify`)**:
   - Fails on exposed aggregate/value-object fields, missing event dispatch or record-only declaration, and ubiquitous-language terms that do not map to domain identifiers. Heuristic checks can be disabled in project configuration when they produce false positives.
+- **Verification Evidence (`[verify]`)**:
+  - Tag every task that asserts a verification result (schema validation, tests, coverage, traceability, drift, or semantic review) with `[verify]`.
+  - Each `[verify]` task MUST produce `openspec/changes/<change>/evidence/<task-id>/` with `README.md` (`Task:`, `Commit:`, `Files:`, `Result:`) and either `check.sh` + `result.txt` or `review.md` for non-executable context checks.
+  - `check.sh` MUST be POSIX sh, run from the repository root with repository-relative paths, be deterministic, and write a final `EXIT_CODE=<n>` line to `result.txt`.
+  - Commit evidence with the task; `openspec archive` preserves `evidence/` unchanged. `ai-ddd evidence --check` validates active changes.
 - **100% C1 Branch Coverage Mandatory** outside authorized exclusions (`infrastructure/drivers/` and `main` only; zero inline ignore comments; branchless `drivers/`).
 - **Presentation Web UI Testing (Mock × Playwright)**:
   - Start the real Presentation HTTP server with DI-injected Mock UseCases inside the coverage-instrumented test process.
@@ -101,4 +106,4 @@ If the project is **not** under Git version control (e.g., `git rev-parse --is-i
    - Before executing the first pending task in `openspec-apply`, ask the user whether to create/switch to a dedicated working branch and confirm the branch name (e.g., `feat/<change-name>`).
    - Create/checkout that branch and commit the pre-task baseline (the post-propose planning artifacts: `proposal.md`, `specs/`, `design.md`, `test-plan.md`, `tasks.md`) to the branch before starting Task 1.
 2. **1-Task = 1-Commit Rule**:
-   - Implement and verify tasks one at a time. Immediately after each individual task completes and its checkbox in `tasks.md` is updated from `- [ ]` to `- [x]`, commit that task's changes (including `tasks.md`) to the branch before moving to the next task.
+   - Implement and verify tasks one at a time. Immediately after each individual task completes and its checkbox in `tasks.md` is updated from `- [ ]` to `[x]`, commit that task's changes (including `tasks.md` and, for `[verify]` tasks, the `evidence/<task-id>/` directory) to the branch before moving to the next task.

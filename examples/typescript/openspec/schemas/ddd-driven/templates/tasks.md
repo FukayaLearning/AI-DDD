@@ -1,5 +1,7 @@
 # Tasks
 
+Verification tasks MUST be tagged `[verify]` and MUST produce `openspec/changes/<change>/evidence/<task-id>/` with `README.md` (`Task:`, `Commit:`, `Files:`, `Result:`) and either `check.sh` + `result.txt` or `review.md` for context checks. Evidence is committed with the task and preserved unchanged by `openspec archive`.
+
 ## 1. Strategic Docs, Test Specifications & Domain Layer TDD (100% C1)
 
 - [ ] 1.1 Update `docs/domain/ubiquitous-language.md` and `docs/domain/context-map.md` and verify terminology matches proposal/specs
@@ -25,11 +27,12 @@
 
 ## 5. Governance, Traceability, Distribution & Localization Verification
 
-- [ ] 5.1 Run `ai-ddd trace --check` and generate `docs/traceability/matrix.md`
-- [ ] 5.2 Execute distribution integration tests (`docker` / `binary` / `library`) covering all `IT-` normal and abnormal cases verifying `infrastructure/drivers/` and `main`
-- [ ] 5.3 Sync translations (`i18n/<locale>/` for change artifacts, `<basename>.<locale>.md` + `ai-ddd i18n stamp` for persistent docs) when user locale is not `en`, then run `ai-ddd verify`
+- [ ] 5.1 [verify] Run `ai-ddd trace --check` and generate `docs/traceability/matrix.md`; evidence: `evidence/5.1/`
+- [ ] 5.2 [verify] Execute distribution integration tests (`docker` / `binary` / `library`) covering all `IT-` normal and abnormal cases verifying `infrastructure/drivers/` and `main`; evidence: `evidence/5.2/`
+- [ ] 5.3 [verify] Sync translations (`i18n/<locale>/` for change artifacts, `<basename>.<locale>.md` + `ai-ddd i18n stamp` for persistent docs) when user locale is not `en`, then run `ai-ddd verify`; evidence: `evidence/5.3/`
+- [ ] 5.4 [verify] Run each `[verify]` task's `check.sh`, capture `result.txt`, and commit `evidence/<task-id>/` with `README.md`; use `review.md` for context checks; evidence: `evidence/5.4/`
 
 ## 6. Multi-Agent Verification & Zero-Context Review
 
-- [ ] 6.1 Run lightweight execution subagent (`flash`/`flash_lite`) to confirm clean build, 100% C1 unit+browser coverage, traceability, and integration pass
-- [ ] 6.2 Run zero-context independent review subagent (`pro`) over saved artifacts only (spec alignment, Ubiquitous Language consistency, test specs, localization, and C1 governance audit)
+- [ ] 6.1 [verify] Run lightweight execution subagent (`flash`/`flash_lite`) to confirm clean build, 100% C1 unit+browser coverage, traceability, and integration pass; evidence: `evidence/6.1/`
+- [ ] 6.2 [verify] Run zero-context independent review subagent (`pro`) over saved artifacts only (spec alignment, Ubiquitous Language consistency, test specs, localization, and C1 governance audit); evidence: `evidence/6.2/`
