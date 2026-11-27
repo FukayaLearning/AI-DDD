@@ -34,3 +34,16 @@
 - **GIVEN** 同一 `OrderId` を持つが状態の異なる 2 つの `Order`
 - **WHEN** 等価性を検証する
 - **THEN** 同一性比較により等しいと判定され、全属性比較による不一致が発生しないことをテストが検証している
+
+### Requirement: Verification claims are backed by captured evidence
+When a task asserts that schema validation, tests, coverage, traceability, or drift checks passed, the change SHALL include `evidence/<task-id>/result.txt` with the exact command and exit code, or `review.md` with per-file observations for non-executable checks. Prose-only assertions in `tasks.md` or commit messages SHALL NOT be accepted as verification evidence.
+
+#### Scenario: Executable verification claim has captured output
+- **GIVEN** a `[verify]` task claiming `npm test`, `ai-ddd verify`, `ai-ddd trace --check`, or `npm run verify:examples` passed
+- **WHEN** the evidence directory is inspected
+- **THEN** `result.txt` contains the exact command, its output, and the exit code, and `README.md` records the task commit and checked files
+
+#### Scenario: Context verification claim has per-file observations
+- **GIVEN** a `[verify]` task claiming specification leakage, ubiquitous-language consistency, or archive structure was checked
+- **WHEN** the evidence directory is inspected
+- **THEN** `review.md` lists each viewpoint and each file's expected and observed result, with any regex commands used for the check

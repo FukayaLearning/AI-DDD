@@ -29,3 +29,23 @@ The CLI SHALL provide an `ai-ddd verify --target <dir>` command that exits non-z
 - **GIVEN** a term declared in `docs/domain/ubiquitous-language.md` that does not appear as a domain identifier in the source tree
 - **WHEN** `ai-ddd verify --target <dir>` runs
 - **THEN** the command fails with exit code 1 and reports the unmatched term
+
+## ADDED Requirements
+
+### Requirement: Verification evidence completeness check
+The CLI SHALL provide `ai-ddd evidence --check [--change <name>] [--target <dir>] [--json]` that exits non-zero when a `[verify]` task in an active change lacks `README.md` or lacks either (`check.sh` and `result.txt`) or `review.md`. `README.md` SHALL contain `Task:`, `Commit:`, `Files:`, and `Result:` labels. The command SHALL ignore changes under `openspec/changes/archive/`.
+
+#### Scenario: Missing evidence fails the check
+- **GIVEN** a `[verify]` task in an active change with no `evidence/<task-id>/README.md`
+- **WHEN** `ai-ddd evidence --check --change <name>` runs
+- **THEN** the command exits with code 1 and reports the task ID and missing path
+
+#### Scenario: Complete evidence passes the check
+- **GIVEN** every `[verify]` task in the selected change has the required evidence files and labels
+- **WHEN** `ai-ddd evidence --check --change <name>` runs
+- **THEN** the command exits with code 0 and reports the number of verified tasks
+
+#### Scenario: Archived changes are not checked
+- **GIVEN** an archived change that predates the evidence convention
+- **WHEN** `ai-ddd evidence --check` runs without `--change`
+- **THEN** the archived change is ignored and does not cause a failure

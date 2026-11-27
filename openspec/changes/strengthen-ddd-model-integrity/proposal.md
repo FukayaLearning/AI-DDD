@@ -23,26 +23,31 @@
 - `ai-ddd trace` に、Scenario ↔ UseCase の 1-to-1 対応検証を追加する。
 - 参照実装のアーカイブ成果物に `test-plan.md`、`REQ-`/`SCN-` ID、`i18n/ja/` を追補し、schema v4 に適合させる（教材としての完全性のための整備であり、履歴の改変ではない）。
 - README のレイヤ構成・schema バージョン表記を実体に合わせる。
+- **BREAKING**: 検証を含むタスクを `[verify]` として明示し、`openspec/changes/<change>/evidence/<task-id>/` に `README.md`（タスク・コミットID・確認ファイル・観点・結果）、`check.sh`（再現可能な検査）、`result.txt`（実行結果と終了コード）を必須化する。自動化できない文脈チェックは `review.md` に観点×ファイル×期待×実測×判定を記録する。`openspec archive` は `evidence/` をそのままアーカイブへ移動する。
+- `ai-ddd evidence --check [--change <name>] [--target <dir>] [--json]` を追加し、`[verify]` タスクの証跡欠落を検出する。アーカイブ済み変更は検査対象外とする。
+- `ddd-driven` schema・テンプレート・`ddd-workflow` スキル、およびルートの `openspec/config.yaml` に `[verify]` と evidence の規約を追加する。
 
 ## Capabilities
 
 ### New Capabilities
 
-（なし）
+- `change-evidence`: 検証を含むタスクの再現可能な証跡（`README.md`、`check.sh`、`result.txt`、`review.md`）の生成規約、コミットへの記録、およびアーカイブ時の保持を定義する。
 
 ### Modified Capabilities
 
-- `ddd-schema`: 戦略的蒸留（Core Domain / Generic Subdomain / Distillation）、Shared Kernel の定義修正、戦術的モデル整合性（集約カプセル化、Factory 分離、Entity 同一性、値オブジェクト自己検証、イベントライフサイクル）、および仕様の実装詳細排除を schema・テンプレート・スキルに追加する。
+- `ddd-schema`: 戦略的蒸留（Core Domain / Generic Subdomain / Distillation）、Shared Kernel の定義修正、戦術的モデル整合性（集約カプセル化、Factory 分離、Entity 同一性、値オブジェクト自己検証、イベントライフサイクル）、仕様の実装詳細排除、および `[verify]` 証跡規約を schema・テンプレート・スキルに追加する。
 - `reference-examples`: 4 言語のリファレンス実装のモデル意味論（集約カプセル化、Factory 再構築、Entity 同一性、イベント発行、確定フロー整合性、楽観的並行性制御、エラー分離、VO 自己検証、OrderLine 分類、UL 整合、仕様の実装詳細排除、アーカイブの schema v4 適合）を更新する。
-- `cli-installer`: `ai-ddd verify` に DDD モデル整合性の静的検証を追加する。
+- `cli-installer`: `ai-ddd verify` に DDD モデル整合性の静的検証を追加し、`ai-ddd evidence --check` を追加する。
 - `traceability`: `ai-ddd trace --check` に Scenario ↔ UseCase の 1-to-1 対応検証を追加する。
-- `test-specification`: 集約不変条件・イベント発行・値オブジェクト検証・集約カプセル化を検証する試験ケースを必須化する。
+- `test-specification`: 集約不変条件・イベント発行・値オブジェクト検証・集約カプセル化を検証する試験ケースを必須化し、検証結果の主張には `evidence/` の実行結果を要求する。
 
 ## Impact
 
 - `schemas/ddd-driven/schema.yaml` および `schemas/ddd-driven/templates/*.md`
 - `skills/ddd-workflow/SKILL.md` および `.agents/` / `.claude/` / `.github/` / `.hermes/` 配下の配布スキル
-- `src/verifier.js`、`src/tracer.js`、`src/test-spec.js`、`tests/` 配下のプラットフォーム単体テスト
+- `src/verifier.js`、`src/tracer.js`、`src/test-spec.js`、`src/evidence.js`（新規）、`src/cli.js`、`tests/` 配下のプラットフォーム単体テスト
 - `examples/{typescript,python,go,rust}/` の全ソースコード・テスト・ドメイン文書・仕様・設計書・トレーサビリティマトリクス・アーカイブ成果物
 - `README.md`
+- `openspec/config.yaml`（`[verify]` 証跡規約と apply guidance）
+- `openspec/changes/strengthen-ddd-model-integrity/evidence/`（`[verify]` タスクの証跡）
 - 各リファレンス実装の `openspec/schemas/ddd-driven/` コピー（`npm run verify:examples` のドリフト検査対象）

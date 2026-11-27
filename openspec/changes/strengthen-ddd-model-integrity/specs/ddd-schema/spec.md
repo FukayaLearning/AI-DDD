@@ -58,3 +58,18 @@ The `ddd-driven` schema SHALL organize specifications under `openspec/specs/<bou
 - **GIVEN** `ddd-driven` の `spec.md` テンプレートと instruction
 - **WHEN** capability の仕様を作成する
 - **THEN** ドメイン語彙で観測可能な振る舞いを記述し、内部クラス名・エラーコード・フレームワーク名・SQL/HTTP 詳細を記載しないよう指示される
+
+## ADDED Requirements
+
+### Requirement: Verification evidence convention in schema and project configuration
+The `ddd-driven` schema, its `tasks.md` template, and the `ddd-workflow` skill SHALL mark tasks that assert verification results with `[verify]` and require `openspec/changes/<change>/evidence/<task-id>/` containing `README.md` plus `check.sh`/`result.txt` or `review.md`. The root `spec-driven` project SHALL record the same rule in `openspec/config.yaml`. Evidence SHALL be committed with the task and preserved unchanged when the change is archived.
+
+#### Scenario: Tasks template shows verify tag and evidence layout
+- **GIVEN** the `ddd-driven` `tasks.md` template and instruction
+- **WHEN** a change's tasks are authored
+- **THEN** verification tasks use the `- [ ] <id> [verify] ...` form and the template names `evidence/<task-id>/README.md`, `check.sh`, `result.txt`, and `review.md` as required outputs
+
+#### Scenario: Root project configuration enforces evidence
+- **GIVEN** the root `spec-driven` project's `openspec/config.yaml`
+- **WHEN** `openspec-apply-change` executes a `[verify]` task
+- **THEN** the project rules and apply guidance require the evidence directory, the task commit reference, and a reproducible `check.sh` or a per-file `review.md`

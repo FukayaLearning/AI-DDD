@@ -21,6 +21,7 @@
 - Core Domain / Generic Subdomain / Distillation を文書化し、Shared Kernel の誤用と Context Map の混在表記を修正する。
 - `ai-ddd verify` と `ai-ddd trace --check` にモデル整合性の検証を追加する。
 - 4 言語のリファレンス実装、仕様、ドメイン文書、アーカイブを現行 schema に適合させる。
+- 検証を含むタスクの証跡を change 内に残し、第三者が同じコマンドで再確認できるようにする。
 
 **Non-Goals:**
 - 本番用の分散トランザクション基盤（Saga エンジン、メッセージブローカー、本格的な outbox）の導入。
@@ -139,6 +140,24 @@
 - アーカイブ済み変更には `test-plan.md`、`REQ-`/`SCN-` ID、`i18n/ja/` を追補する。これは参照教材の完全性のための整備であり、本番履歴の改変ではない旨を design に記録する。
 - 各実装の `openspec/schemas/ddd-driven/` コピーをルートと同期し、`npm run verify:examples` のドリフト検査を通す。
 
+### 14. 検証タスクの証跡（evidence）
+
+- **タグ**: 検証を含むタスクは `tasks.md` で `- [x] <id> [verify] <description>` と明示する。CLI は `[verify]` タスクだけを証跡検査の対象にする。
+- **配置**: `openspec/changes/<change>/evidence/<task-id>/` に以下を置く。
+  - `README.md`: タスク ID、タスクを完了したコミット ID、確認したファイル、実行コマンド、終了コード、結果要約、判定。
+  - `check.sh`: POSIX sh。`set -eu`、`cd "$(git rev-parse --show-toplevel)"`、リポジトリ相対パス、ネットワーク非依存、冪等。検査対象を正規表現（`grep -nE` など）で明示する。
+  - `result.txt`: `check.sh` の stdout/stderr と最終行の `EXIT_CODE=<n>`。長い出力は末尾に要約を併記する。
+  - `review.md`: 実行不能な文脈チェック用。観点、対象ファイル、期待、実測、判定、使用した grep/正規表現を表形式で記録する。
+- **コミット ID**: `README.md` にはタスクを完了したコミット（`task_commit`）を記録する。証跡自体を別コミットで追加する場合、証跡コミットのハッシュは自己参照できないため `verified_head`（証跡生成時の HEAD）を記録し、証跡コミットは `git log -- evidence/<task-id>` で追跡可能にする。既存のタスクコミットは書き換えない。
+- **文脈チェック**: 仕様の実装詳細漏れ、UL と識別子の一致、アーカイブ構成、REQ/SCN ID の有無などは、可能な限り `grep -nE` の再現コマンドを `review.md` に含める。AI の目視だけに依存せず、各ファイルの結果を列挙する。
+- **アーカイブ**: `openspec archive` は `changeRoot` 全体を移動するため、`evidence/` は翻訳・改変せずそのままアーカイブに残る。`ddd-workflow` スキルとルート `openspec/config.yaml` にこの規約を明記する。
+- **CLI**: `ai-ddd evidence --check [--change <name>] [--target <dir>] [--json]` を追加する。`openspec/changes/*/tasks.md`（`archive/` を除く）から `[verify]` タスクを抽出し、`README.md` と (`check.sh` + `result.txt`) または `review.md` の存在を検査する。`README.md` には `Task:`, `Commit:`, `Files:`, `Result:` の各ラベルを要求する。`--change` 省略時は全アクティブ変更を検査する。
+- **バックフィル**: 既存の `1.3`、`2.3`、`3.5`、`4.5`、`5.5`、`6.5`、`7.3`、`7.4` に証跡を追加する。Go コンパイラ不在の環境では `5.5` の `result.txt` に `SKIP: go compiler not installed` と `verify`/`trace` の成功を明記し、成功を捏造しない。
+- **ルート設定**: ルートは `spec-driven` スキーマのため、`openspec/config.yaml` の `rules.tasks` と `operations.apply.guidance` に `[verify]` タグと evidence の必須化を追加する。`ddd-driven` 側は `schema.yaml` の `tasks` instruction と `templates/tasks.md`、`skills/ddd-workflow/SKILL.md` に同じ規約を追加する。
+
+**代替案**: コミットメッセージだけに検証結果を書く。→ 再実行不能で監査できないため却下。
+**代替案**: AI の目視サマリだけを残す。→ 判定根拠とファイル単位の結果が失われるため却下。
+
 ## Risks / Trade-offs
 
 - **[Risk] カプセル化により既存テストの直接構築が壊れる** → テストをファクトリ/再構築経由に書き換え、値オブジェクトの境界値テストはファクトリで検証する。
@@ -149,6 +168,10 @@
 - **[Risk] Scenario ↔ UseCase 1-to-1 の厳格化で既存テストの分割が必要** → 既存の複数 Scenario をまとめた UT を分割し、境界値は 1 つの Scenario 内の複数ケースとして整理する。
 - **[Risk] 変更範囲が 4 言語＋スキーマ＋CLI に及び、1 変更としては大きい** → タスクを「スキーマ/CLI」「TypeScript」「Python」「Go」「Rust」「文書/アーカイブ」に分割し、1 タスク 1 コミットで進める。
 - **[Risk] アーカイブ追補が履歴改変と見なされる** → 参照教材の整備であることを design と tasks に明記し、本番プロジェクトには適用しない。
+- **[Risk] 証跡の `result.txt` が陳腐化する** → `check.sh` をリポジトリ相対・決定的に保ち、CI で再実行できる形にする。`README.md` に `verified_head` を記録し、再検証時は新しい証跡を追加する。
+- **[Risk] 既存コミットに証跡がない** → 履歴を書き換えず、既存タスクコミットを参照する証跡コミットを追加する。`README.md` に `task_commit` を記録する。
+- **[Risk] Go コンパイラ不在で証跡が不完全になる** → `5.5` の `result.txt` に `SKIP` と理由を明記し、`verify`/`trace` の結果だけを成功として記録する。成功を捏造しない。
+- **[Risk] 証跡検査がアーカイブ済み変更を誤って失敗させる** → `ai-ddd evidence --check` は `openspec/changes/archive/` を走査対象外にし、アクティブ変更だけを検査する。
 
 ## Migration Plan
 
@@ -158,5 +181,7 @@
 4. Python、Go、Rust を順に移行する（各言語で verify/trace/テストを通過）。
 5. 4 言語のドメイン文書・仕様・設計・アーカイブ・トレーサビリティを更新する。
 6. `npm run verify:examples` と `npm test` を実行し、全体のドリフトと回帰を確認する。
+7. `[verify]` 規約を schema・スキル・ルート設定に追加し、既存の検証タスクへ `evidence/` をバックフィルする。`ai-ddd evidence --check --change strengthen-ddd-model-integrity` で証跡の完全性を確認する。
+8. 変更をアーカイブする際、`evidence/` が `openspec/changes/archive/<date>-strengthen-ddd-model-integrity/evidence/` にそのまま移動することを確認する。
 
-ロールバック: 各タスクは独立コミットとし、問題時は該当コミットを revert する。schema v4 から v3 への戻しは `ai-ddd install-schema` で旧版を再配置できるが、テンプレート変更を含むため参照実装も同時に revert する。
+ロールバック: 各タスクは独立コミットとし、問題時は該当コミットを revert する。schema v4 から v3 への戻しは `ai-ddd install-schema` で旧版を再配置できるが、テンプレート変更を含むため参照実装も同時に revert する。証跡コミットはタスクコミットを参照するだけなので、タスクコミットの revert 時は対応する `evidence/<task-id>/` も削除する。
