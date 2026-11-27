@@ -6,6 +6,7 @@ import { deriveContextCode, normalizeLocale } from "./config.js";
 import { stampTranslationFile } from "./i18n.js";
 import { analyzeTraceability, writeTraceabilityMatrix } from "./tracer.js";
 import { verifyProject } from "./verifier.js";
+import { verifyEvidence } from "./evidence.js";
 
 const VALID_LANGS = new Set(["typescript", "python", "go", "rust"]);
 const VALID_DISTS = new Set(["docker", "binary", "library"]);
@@ -17,6 +18,7 @@ Usage:
   ai-ddd init [options]             Initialize a repository with ddd-driven OpenSpec + clean 4-layer DDD skeleton
   ai-ddd verify [options]           Verify layer dependencies, structure, i18n, test specs, and drivers/
   ai-ddd trace [options]            Generate traceability matrix and optionally verify coverage gaps
+  ai-ddd evidence [options]         Verify evidence for completed [verify] tasks in active OpenSpec changes
   ai-ddd i18n stamp [options] <file> Stamp a translation file with its master SHA-256 hash
   ai-ddd install-schema [options]   Deploy or update the ddd-driven OpenSpec schema
 
@@ -41,6 +43,12 @@ Options for 'trace':
   --check                   Fail with exit code 1 if any traceability gap or orphan exists
   --format <markdown|json>  Output format (default: markdown written to docs/traceability/matrix.md)
   --include-changes         Also include active openspec/changes/*/specs/ in analysis
+
+Options for 'evidence':
+  --target <dir>            Target repository path (default: .)
+  --change <name>           Check only the named active change (default: all active changes)
+  --check                   Fail with exit code 1 when evidence is missing (default behavior)
+  --json                    Print JSON output
 
 Options for 'install-schema':
   --target <dir>            Target repository path (default: .)
@@ -243,6 +251,24 @@ export async function runCli(argv) {
       return 1;
     }
     return 0;
+  }
+
+  if (command === "evidence") {
+    const targetDir = flags.target || ".";
+    const report = verifyEvidence(targetDir, { change: flags.change });
+    if (flags.json) {
+      console.log(JSON.stringify(report, null, 2));
+    } else if (report.ok) {
+      console.log(
+        `PASS: Evidence verification succeeded for ${report.target} (${report.summary.changes} active changes, ${report.summary.verified}/${report.summary.tasks} [verify] tasks verified)`
+      );
+    } else {
+      console.error(`FAIL: Evidence verification failed for ${report.target}:`);
+      for (const err of report.errors) {
+        console.error(`  - ${err}`);
+      }
+    }
+    return report.ok ? 0 : 1;
   }
 
   if (command === "i18n") {
