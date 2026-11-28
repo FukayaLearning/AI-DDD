@@ -1,6 +1,6 @@
 name: ddd-driven
-version: 1
-description: OpenSpec + DDD 4-stage workflow (proposal -> specs -> design -> tasks) with 1-repo-1-Bounded-Context, Result<T, E>, 3-part Infrastructure, Mock+Playwright C1 100% coverage, and 3-role multi-agent orchestration.
+version: 2
+description: OpenSpec + DDD 5-stage workflow (proposal -> specs -> design -> test-plan -> tasks) with 1-repo-1-Bounded-Context, Result<T, E>, 3-part Infrastructure, Mock+Playwright C1 100% coverage, and 3-role multi-agent orchestration.
 artifacts:
   - id: proposal
     generates: proposal.md
@@ -25,6 +25,9 @@ artifacts:
 
       Every change must either declare at least one capability or set `skip_specs: true` in `.openspec.yaml`.
       Research existing specs first with `openspec list --specs` and `openspec show "<spec-id>" --type spec`.
+
+      Localization Rule (Master = `en`):
+      - Author `proposal.md` in English first. If `ai-ddd.config.json` sets `locale.user` != `en`, also create `i18n/<locale>/proposal.md` stamped with `ai-ddd i18n stamp`.
     requires: []
 
   - id: specs
@@ -41,9 +44,13 @@ artifacts:
       Formatting rules (required for `openspec validate --strict`):
       - New capabilities MUST start with `## Purpose` (50+ characters). Do NOT include `## Purpose` for modified capabilities.
       - Use delta headers: `## ADDED Requirements`, `## MODIFIED Requirements`, `## REMOVED Requirements`, `## RENAMED Requirements`.
-      - Each requirement: `### Requirement: <name>` using SHALL/MUST (keep description <= 500 chars).
-      - Each scenario MUST use exactly 4 hashtags (`#### Scenario: <name>`) with `- **GIVEN**`/`- **WHEN**` and `- **THEN**` steps.
+      - Each requirement: `### Requirement: REQ-<CTX>-<NNN> <name>` using SHALL/MUST (keep description <= 500 chars).
+      - Each scenario MUST use exactly 4 hashtags (`#### Scenario: SCN-<CTX>-<NNN>-<NN> <name>`) with `- **GIVEN**`/`- **WHEN**` and `- **THEN**` steps.
+      - Never reuse retired IDs.
       - Avoid internal class names, framework names, or SQL/HTTP details in specs; keep specs behavior-focused and testable.
+
+      Localization Rule (Master = `en`):
+      - Author `specs/<bounded-context>/<capability>/spec.md` in English. If `locale.user` != `en`, place translation at `i18n/<locale>/specs/<bounded-context>/<capability>/spec.md` (never as a sibling inside `specs/`, which OpenSpec rejects) and stamp it.
     requires:
       - proposal
 
@@ -76,8 +83,31 @@ artifacts:
          - Everything outside exclusions MUST achieve **100% C1 (branch) coverage**.
       5. **Distribution & Integration Test Plan**:
          - State distribution target (`docker`, `binary`, or `library`) and how excluded `infrastructure/drivers/` and `main` are verified in integration tests.
+      6. **Module-Subdivided Layer Layout & Localization**:
+         - Subdivide layers into `domain/{shared,<agg>}`, `application/{shared,<agg>/{commands,queries}}`, `infrastructure/{drivers/<tech>,persistence/<agg>,acl/<ext>}`, `presentation/<channel>/{shared,<res>,i18n}`.
+         - If `locale.user` != `en`, translate `design.md` to `i18n/<locale>/design.md` and stamp it.
     requires:
       - proposal
+
+  - id: test-plan
+    generates: test-plan.md
+    description: Design-time test plan defining test scope, levels, environment, entry/exit criteria, abnormal-path checklist, and test case delta (UT/IT IDs)
+    template: test-plan.md
+    instruction: |
+      Create `test-plan.md` at DESIGN TIME (after specs and design, before tasks) so tests verify specifications and design decisions rather than merely chasing coverage.
+
+      Required sections:
+      - **Test Scope**: Capabilities, `REQ-`/`SCN-` IDs, and design elements in scope; explicitly out-of-scope items.
+      - **Test Levels & Responsibilities**: Unit (`UT-<CTX>-<NNN>`) vs Integration/E2E (`IT-<CTX>-<NNN>`) responsibilities per layer.
+      - **Environment & Test Doubles**: Mock drivers/UseCases for unit tests; stubs and distribution artifact (`docker`/`binary`/`library`) for integration tests.
+      - **Entry & Exit Criteria**: Exit requires ALL of: every test case passes, `ai-ddd trace --check` passes, and 100% C1 branch coverage outside exclusions.
+      - **Non-Functional Testing**: Whether performance/security/availability tests are needed, with rationale.
+      - **Abnormal-Path Checklist**: Per capability, address every category with IT case IDs or an explicit N/A reason.
+      - **Test Case Delta**: UT/IT IDs added, changed, or retired by this change, each tracing to `REQ-`/`SCN-` IDs or design elements.
+      - **Localization**: If `locale.user` != `en`, translate `test-plan.md` to `i18n/<locale>/test-plan.md` and stamp it.
+    requires:
+      - specs
+      - design
 
   - id: tasks
     generates: tasks.md
@@ -106,11 +136,12 @@ artifacts:
          - Delegate mechanical build/test/coverage runs to a lightweight execution subagent (`flash`/`flash_lite`).
          - Delegate final review to a **zero-context independent high-capability subagent (`pro`)** inspecting artifacts directly without inheriting authoring history.
       7. **Git Workflow (skip if not under Git control)**:
-         - Before task 1 in `openspec-apply`, confirm working-branch creation with the user and commit post-propose planning artifacts (`proposal.md`, `specs/`, `design.md`, `tasks.md`) to that branch.
+         - Before task 1 in `openspec-apply`, confirm working-branch creation with the user and commit post-propose planning artifacts (`proposal.md`, `specs/`, `design.md`, `test-plan.md`, `tasks.md`) to that branch.
          - Commit once per completed task immediately after verification and marking `[x]`.
     requires:
       - specs
       - design
+      - test-plan
 
 apply:
   requires: [tasks]
@@ -124,5 +155,5 @@ apply:
 
     Git Workflow (when inside a Git repository; skip if not under Git control):
     - Check Git Status First: Verify whether the repository is under Git version control (e.g., `git rev-parse --is-inside-work-tree`). If not under Git control, omit all Git steps below.
-    - Pre-Task Branching & Baseline Commit (Post-Propose State): Before executing the first pending task in `openspec-apply`, ask the user about creating/switching to a working branch (confirming the branch name, e.g., `feat/<change-name>`), check out that branch, and commit the pre-task state (the post-propose planning artifacts: `proposal.md`, `specs/`, `design.md`, `tasks.md`) before starting Task 1.
+    - Pre-Task Branching & Baseline Commit (Post-Propose State): Before executing the first pending task in `openspec-apply`, ask the user about creating/switching to a working branch (confirming the branch name, e.g., `feat/<change-name>`), check out that branch, and commit the pre-task state (the post-propose planning artifacts: `proposal.md`, `specs/`, `design.md`, `test-plan.md`, `tasks.md`) before starting Task 1.
     - Per-Task Atomic Commit: Upon completing each individual task (after implementation, verification, and updating `- [ ]` to `- [x]` in `tasks.md`), immediately create a Git commit for that single task (including the updated `tasks.md`) before starting the next task.

@@ -1,23 +1,27 @@
-use ordering_rs::application::order_service::{
+use ordering_rs::presentation::web::i18n::en::EN_MESSAGES;
+use ordering_rs::presentation::web::i18n::ja::JA_MESSAGES;
+use ordering_rs::application::order::commands::order_service::{
     OrderApplicationService, OrderLineDto, OrderSummaryDto, OrderUseCases, PlaceOrderCommand,
     PlaceOrderLineInput,
 };
-use ordering_rs::domain::errors::DomainError;
-use ordering_rs::domain::order::{Order, OrderLine, OrderStatus};
-use ordering_rs::domain::ports::{InventoryPort, OrderRepository, PaymentPort};
-use ordering_rs::domain::result::DomainResult;
-use ordering_rs::domain::value_objects::{
+use ordering_rs::domain::shared::errors::DomainError;
+use ordering_rs::domain::order::order::{Order, OrderLine, OrderStatus};
+use ordering_rs::application::shared::ports::{InventoryPort, PaymentPort};
+use ordering_rs::domain::order::order_repository::OrderRepository;
+use ordering_rs::domain::shared::result::DomainResult;
+use ordering_rs::domain::shared::value_objects::{
     add_money, create_customer_id, create_money, create_order_id, create_product_id,
     create_quantity, multiply_money, Currency, Money, OrderId,
 };
-use ordering_rs::infrastructure::acl::external_gateways::{
-    extract_http_status, InventoryGateway, PaymentGateway,
+use ordering_rs::infrastructure::acl::inventory::inventory_gateway::{
+    extract_http_status, InventoryGateway,
 };
-use ordering_rs::infrastructure::drivers::http_driver::HttpJsonDriver;
-use ordering_rs::infrastructure::drivers::kv_driver::KeyValueStorageDriver;
-use ordering_rs::infrastructure::repository::driver_order_repository::DriverOrderRepository;
-use ordering_rs::infrastructure::repository::order_mapper::{decode_order_record, encode_order_record};
-use ordering_rs::presentation::order_web_server::serve_single_connection;
+use ordering_rs::infrastructure::acl::payment::payment_gateway::PaymentGateway;
+use ordering_rs::infrastructure::drivers::http::http_driver::HttpJsonDriver;
+use ordering_rs::infrastructure::drivers::kv::kv_driver::KeyValueStorageDriver;
+use ordering_rs::infrastructure::persistence::order::driver_order_repository::DriverOrderRepository;
+use ordering_rs::infrastructure::persistence::order::order_mapper::{decode_order_record, encode_order_record};
+use ordering_rs::presentation::web::order::order_web_server::serve_single_connection;
 use std::collections::HashMap;
 use std::io::{self, ErrorKind, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -152,6 +156,7 @@ fn unwrap_err<T: std::fmt::Debug, E: std::fmt::Debug>(res: DomainResult<T, E>) -
     }
 }
 
+/// UT-ORD-001 UT-ORD-002 UT-ORD-003 UT-ORD-004 UT-ORD-005 UT-ORD-006 UT-ORD-007 UT-ORD-008 UT-ORD-009 UT-ORD-010 UT-ORD-011 UT-ORD-012 UT-ORD-013
 #[test]
 fn domain_all_branches() {
     assert_eq!(unwrap_err(create_order_id(" ")).code, "INVALID_ORDER_ID");
@@ -228,6 +233,7 @@ fn domain_all_branches() {
     assert_eq!(unwrap_err(canc.cancel()).code, "INVALID_ORDER_STATE");
 }
 
+/// UT-ORD-014 UT-ORD-015 UT-ORD-016 UT-ORD-017 UT-ORD-018 UT-ORD-019 UT-ORD-020
 #[test]
 fn infrastructure_all_branches() {
     let oid = unwrap_ok(create_order_id("ORD-100"));
@@ -288,6 +294,7 @@ fn infrastructure_all_branches() {
     assert_eq!(unwrap_err(PaymentGateway::new(MockHttp { response: Err("timeout".into()) }, "http://pay").charge(&oid, order.total_amount())).code, "EXTERNAL_TIMEOUT");
 }
 
+/// UT-ORD-021 UT-ORD-022 UT-ORD-023 UT-ORD-024 UT-ORD-025 UT-ORD-026
 #[test]
 fn application_scenarios() {
     let repo = InMemoryRepo::new();
@@ -338,6 +345,7 @@ fn send_raw_http(addr: std::net::SocketAddr, req: &str) -> String {
     out
 }
 
+/// UT-ORD-027 UT-ORD-028 UT-ORD-029 UT-ORD-030 UT-ORD-031
 #[test]
 fn presentation_browser_all_branches() {
     let draft = OrderSummaryDto {
@@ -373,7 +381,7 @@ fn presentation_browser_all_branches() {
             if stop_srv.load(Ordering::SeqCst) {
                 break;
             }
-            serve_single_connection(stream, &uc);
+            serve_single_connection(stream, &uc, &EN_MESSAGES);
         }
     });
 
@@ -386,7 +394,7 @@ fn presentation_browser_all_branches() {
 
     // 1. Place invalid order -> 422 error banner
     run_browser(format!(
-        r#"[{{"type":"goto","url":"{}/"}},{{"type":"fill","selector":"input[name='orderId']","value":"ORD-WEB-1"}},{{"type":"fill","selector":"input[name='customerId']","value":"CUST-9"}},{{"type":"fill","selector":"input[name='productId']","value":"BOOK-A"}},{{"type":"fill","selector":"select[name='currency']","value":"USD"}},{{"type":"click","selector":"[data-testid='place-order-btn']"}},{{"type":"assertText","selector":"[data-testid='error-banner']","expected":"EMPTY_ORDER_LINES: invalid lines"}}]"#,
+        r#"[{{"type":"goto","url":"{}/"}},{{"type":"fill","selector":"input[name='orderId']","value":"ORD-WEB-1"}},{{"type":"fill","selector":"input[name='customerId']","value":"CUST-9"}},{{"type":"fill","selector":"input[name='productId']","value":"BOOK-A"}},{{"type":"fill","selector":"select[name='currency']","value":"USD"}},{{"type":"click","selector":"[data-testid='place-order-btn']"}},{{"type":"assertText","selector":"[data-testid='error-banner']","expected":"EMPTY_ORDER_LINES: Order must contain at least one line"}}]"#,
         base
     ));
 
@@ -400,7 +408,7 @@ fn presentation_browser_all_branches() {
     // 3. Confirm error & Confirm success
     *confirm_res.lock().unwrap() = DomainResult::Err(DomainError::new("INSUFFICIENT_STOCK", "out of stock"));
     run_browser(format!(
-        r#"[{{"type":"goto","url":"{}/orders/ORD-WEB-1"}},{{"type":"click","selector":"[data-testid='confirm-btn']"}},{{"type":"assertText","selector":"[data-testid='error-banner']","expected":"INSUFFICIENT_STOCK: out of stock"}}]"#,
+        r#"[{{"type":"goto","url":"{}/orders/ORD-WEB-1"}},{{"type":"click","selector":"[data-testid='confirm-btn']"}},{{"type":"assertText","selector":"[data-testid='error-banner']","expected":"INSUFFICIENT_STOCK: Insufficient stock"}}]"#,
         base
     ));
 
@@ -414,7 +422,7 @@ fn presentation_browser_all_branches() {
     *get_res.lock().unwrap() = DomainResult::Ok(confirmed);
     *cancel_res.lock().unwrap() = DomainResult::Err(DomainError::new("REPOSITORY_ERROR", "db busy"));
     run_browser(format!(
-        r#"[{{"type":"goto","url":"{}/orders/ORD-WEB-1"}},{{"type":"click","selector":"[data-testid='cancel-btn']"}},{{"type":"assertText","selector":"[data-testid='error-banner']","expected":"REPOSITORY_ERROR: db busy"}}]"#,
+        r#"[{{"type":"goto","url":"{}/orders/ORD-WEB-1"}},{{"type":"click","selector":"[data-testid='cancel-btn']"}},{{"type":"assertText","selector":"[data-testid='error-banner']","expected":"REPOSITORY_ERROR: Failed to access order storage"}}]"#,
         base
     ));
 
@@ -427,8 +435,14 @@ fn presentation_browser_all_branches() {
     // 5. Missing order GET/POST/404 paths
     *get_res.lock().unwrap() = DomainResult::Err(DomainError::new("ORDER_NOT_FOUND", "missing"));
     run_browser(format!(
-        r#"[{{"type":"goto","url":"{}/orders/UNKNOWN"}},{{"type":"assertText","selector":"[data-testid='error-banner']","expected":"ORDER_NOT_FOUND: missing"}},{{"type":"goto","url":"{}/not-exist"}},{{"type":"assertText","selector":"[data-testid='not-found']","expected":"Page Not Found"}}]"#,
+        r#"[{{"type":"goto","url":"{}/orders/UNKNOWN"}},{{"type":"assertText","selector":"[data-testid='error-banner']","expected":"ORDER_NOT_FOUND: Order not found"}},{{"type":"goto","url":"{}/not-exist"}},{{"type":"assertText","selector":"[data-testid='not-found']","expected":"Page Not Found"}}]"#,
         base, base
+    ));
+
+    *get_res.lock().unwrap() = DomainResult::Err(DomainError::new("UNKNOWN_CODE", "raw fallback"));
+    run_browser(format!(
+        r#"[{{"type":"goto","url":"{}/orders/ORD-WEB-1"}},{{"type":"assertText","selector":"[data-testid='error-banner']","expected":"UNKNOWN_CODE: raw fallback"}}]"#,
+        base
     ));
 
     *confirm_res.lock().unwrap() = DomainResult::Err(DomainError::new("ORDER_NOT_FOUND", "missing"));
@@ -440,4 +454,71 @@ fn presentation_browser_all_branches() {
     stop.store(true, Ordering::SeqCst);
     let _ = TcpStream::connect(addr);
     handle.join().unwrap();
+}
+
+fn run_localized_browser(
+    messages: &'static ordering_rs::presentation::web::i18n::en::OrderMessages,
+    actions_template: &str,
+) {
+    let draft = OrderSummaryDto {
+        order_id: "ORD-WEB-1".into(),
+        customer_id: "CUST-9".into(),
+        status: OrderStatus::Draft,
+        total: Money { amount: 2400, currency: Currency::JPY },
+        lines: vec![OrderLineDto {
+            product_id: "BOOK-A".into(),
+            quantity: 2,
+            unit_price: Money { amount: 1200, currency: Currency::JPY },
+        }],
+    };
+    let uc = MockWebUseCases {
+        place_res: Arc::new(Mutex::new(DomainResult::Err(DomainError::new("EMPTY_ORDER_LINES", "invalid lines")))),
+        confirm_res: Arc::new(Mutex::new(DomainResult::Err(DomainError::new("INVALID_ORDER_STATE", "bad state")))),
+        cancel_res: Arc::new(Mutex::new(DomainResult::Err(DomainError::new("INVALID_ORDER_STATE", "bad state")))),
+        get_res: Arc::new(Mutex::new(DomainResult::Ok(draft))),
+    };
+
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let stop = Arc::new(AtomicBool::new(false));
+    let stop_srv = stop.clone();
+    let handle = thread::spawn(move || {
+        for stream in listener.incoming().flatten() {
+            if stop_srv.load(Ordering::SeqCst) {
+                break;
+            }
+            serve_single_connection(stream, &uc, messages);
+        }
+    });
+
+    let base = format!("http://{}", addr);
+    let actions_json = actions_template.replace("{base}", &base);
+    let out = Command::new("node")
+        .args(["scripts/browser_driver.mjs", &actions_json])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+
+    stop.store(true, Ordering::SeqCst);
+    let _ = TcpStream::connect(addr);
+    handle.join().unwrap();
+}
+
+/// UT-ORD-031
+#[test]
+fn presentation_renders_ja_and_en_catalogs() {
+    run_localized_browser(
+        &JA_MESSAGES,
+        r#"[{"type":"goto","url":"{base}/"},{"type":"assertAttr","selector":"html","attr":"lang","expected":"ja"},{"type":"assertText","selector":"h1","expected":"注文作成"},{"type":"assertText","selector":"[data-testid='place-order-btn']","expected":"注文を確定する"},{"type":"goto","url":"{base}/orders/ORD-WEB-1"},{"type":"assertAttr","selector":"html","attr":"lang","expected":"ja"},{"type":"assertText","selector":"h1","expected":"注文 ORD-WEB-1"},{"type":"assertText","selector":"[data-testid='confirm-btn']","expected":"注文承認"},{"type":"goto","url":"{base}/not-exist"},{"type":"assertText","selector":"[data-testid='not-found']","expected":"ページが見つかりません"}]"#,
+    );
+
+    run_localized_browser(
+        &EN_MESSAGES,
+        r#"[{"type":"goto","url":"{base}/"},{"type":"assertAttr","selector":"html","attr":"lang","expected":"en"},{"type":"assertText","selector":"h1","expected":"Place Order"},{"type":"goto","url":"{base}/orders/ORD-WEB-1"},{"type":"assertAttr","selector":"html","attr":"lang","expected":"en"},{"type":"assertText","selector":"h1","expected":"Order ORD-WEB-1"},{"type":"goto","url":"{base}/not-exist"},{"type":"assertText","selector":"[data-testid='not-found']","expected":"Page Not Found"}]"#,
+    );
 }

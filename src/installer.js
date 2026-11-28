@@ -3,7 +3,9 @@ import path from "node:path";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { buildProjectConfig, CONFIG_FILENAME } from "./config.js";
 import { generateSkeletonFiles } from "./skeletons.js";
+import { generateSkeletonDocs } from "./skeletons/common_docs.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const PLATFORM_ROOT = path.resolve(__dirname, "..");
@@ -53,14 +55,19 @@ export function installSchema({ targetDir, globalSchema = false }) {
   return installedPaths;
 }
 
-export function buildOpenSpecConfig({ projectName, contextName, lang, dist }) {
+export function buildOpenSpecConfig({ projectName, contextName, contextCode, lang, dist, locale = "en" }) {
+  const i18nNote =
+    locale === "en"
+      ? `Master=en, User=en (English only)`
+      : `Master=en, User=${locale} (author English masters first; place change translations under i18n/${locale}/ and sibling <basename>.${locale}.md for persistent docs; Web UI renders in ${locale})`;
   return `schema: ddd-driven
 
 context: |
   Project: ${projectName}
-  Bounded Context: ${contextName} (1 repository = 1 Bounded Context; cross-repo OpenSpec linking is T.B.D.)
+  Bounded Context: ${contextName} (${contextCode}, 1 repository = 1 Bounded Context; cross-repo OpenSpec linking is T.B.D.)
   Language: ${lang}
   Distribution: ${dist}
+  Localization: ${i18nNote}
   Error Handling: Result<T, E> everywhere for expected domain and infrastructure failures
   Layer Architecture: Layer-first 4-layer DDD (domain, application, infrastructure, presentation) + main composition root
   Testing & Coverage:
@@ -94,7 +101,11 @@ operations:
 `;
 }
 
-export function buildAgentsMd({ projectName, contextName }) {
+export function buildAgentsMd({ projectName, contextName, locale = "en" }) {
+  const localeRule =
+    locale === "en"
+      ? `- **Localization**: Master and user locale are both \`en\`. Author all artifacts in English.`
+      : `- **Localization**: Master locale is \`en\` and user locale is \`${locale}\`. Author English masters first, maintain \`i18n/${locale}/\` translations for change artifacts and \`<basename>.${locale}.md\` for persistent docs (stamped via \`ai-ddd i18n stamp\`), and keep Web UI rendered in \`${locale}\`.`;
   return `# AGENTS.md — ${projectName} (${contextName} Bounded Context)
 
 ## 1. Mandatory Default: Route All Change Requests Through OpenSpec Skills
@@ -109,7 +120,7 @@ In this \`ddd-driven\` OpenSpec repository, **every user request that modifies f
 | User Intent | Skill to Execute | Skill File |
 | :--- | :--- | :--- |
 | Investigate ideas, clarify domain rules, explore architecture | \`openspec-explore\` | \`.agents/skills/openspec-explore/SKILL.md\` |
-| Propose a new feature or capability (\`proposal\`, \`specs\`, \`design\`, \`tasks\`) | \`openspec-propose\` | \`.agents/skills/openspec-propose/SKILL.md\` |
+| Propose a new feature or capability (\`proposal\`, \`specs\`, \`design\`, \`test-plan\`, \`tasks\`) | \`openspec-propose\` | \`.agents/skills/openspec-propose/SKILL.md\` |
 | Modify scope, specs, design, or tasks of an active change | \`openspec-update-change\` | \`.agents/skills/openspec-update-change/SKILL.md\` |
 | Implement code, fix bugs, write tests, or execute tasks | \`openspec-apply-change\` | \`.agents/skills/openspec-apply-change/SKILL.md\` |
 | Sync delta specs into \`openspec/specs/\` | \`openspec-sync-specs\` | \`.agents/skills/openspec-sync-specs/SKILL.md\` |
@@ -117,6 +128,7 @@ In this \`ddd-driven\` OpenSpec repository, **every user request that modifies f
 
 - **When implementation is requested without an active plan/task**: Do **not** edit target files directly. First run \`openspec-propose\` (for a new change) or \`openspec-update-change\` (to add/revise artifacts and tasks in an existing change), then execute \`openspec-apply-change\`.
 - **DDD Workflow Compliance**: Always follow \`.agents/skills/ddd-workflow/SKILL.md\` (1-Repo-1-Bounded-Context, 4-layer DDD, \`Result<T, E>\`, branchless \`infrastructure/drivers/\`, 100% C1 branch coverage outside exclusions, and 3-role multi-agent workflow).
+${localeRule}
 
 ---
 
@@ -134,7 +146,7 @@ When running \`openspec-apply-change\` (omit all Git steps if the workspace is n
 
 1. **Pre-Task Branch Hearing & Post-Propose Baseline Commit**:
    - Before starting the first pending task, confirm with the user whether to create/switch to a working branch (e.g., \`feat/<change-name>\`) or commit to the current branch.
-   - Checkout the agreed branch and commit the pre-task state (all post-propose/post-update planning artifacts: \`proposal.md\`, \`specs/\`, \`design.md\`, \`tasks.md\`) before executing Task 1.
+   - Checkout the agreed branch and commit the pre-task state (all post-propose/post-update planning artifacts: \`proposal.md\`, \`specs/\`, \`design.md\`, \`test-plan.md\` if present, \`tasks.md\`) before executing Task 1.
 2. **1-Task = 1-Commit Rule**:
    - Complete tasks sequentially. Immediately after each individual task is implemented, verified, and checked off (\`- [ ]\` -> \`- [x]\`) in \`tasks.md\`, commit that single task's changes (including the updated \`tasks.md\`) before moving to the next task.
 `;
@@ -145,14 +157,29 @@ export function initProject(options) {
     targetDir,
     projectName,
     contextName,
+    contextCode,
+    locale = "en",
     lang,
     dist,
     tools = SUPPORTED_TOOLS,
     globalSchema = false,
   } = options;
 
+  const projectConfig = buildProjectConfig({
+    contextName,
+    contextCode,
+    userLocale: locale,
+  });
+
   const absTarget = path.resolve(targetDir);
   fs.mkdirSync(absTarget, { recursive: true });
+
+  // Write ai-ddd.config.json
+  fs.writeFileSync(
+    path.join(absTarget, CONFIG_FILENAME),
+    JSON.stringify(projectConfig, null, 2) + "\n",
+    "utf8"
+  );
 
   // 1. Initialize git repository if missing
   if (!fs.existsSync(path.join(absTarget, ".git"))) {
@@ -174,7 +201,14 @@ export function initProject(options) {
   const configPath = path.join(absTarget, "openspec", "config.yaml");
   fs.writeFileSync(
     configPath,
-    buildOpenSpecConfig({ projectName, contextName, lang, dist }),
+    buildOpenSpecConfig({
+      projectName,
+      contextName,
+      contextCode: projectConfig.context.code,
+      lang,
+      dist,
+      locale: projectConfig.locale.user,
+    }),
     "utf8"
   );
 
@@ -193,53 +227,31 @@ export function initProject(options) {
   // 5b. Write root AGENTS.md enforcing OpenSpec skill routing & Git commit rules
   fs.writeFileSync(
     path.join(absTarget, "AGENTS.md"),
-    buildAgentsMd({ projectName, contextName }),
+    buildAgentsMd({ projectName, contextName, locale: projectConfig.locale.user }),
     "utf8"
   );
 
-  // 6. Generate strategic DDD docs (Ubiquitous Language & Context Map)
-  const domainDocsDir = path.join(absTarget, "docs", "domain");
-  fs.mkdirSync(domainDocsDir, { recursive: true });
-
-  fs.writeFileSync(
-    path.join(domainDocsDir, "ubiquitous-language.md"),
-    `# Ubiquitous Language — ${contextName}
-
-> Single Bounded Context repository: **${projectName}** (\`${contextName}\`)
-> Every term defined here MUST match identifiers in OpenSpec specs, domain code, and tests.
-
-| Term (English Identifier) | Domain Meaning | Layer / Pattern | Notes |
-| :--- | :--- | :--- | :--- |
-| \`Result<T, E>\` | Explicit success (\`Ok\`) or typed failure (\`Err\`) | Domain Base | All expected errors are values |
-| \`HealthStatus\` | Operational status of this Bounded Context service | Domain Value Object | Clean skeleton baseline |
-`,
-    "utf8"
-  );
-
-  fs.writeFileSync(
-    path.join(domainDocsDir, "context-map.md"),
-    `# Context Map — ${contextName}
-
-- **Owned Bounded Context**: \`${contextName}\` (this repository: \`${projectName}\`)
-- **Cross-Repository OpenSpec Federation**: \`T.B.D.\`
-
-## External Context Relationships
-
-| Upstream / External Context | Repository | Relationship / Pattern | Domain Port / ACL | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| *(Add external Bounded Contexts here as ports are introduced)* | Separate Repository | ACL / Customer-Supplier | \`domain/ports\` | \`T.B.D.\` |
-`,
-    "utf8"
-  );
-
-  // 7. Generate clean 4-layer skeleton for selected language & distribution mode
-  const skeletonFiles = generateSkeletonFiles({
+  // 6. Generate strategic DDD docs, baseline spec, test specs, and translations
+  const docFiles = generateSkeletonDocs({
     projectName,
     contextName,
-    lang,
-    dist,
-    cliPath: path.join(PLATFORM_ROOT, "bin", "ai-ddd.js"),
+    contextCode: projectConfig.context.code,
+    locale: projectConfig.locale.user,
   });
+
+  // 7. Generate clean 4-layer skeleton for selected language & distribution mode
+  const skeletonFiles = {
+    ...docFiles,
+    ...generateSkeletonFiles({
+      projectName,
+      contextName,
+      contextCode: projectConfig.context.code,
+      locale: projectConfig.locale.user,
+      lang,
+      dist,
+      cliPath: path.join(PLATFORM_ROOT, "bin", "ai-ddd.js"),
+    }),
+  };
 
   for (const [relPath, content] of Object.entries(skeletonFiles)) {
     const fullPath = path.join(absTarget, relPath);

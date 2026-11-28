@@ -1,18 +1,22 @@
 import path from "node:path";
-import { OrderApplicationService } from "./application/order_service.ts";
-import { InventoryGateway, PaymentGateway } from "./infrastructure/acl/external_gateways.ts";
-import { FetchHttpJsonDriver } from "./infrastructure/drivers/http_driver.ts";
-import { FileKvDriver } from "./infrastructure/drivers/kv_driver.ts";
-import { DriverOrderRepository } from "./infrastructure/repository/driver_order_repository.ts";
-import { startOrderWebServer } from "./presentation/order_web_server.ts";
+import { OrderApplicationService } from "./application/order/commands/order_service.ts";
+import { InventoryGateway } from "./infrastructure/acl/inventory/inventory_gateway.ts";
+import { PaymentGateway } from "./infrastructure/acl/payment/payment_gateway.ts";
+import { FetchHttpJsonDriver } from "./infrastructure/drivers/http/http_driver.ts";
+import { FileKvDriver } from "./infrastructure/drivers/kv/kv_driver.ts";
+import { DriverOrderRepository } from "./infrastructure/persistence/order/driver_order_repository.ts";
+import { startOrderWebServer } from "./presentation/web/order/order_web_server.ts";
+import { enMessages } from "./presentation/web/i18n/en.ts";
+import { jaMessages } from "./presentation/web/i18n/ja.ts";
 
 export function createOrderingApp(options: {
   dataDir: string;
   inventoryUrl: string;
   paymentUrl: string;
+  httpTimeoutMs?: number;
 }) {
   const kvDriver = new FileKvDriver(options.dataDir);
-  const httpDriver = new FetchHttpJsonDriver();
+  const httpDriver = new FetchHttpJsonDriver(options.httpTimeoutMs ?? 5000);
   const repo = new DriverOrderRepository(kvDriver);
   const inventory = new InventoryGateway(httpDriver, options.inventoryUrl);
   const payment = new PaymentGateway(httpDriver, options.paymentUrl);
@@ -26,7 +30,9 @@ if (isEntrypoint) {
   const dataDir = process.env.ORDER_DATA_DIR ?? path.join(process.cwd(), ".order-data");
   const inventoryUrl = process.env.INVENTORY_URL ?? "http://127.0.0.1:4001/reserve";
   const paymentUrl = process.env.PAYMENT_URL ?? "http://127.0.0.1:4002/charge";
-  const { useCases } = createOrderingApp({ dataDir, inventoryUrl, paymentUrl });
-  const { baseUrl } = await startOrderWebServer(useCases, port);
+  const httpTimeoutMs = Number(process.env.HTTP_TIMEOUT_MS ?? "5000");
+  const activeMessages = (process.env.APP_LOCALE ?? "ja") === "en" ? enMessages : jaMessages;
+  const { useCases } = createOrderingApp({ dataDir, inventoryUrl, paymentUrl, httpTimeoutMs });
+  const { baseUrl } = await startOrderWebServer(useCases, port, activeMessages);
   console.log(`LISTENING ${baseUrl}`);
 }

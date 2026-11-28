@@ -2,6 +2,9 @@ import path from "node:path";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import { initProject, installSchema } from "./installer.js";
+import { deriveContextCode, normalizeLocale } from "./config.js";
+import { stampTranslationFile } from "./i18n.js";
+import { analyzeTraceability, writeTraceabilityMatrix } from "./tracer.js";
 import { verifyProject } from "./verifier.js";
 
 const VALID_LANGS = new Set(["typescript", "python", "go", "rust"]);
@@ -12,15 +15,19 @@ function printHelp() {
 
 Usage:
   ai-ddd init [options]             Initialize a repository with ddd-driven OpenSpec + clean 4-layer DDD skeleton
-  ai-ddd verify [options]           Verify layer dependencies, inline coverage ignores, and branchless drivers/
+  ai-ddd verify [options]           Verify layer dependencies, structure, i18n, test specs, and drivers/
+  ai-ddd trace [options]            Generate traceability matrix and optionally verify coverage gaps
+  ai-ddd i18n stamp [options] <file> Stamp a translation file with its master SHA-256 hash
   ai-ddd install-schema [options]   Deploy or update the ddd-driven OpenSpec schema
 
 Options for 'init':
   --target <dir>            Target repository path (default: .)
   --name <project-name>     Project name (default: directory basename)
   --context <name>          Single Bounded Context name in kebab-case
+  --context-code <code>     Short 2-5 letter prefix for REQ/SCN/UT/IT IDs
   --lang <language>         typescript | python | go | rust
   --dist <distribution>     docker | binary | library
+  --locale <bcp47>          User-facing locale (default: en)
   --tools <list>            AI tools CSV (default: antigravity,claude,hermes,github-copilot)
   --global-schema           Also install ddd-driven schema to XDG user OpenSpec schemas dir
   --yes, -y                 Non-interactive mode (use defaults for omitted flags)
@@ -28,6 +35,12 @@ Options for 'init':
 Options for 'verify':
   --target <dir>            Target repository path (default: .)
   --json                    Print JSON output
+
+Options for 'trace':
+  --target <dir>            Target repository path (default: .)
+  --check                   Fail with exit code 1 if any traceability gap or orphan exists
+  --format <markdown|json>  Output format (default: markdown written to docs/traceability/matrix.md)
+  --include-changes         Also include active openspec/changes/*/specs/ in analysis
 
 Options for 'install-schema':
   --target <dir>            Target repository path (default: .)
@@ -47,6 +60,10 @@ function parseFlags(args) {
       flags.globalSchema = true;
     } else if (token === "--json") {
       flags.json = true;
+    } else if (token === "--check") {
+      flags.check = true;
+    } else if (token === "--include-changes") {
+      flags.includeChanges = true;
     } else if (token.startsWith("--")) {
       const key = token.slice(2);
       const val = args[i + 1];
@@ -77,8 +94,10 @@ async function promptMissingInitOptions(flags) {
 
   let projectName = flags.name;
   let contextName = flags.context;
+  let contextCode = flags["context-code"];
   let lang = flags.lang;
   let dist = flags.dist;
+  let locale = flags.locale;
   let globalSchema = Boolean(flags.globalSchema);
 
   if (canPrompt) {
@@ -112,6 +131,8 @@ async function promptMissingInitOptions(flags) {
 
   projectName = projectName || defaultName;
   contextName = toKebabCase(contextName || projectName);
+  contextCode = deriveContextCode(contextName, contextCode);
+  locale = normalizeLocale(locale || "en");
   lang = (lang || "typescript").toLowerCase();
   dist = (dist || "docker").toLowerCase();
 
@@ -133,6 +154,8 @@ async function promptMissingInitOptions(flags) {
     targetDir,
     projectName,
     contextName,
+    contextCode,
+    locale,
     lang,
     dist,
     tools,
@@ -161,7 +184,8 @@ export async function runCli(argv) {
       const result = initProject(opts);
       console.log(`Initialized OpenSpec + DDD project at ${result.targetDir}`);
       console.log(`  Language:     ${opts.lang}`);
-      console.log(`  Context:      ${opts.contextName}`);
+      console.log(`  Context:      ${opts.contextName} (${opts.contextCode})`);
+      console.log(`  Locale:       master=en, user=${opts.locale}`);
       console.log(`  Distribution: ${opts.dist}`);
       console.log(`  Schemas:      ${result.schemaPaths.join(", ")}`);
       console.log(`  Files:        ${result.filesCreated} skeleton files generated`);
@@ -181,13 +205,61 @@ export async function runCli(argv) {
       console.log(
         `PASS: Governance verification succeeded for ${report.target} (${report.stats.filesChecked} source files, ${report.stats.driverFilesChecked} driver files checked)`
       );
+      for (const warn of report.warnings) {
+        console.warn(`  WARN: ${warn}`);
+      }
     } else {
       console.error(`FAIL: Governance verification failed for ${report.target}:`);
       for (const err of report.errors) {
         console.error(`  - ${err}`);
       }
+      for (const warn of report.warnings) {
+        console.warn(`  WARN: ${warn}`);
+      }
     }
     return report.ok ? 0 : 1;
+  }
+
+  if (command === "trace") {
+    const targetDir = flags.target || ".";
+    const format = flags.format || "markdown";
+    const report = analyzeTraceability(targetDir, {
+      includeChanges: Boolean(flags.includeChanges),
+    });
+    if (format === "json") {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      const outPath = writeTraceabilityMatrix(targetDir, report);
+      console.log(
+        `Generated ${outPath} (${report.summary.requirements} REQ, ${report.summary.scenarios} SCN, ${report.summary.testCases} cases)`
+      );
+      if (!report.ok) {
+        for (const err of report.errors) {
+          console.error(`  - ${err}`);
+        }
+      }
+    }
+    if (flags.check && !report.ok) {
+      return 1;
+    }
+    return 0;
+  }
+
+  if (command === "i18n") {
+    const sub = flags._[0];
+    const fileArg = flags._[1];
+    if (sub !== "stamp" || !fileArg) {
+      console.error("Usage: ai-ddd i18n stamp [--target <dir>] <translation-file>");
+      return 1;
+    }
+    try {
+      const res = stampTranslationFile(flags.target || ".", fileArg);
+      console.log(`Stamped ${res.translation} (sha256=${res.sha256.slice(0, 12)}...)`);
+      return 0;
+    } catch (err) {
+      console.error(`i18n stamp failed: ${err.message}`);
+      return 1;
+    }
   }
 
   if (command === "install-schema") {
