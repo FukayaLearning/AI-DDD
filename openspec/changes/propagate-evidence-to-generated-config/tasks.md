@@ -2,7 +2,7 @@
 
 ## 1. 生成 `config.yaml` の証跡規約
 
-- [ ] 1.1 `src/installer.js` の `buildOpenSpecConfig()` の `rules.tasks` と `operations.apply.guidance` に、ルート `openspec/config.yaml` と同じ `[verify]` / evidence 規約を追加し、一時プロジェクトで `ai-ddd init` を実行して生成 `config.yaml` に規約文字列が含まれ、`openspec instructions tasks` の `rules` に反映されることを確認する
+- [x] 1.1 `src/installer.js` の `buildOpenSpecConfig()` の `rules.tasks` と `operations.apply.guidance` に、ルート `openspec/config.yaml` と同じ `[verify]` / evidence 規約を追加し、一時プロジェクトで `ai-ddd init` を実行して生成 `config.yaml` に規約文字列が含まれ、`openspec instructions tasks` の `rules` に反映されることを確認する
 
 ## 2. 生成 `AGENTS.md` の証跡規約
 
