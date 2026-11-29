@@ -6,7 +6,7 @@
 
 ## 2. 生成 `AGENTS.md` の証跡規約
 
-- [ ] 2.1 `buildAgentsMd()` に「Verification Evidence」節を追加し、`[verify]`、`evidence/<task-id>/`、README ラベル、`ai-ddd evidence --check` を記載する。生成 AGENTS.md に該当文言が含まれることを確認する
+- [x] 2.1 `buildAgentsMd()` に「Verification Evidence」節を追加し、`[verify]`、`evidence/<task-id>/`、README ラベル、`ai-ddd evidence --check` を記載する。生成 AGENTS.md に該当文言が含まれることを確認する
 
 ## 3. examples の同期と検証
 
