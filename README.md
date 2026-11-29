@@ -52,6 +52,12 @@ node bin/ai-ddd.js verify --target /path/to/my-context
 
 # Generate traceability matrix (docs/traceability/matrix.md) and check for gaps
 node bin/ai-ddd.js trace --target /path/to/my-context --check
+
+# Generate docs/roadmap.md and docs/roadmap.ja.md from docs/issues/
+node bin/ai-ddd.js roadmap --write --target /path/to/my-context
+
+# Verify issue IDs, front-matter, proposal Issue: lines, and roadmap freshness
+node bin/ai-ddd.js roadmap --check --target /path/to/my-context
 ```
 
 Supported flags for `init`:
@@ -61,6 +67,10 @@ Supported flags for `init`:
 - `--context-code`: Short uppercase prefix for IDs (default: first 3 letters of `--context`)
 - `--tools`: Comma-separated list (default: `antigravity,claude,hermes,github-copilot`)
 - `--global-schema`: Also deploy `ddd-driven` to `${XDG_DATA_HOME:-~/.local/share}/openspec/schemas/ddd-driven`
+
+### Issue roadmap
+
+Agreed issues are recorded as one file per issue under `docs/issues/ISS-<NNNN>-<TYPE>.md` (`<NNNN>` = zero-padded GitHub Issue number, `<TYPE>` = `CHORE` / `FEATURE` / `HOTFIX`). Each file carries front-matter `id`, `status`, `category`, `agreed`, `change`, `source`, `title`, and `title_ja`. `docs/roadmap.md` (English master) and `docs/roadmap.ja.md` are generated views; do not edit them by hand. `done` and `rejected` issues are omitted. Projects without `docs/issues/` are skipped by `ai-ddd roadmap --check`.
 
 ## Verification Commands
 
