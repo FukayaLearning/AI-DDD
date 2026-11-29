@@ -339,3 +339,47 @@ function runShell(cmd, args, cwd) {
   assert.equal(fs.existsSync(badDir), false, "Expected no directory written on invalid locale");
   console.log("PASS: init --locale ja, default en, and invalid locale rejection");
 }
+
+// Generated config.yaml: rules scalars must be quoted so openspec parses them as
+// string arrays (a bare "- Key: value" line is read as a mapping and ignored).
+{
+  const dir = makeTempDir("ai-ddd-rules-");
+  try {
+    runNodeCli([
+      "init",
+      "--target", dir,
+      "--name", "rules-ctx",
+      "--context", "rules",
+      "--lang", "typescript",
+      "--dist", "library",
+      "--yes",
+    ]);
+    const configText = fs.readFileSync(path.join(dir, "openspec", "config.yaml"), "utf8");
+    const lines = configText.split("\n");
+    const rulesStart = lines.findIndex((line) => /^rules:/.test(line));
+    assert.ok(rulesStart !== -1, "Expected a rules section in generated config.yaml");
+    let rulesEnd = lines.length;
+    for (let i = rulesStart + 1; i < lines.length; i += 1) {
+      if (/^[A-Za-z]/.test(lines[i])) {
+        rulesEnd = i;
+        break;
+      }
+    }
+    const ruleLines = lines.slice(rulesStart, rulesEnd).filter((line) => /^\s+- /.test(line));
+    assert.ok(ruleLines.length > 0, "Expected rule list items in generated config.yaml");
+    for (const line of ruleLines) {
+      assert.match(line, /^\s+- "/, `Unquoted rule scalar: ${line.trim()}`);
+    }
+
+    // The openspec CLI must read rules.tasks as a string array without warning.
+    const newOut = runShell("openspec", ["new", "change", "probe-rules"], dir);
+    assert.doesNotMatch(newOut, /Rules for 'tasks' must be an array of strings/);
+    const instrOut = runShell("openspec", ["instructions", "tasks", "--change", "probe-rules", "--json"], dir);
+    const instr = JSON.parse(instrOut);
+    assert.ok(Array.isArray(instr.rules), "Expected rules to be an array");
+    assert.ok(instr.rules.some((r) => /Order TDD strictly:/.test(r)), "Expected the TDD ordering rule to be applied");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  console.log("PASS: generated config rules are quoted and parsed as string arrays");
+}
