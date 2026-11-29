@@ -47,3 +47,14 @@ When running `openspec-apply-change` (omit all Git steps if the workspace is not
 
 - Root platform (`AI-DDD`) uses the `spec-driven` OpenSpec schema (`openspec/config.yaml`).
 - Custom DDD schema (`schemas/ddd-driven/`) and `skills/ddd-workflow/SKILL.md` govern generated/example projects (`examples/{typescript,python,go,rust}/`); keep `examples/*` synchronized when modifying schema, config templates, or skills, and verify with `npm run verify:examples` and `npm test`.
+
+---
+
+## 5. Issue Roadmap & Agreement Evidence
+
+- **Issue ID**: `ISS-<NNNN>-<TYPE>` where `<NNNN>` is the zero-padded GitHub Issue number and `<TYPE>` is `CHORE` / `FEATURE` / `HOTFIX`. Type is assigned when the Issue is created and frozen thereafter. Issue numbers above 9999 use the `ISS2-` namespace.
+- **Source of truth**: Agreed, startable issues are recorded as one file per issue at `docs/issues/ISS-<NNNN>-<TYPE>.md`. Each file has front-matter `id`, `status`, `category`, `agreed`, `change`, `source`, `title`, and `title_ja`. `status` is one of `ready` / `proposed` / `review` / `done` / `hold` / `rejected`; `category` is one of `BUG` / `QUAL` / `DOC` / `LOC` / `ARCH` / `TOOL`.
+- **Agreement evidence**: Add the per-issue file only after a human explicitly says to start. The commit that adds the file is the durable agreement record; the GitHub Issue is supplementary.
+- **Generated roadmap**: `docs/roadmap.md` (English master) and `docs/roadmap.ja.md` are generated from `docs/issues/` by `ai-ddd roadmap --write`. Do not edit them by hand; resolve conflicts by regenerating. `done` and `rejected` issues are omitted.
+- **Verification**: `ai-ddd roadmap --check` validates ID format, uniqueness, front-matter values, `change` existence, proposal `Issue:` lines, collisions, and roadmap freshness. Projects without `docs/issues/` are skipped.
+- **Traceability**: proposals for roadmap-managed projects place `Issue: ISS-<NNNN>-<TYPE>` immediately after `# Proposal`. One issue maps to one requirement and one change; one requirement may have multiple `REQ-` IDs.

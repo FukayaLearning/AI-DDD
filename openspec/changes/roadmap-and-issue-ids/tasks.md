@@ -16,7 +16,7 @@
 ## 3. 文書と規約
 
 - [x] 3.1 `README.md` に `ai-ddd roadmap --write` / `--check` の使用法と、`docs/issues/` と `docs/roadmap.md` の関係を追記し、記載どおりのコマンドが実行できることを確認する
-- [ ] 3.2 `AGENTS.md` と `CLAUDE.md` に、課題ID の形式、`docs/issues/` の front-matter、合意の証跡（per-issue ファイルの追加コミット）、roadmap が生成物であることを追記する
+- [x] 3.2 `AGENTS.md` と `CLAUDE.md` に、課題ID の形式、`docs/issues/` の front-matter、合意の証跡（per-issue ファイルの追加コミット）、roadmap が生成物であることを追記する
 - [ ] 3.3 本 change の `proposal.md` の `# Proposal` 直後に `Issue: ISS-0010-FEATURE` を追加する（検査は 4.5 で実施する）
 - [ ] 3.4 [verify] 文書の整合をレビューし、`evidence/3.4/review.md` に観点・対象ファイル・期待・実測・判定を記録する
 
