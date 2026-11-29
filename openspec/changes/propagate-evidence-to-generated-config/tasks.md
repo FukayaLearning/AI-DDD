@@ -10,7 +10,7 @@
 
 ## 3. examples の同期と検証
 
-- [ ] 3.1 `examples/{typescript,python,go,rust}/openspec/config.yaml` を修正後の `buildOpenSpecConfig()` で再生成し、`npm run verify:examples` でドリフトがないことを確認する
+- [x] 3.1 `examples/{typescript,python,go,rust}/openspec/config.yaml` を修正後の `buildOpenSpecConfig()` で再生成し、`npm run verify:examples` でドリフトがないことを確認する
 - [ ] 3.2 [verify] `tests/cli.test.mjs` に、生成 `config.yaml` に evidence 規約が含まれること、生成 `AGENTS.md` に証跡節が含まれることを検査するテストを追加し、`npm test` の通過を確認する。証跡は `evidence/3.2/` に置く
 
 ## Workflow follow-up
