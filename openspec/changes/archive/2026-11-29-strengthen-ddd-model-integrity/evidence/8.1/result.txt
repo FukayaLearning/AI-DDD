@@ -1,0 +1,14 @@
+== openspec schema validate ddd-driven (temp copy) ==
+Note: Schema commands are experimental and may change.
+✓ Schema 'ddd-driven' is valid
+== npm run verify:examples ==
+
+> ai-ddd@0.1.0 verify:examples
+> node scripts/check-drift.mjs && node bin/ai-ddd.js verify --target examples/typescript && node bin/ai-ddd.js verify --target examples/python && node bin/ai-ddd.js verify --target examples/go && node bin/ai-ddd.js verify --target examples/rust
+
+PASS: Zero drift across 4 examples (schemas/ddd-driven & ddd-workflow skills).
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/typescript (24 source files, 2 driver files checked)
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/python (61 source files, 5 driver files checked)
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/go (24 source files, 2 driver files checked)
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/rust (61 source files, 5 driver files checked)
+EXIT_CODE=0

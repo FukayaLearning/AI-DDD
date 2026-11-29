@@ -8,92 +8,75 @@ import (
 )
 
 type OrderLineRecord struct {
-	ProductId  string            `json:"productId"`
+	ProductID  string            `json:"productId"`
 	Quantity   int               `json:"quantity"`
 	UnitAmount int64             `json:"unitAmount"`
 	Currency   sharedvo.Currency `json:"currency"`
 }
 
-type OrderEventRecord struct {
-	Type           string                  `json:"type"`
-	OrderId        string                  `json:"orderId"`
-	PreviousStatus domainorder.OrderStatus `json:"previousStatus,omitempty"`
-	TotalAmount    *sharedvo.Money         `json:"totalAmount,omitempty"`
-}
-
+// OrderRecord is the persisted shape. Transient domain events are deliberately absent.
 type OrderRecord struct {
-	Id         string                  `json:"id"`
-	CustomerId string                  `json:"customerId"`
+	ID         string                  `json:"id"`
+	CustomerID string                  `json:"customerId"`
 	Status     domainorder.OrderStatus `json:"status"`
+	Version    int                     `json:"version"`
 	Lines      []OrderLineRecord       `json:"lines"`
-	Events     []OrderEventRecord      `json:"events"`
 }
 
 func ToOrderRecord(order domainorder.Order) OrderRecord {
-	lines := make([]OrderLineRecord, len(order.Lines))
-	for i, l := range order.Lines {
+	lines := make([]OrderLineRecord, len(order.Lines()))
+	for i, line := range order.Lines() {
 		lines[i] = OrderLineRecord{
-			ProductId:  l.ProductId.Value,
-			Quantity:   l.Quantity.Value,
-			UnitAmount: l.UnitPrice.Amount,
-			Currency:   l.UnitPrice.Currency,
-		}
-	}
-	events := make([]OrderEventRecord, len(order.Events))
-	for i, e := range order.Events {
-		events[i] = OrderEventRecord{
-			Type:           e.Type,
-			OrderId:        e.OrderId,
-			PreviousStatus: e.PreviousStatus,
-			TotalAmount:    e.TotalAmount,
+			ProductID:  line.ProductID().Value(),
+			Quantity:   line.Quantity().Value(),
+			UnitAmount: line.UnitPrice().Amount(),
+			Currency:   line.UnitPrice().Currency(),
 		}
 	}
 	return OrderRecord{
-		Id:         order.Id.Value,
-		CustomerId: order.CustomerId.Value,
-		Status:     order.Status,
+		ID:         order.ID().Value(),
+		CustomerID: order.CustomerID().Value(),
+		Status:     order.Status(),
+		Version:    order.Version(),
 		Lines:      lines,
-		Events:     events,
 	}
 }
 
-func FromOrderRecord(rec OrderRecord) shared.Result[domainorder.Order, shared.DomainError] {
-	idRes := sharedvo.CreateOrderId(rec.Id)
+func repositoryFailure(message string) shared.Result[domainorder.Order, shared.InfrastructureError] {
+	return shared.Failure[domainorder.Order, shared.InfrastructureError](
+		shared.NewInfrastructureError("REPOSITORY_ERROR", message),
+	)
+}
+
+func FromOrderRecord(record OrderRecord) shared.Result[domainorder.Order, shared.InfrastructureError] {
+	idRes := sharedvo.NewOrderId(record.ID)
 	if !idRes.Ok {
-		return shared.Failure[domainorder.Order, shared.DomainError](shared.NewDomainError("REPOSITORY_ERROR", idRes.Error.Message))
+		return repositoryFailure(idRes.Error.Message)
 	}
-	custRes := sharedvo.CreateCustomerId(rec.CustomerId)
-	if !custRes.Ok {
-		return shared.Failure[domainorder.Order, shared.DomainError](shared.NewDomainError("REPOSITORY_ERROR", custRes.Error.Message))
+	customerRes := sharedvo.NewCustomerId(record.CustomerID)
+	if !customerRes.Ok {
+		return repositoryFailure(customerRes.Error.Message)
 	}
-	lines := make([]domainorder.OrderLine, 0, len(rec.Lines))
-	for _, item := range rec.Lines {
-		pRes := sharedvo.CreateProductId(item.ProductId)
-		if !pRes.Ok {
-			return shared.Failure[domainorder.Order, shared.DomainError](shared.NewDomainError("REPOSITORY_ERROR", pRes.Error.Message))
+	lines := make([]domainorder.OrderLine, 0, len(record.Lines))
+	for _, item := range record.Lines {
+		productRes := sharedvo.NewProductId(item.ProductID)
+		if !productRes.Ok {
+			return repositoryFailure(productRes.Error.Message)
 		}
-		qRes := ordervo.CreateQuantity(item.Quantity)
-		if !qRes.Ok {
-			return shared.Failure[domainorder.Order, shared.DomainError](shared.NewDomainError("REPOSITORY_ERROR", qRes.Error.Message))
+		quantityRes := ordervo.NewQuantity(item.Quantity)
+		if !quantityRes.Ok {
+			return repositoryFailure(quantityRes.Error.Message)
 		}
-		mRes := sharedvo.CreateMoney(item.UnitAmount, item.Currency)
-		if !mRes.Ok {
-			return shared.Failure[domainorder.Order, shared.DomainError](shared.NewDomainError("REPOSITORY_ERROR", mRes.Error.Message))
+		moneyRes := sharedvo.NewMoney(item.UnitAmount, item.Currency)
+		if !moneyRes.Ok {
+			return repositoryFailure(moneyRes.Error.Message)
 		}
-		lines = append(lines, domainorder.OrderLine{ProductId: pRes.Value, Quantity: qRes.Value, UnitPrice: mRes.Value})
+		lines = append(lines, domainorder.NewOrderLine(productRes.Value, quantityRes.Value, moneyRes.Value))
 	}
-	events := make([]domainorder.DomainEvent, len(rec.Events))
-	for i, ev := range rec.Events {
-		events[i] = domainorder.DomainEvent{
-			Type:           ev.Type,
-			OrderId:        ev.OrderId,
-			PreviousStatus: ev.PreviousStatus,
-			TotalAmount:    ev.TotalAmount,
-		}
-	}
-	orderRes := domainorder.CreateOrder(idRes.Value, custRes.Value, lines, rec.Status, events)
+	version := record.Version
+	orderRes := domainorder.RehydrateOrder(idRes.Value, customerRes.Value, lines, record.Status, version)
 	if !orderRes.Ok {
-		return shared.Failure[domainorder.Order, shared.DomainError](shared.NewDomainError("REPOSITORY_ERROR", orderRes.Error.Message))
+		return repositoryFailure(orderRes.Error.Message)
 	}
-	return orderRes
+	return shared.Success[domainorder.Order, shared.InfrastructureError](orderRes.Value)
 }

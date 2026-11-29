@@ -118,6 +118,10 @@ ${yamlList(
 ${yamlList(
   [
     "Order TDD strictly: Strategic Docs -> Domain (100% C1) -> Infra Mock-Driver Abnormal (100% C1) -> Application Scenarios (100% C1) -> Presentation Mock x Playwright (100% C1) -> Verify & Integration -> Zero-Context Review",
+    "If the repository is under Git control (skip if not a Git repository): commit the post-propose baseline after confirming the working branch before Task 1, and commit once per completed task",
+    "Tag every task that asserts a verification result with [verify]. Each [verify] task MUST produce openspec/changes/<change>/evidence/<task-id>/ with README.md (Task:, Commit:, Files:, Result:) and either check.sh + result.txt or review.md for non-executable context checks",
+    "check.sh MUST be POSIX sh, run from the repository root with repository-relative paths, be deterministic, and write a final EXIT_CODE=<n> line to result.txt",
+    "Commit evidence with the [verify] task and preserve evidence/ unchanged when archiving",
   ],
   4
 )}
@@ -132,6 +136,8 @@ ${yamlList(
     "Independent Review Subagent (high-capability model, ZERO prior conversation context) audits final files against OpenSpec and C1 governance",
     "If the repository is under Git control (skip if not a Git repository): before starting the first task in openspec-apply, ask the user to confirm creating/switching to a working branch and commit the pre-task (post-propose) artifacts to that branch",
     "If under Git control: commit after completing each individual task (including its tasks.md checkbox update) before proceeding to the next task",
+    "For each [verify] task: run its check.sh, capture result.txt, record the task commit and checked files in README.md, and commit evidence/<task-id>/ with the task",
+    "Run ai-ddd evidence --check --change <name> before marking a change complete; archived changes are excluded from the check",
   ],
   6
 )}
@@ -186,6 +192,18 @@ When running \`openspec-apply-change\` (omit all Git steps if the workspace is n
    - Checkout the agreed branch and commit the pre-task state (all post-propose/post-update planning artifacts: \`proposal.md\`, \`specs/\`, \`design.md\`, \`test-plan.md\` if present, \`tasks.md\`) before executing Task 1.
 2. **1-Task = 1-Commit Rule**:
    - Complete tasks sequentially. Immediately after each individual task is implemented, verified, and checked off (\`- [ ]\` -> \`- [x]\`) in \`tasks.md\`, commit that single task's changes (including the updated \`tasks.md\`) before moving to the next task.
+
+---
+
+## 4. Verification Evidence (\`[verify]\`)
+
+Tasks that assert a verification result MUST be tagged \`[verify]\` and MUST produce reproducible evidence:
+
+- **Evidence layout**: \`openspec/changes/<change>/evidence/<task-id>/\` containing \`README.md\` and either \`check.sh\` + \`result.txt\` (executable checks) or \`review.md\` (semantic checks).
+- **README labels**: \`README.md\` MUST record \`Task:\`, \`Commit:\`, \`Files:\`, and \`Result:\`.
+- **Reproducibility**: \`check.sh\` MUST be POSIX sh, run from the repository root with repository-relative paths, be deterministic, and write a final \`EXIT_CODE=<n>\` line to \`result.txt\`.
+- **Commit with the task**: commit \`evidence/<task-id>/\` together with the \`[verify]\` task; \`openspec archive\` preserves \`evidence/\` unchanged.
+- **Check**: run \`ai-ddd evidence --check --change <name>\` before marking a change complete; archived changes are excluded.
 `;
 }
 

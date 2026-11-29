@@ -13,6 +13,7 @@ import (
 	ordersvc "example.com/ordering-go/internal/application/services/order"
 	httpdrv "example.com/ordering-go/internal/infrastructure/drivers/http"
 	"example.com/ordering-go/internal/infrastructure/drivers/kv"
+	eventsgw "example.com/ordering-go/internal/infrastructure/gateways/events"
 	inventorygw "example.com/ordering-go/internal/infrastructure/gateways/inventory"
 	paymentgw "example.com/ordering-go/internal/infrastructure/gateways/payment"
 	orderrepo "example.com/ordering-go/internal/infrastructure/repositories/order"
@@ -26,7 +27,8 @@ func CreateOrderingApp(dataDir, inventoryUrl, paymentUrl string, timeout time.Du
 	repo := orderrepo.NewDriverOrderRepository(kvDrv)
 	inv := inventorygw.NewInventoryGateway(httpDrv, inventoryUrl)
 	pay := paymentgw.NewPaymentGateway(httpDrv, paymentUrl)
-	return ordersvc.NewOrderApplicationService(repo, inv, pay)
+	events := eventsgw.NewLoggingEventPublisher()
+	return ordersvc.NewOrderApplicationService(repo, inv, pay, events)
 }
 
 func envOr(key, fallback string) string {

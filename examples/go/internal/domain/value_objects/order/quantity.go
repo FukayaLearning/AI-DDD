@@ -2,16 +2,25 @@ package ordervo
 
 import "example.com/ordering-go/internal/domain/shared"
 
-type Quantity struct{ Value int }
+// Quantity is an immutable, self-validating item count value object.
+type Quantity struct {
+	value int
+}
 
-func (q Quantity) GetValue() int { return q.Value }
+func (q Quantity) Value() int {
+	return q.value
+}
 
-func CreateQuantity(value int) shared.Result[Quantity, shared.DomainError] {
+func (q Quantity) Equals(other Quantity) bool {
+	return q.value == other.value
+}
+
+func NewQuantity(value int) shared.Result[Quantity, shared.DomainError] {
 	if value < 1 {
 		return shared.Failure[Quantity, shared.DomainError](shared.NewDomainError("INVALID_QUANTITY", "Quantity must be at least 1"))
 	}
 	if value > 100 {
 		return shared.Failure[Quantity, shared.DomainError](shared.NewDomainError("INVALID_QUANTITY", "Quantity must be at most 100"))
 	}
-	return shared.Success[Quantity, shared.DomainError](Quantity{Value: value})
+	return shared.Success[Quantity, shared.DomainError](Quantity{value: value})
 }

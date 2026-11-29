@@ -29,5 +29,7 @@ var JaMessages = OrderMessages{
 		"INSUFFICIENT_STOCK":   "在庫が不足しています",
 		"PAYMENT_DECLINED":     "決済が拒否されました",
 		"EXTERNAL_TIMEOUT":     "外部サービスに接続できません",
+		"EVENT_PUBLISH_FAILED": "ドメインイベントの発行に失敗しました",
+		"CONFLICT":             "注文が同時に更新されました",
 	},
 }

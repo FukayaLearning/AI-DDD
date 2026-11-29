@@ -1,0 +1,5 @@
+== ai-ddd evidence --check --change strengthen-ddd-model-integrity ==
+PASS: Evidence verification succeeded for /home/sweet/workspace/repos/AI-DDD (1 active changes, 13/13 [verify] tasks verified)
+== openspec validate strengthen-ddd-model-integrity --strict ==
+Change 'strengthen-ddd-model-integrity' is valid
+EXIT_CODE=0

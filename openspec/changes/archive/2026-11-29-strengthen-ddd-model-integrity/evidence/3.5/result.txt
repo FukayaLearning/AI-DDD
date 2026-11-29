@@ -1,0 +1,36 @@
+== ai-ddd verify --target examples/typescript ==
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/typescript (24 source files, 2 driver files checked)
+== ai-ddd trace --target examples/typescript --check ==
+Generated /home/sweet/workspace/repos/AI-DDD/examples/typescript/docs/traceability/matrix.md (4 REQ, 9 SCN, 79 cases)
+== archive structure (examples/typescript/openspec/changes/archive/2026-11-22-add-order-management) ==
+OK: proposal.md
+OK: design.md
+OK: tasks.md
+OK: test-plan.md
+OK: specs/ordering/order-management/spec.md
+OK: i18n/ja/proposal.md
+OK: i18n/ja/design.md
+OK: i18n/ja/tasks.md
+OK: i18n/ja/test-plan.md
+OK: i18n/ja/specs/ordering/order-management/spec.md
+== REQ/SCN IDs ==
+OK: REQ IDs present
+OK: SCN IDs present
+== spec implementation leakage ==
+OK: no implementation leakage in spec.md
+== ubiquitous language terms ==
+OK: Order in UL
+OK: Order in source
+OK: OrderLine in UL
+OK: OrderLine in source
+OK: OrderId in UL
+OK: OrderId in source
+OK: CustomerId in UL
+OK: CustomerId in source
+OK: ProductId in UL
+OK: ProductId in source
+OK: Money in UL
+OK: Money in source
+OK: Quantity in UL
+OK: Quantity in source
+EXIT_CODE=0

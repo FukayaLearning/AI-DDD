@@ -1,6 +1,10 @@
 package sharedvo
 
-import "example.com/ordering-go/internal/domain/shared"
+import (
+	"math"
+
+	"example.com/ordering-go/internal/domain/shared"
+)
 
 type Currency string
 
@@ -9,32 +13,58 @@ const (
 	CurrencyUSD Currency = "USD"
 )
 
-type Money struct {
-	Amount   int64
-	Currency Currency
-}
-
 // QuantityLike is the structural shape of the order Quantity value object,
 // allowing shared Money arithmetic without depending on the order aggregate.
-type QuantityLike interface{ GetValue() int }
+type QuantityLike interface {
+	Value() int
+}
 
-func CreateMoney(amount int64, currency Currency) shared.Result[Money, shared.DomainError] {
-	if amount < 0 {
-		return shared.Failure[Money, shared.DomainError](shared.NewDomainError("INVALID_MONEY_AMOUNT", "Money amount must be non-negative"))
-	}
+// Money is an immutable, self-validating monetary value object.
+type Money struct {
+	amount   int64
+	currency Currency
+}
+
+func (m Money) Amount() int64 {
+	return m.amount
+}
+
+func (m Money) Currency() Currency {
+	return m.currency
+}
+
+func (m Money) Equals(other Money) bool {
+	return m.amount == other.amount && m.currency == other.currency
+}
+
+func ZeroMoney(currency Currency) Money {
+	return Money{amount: 0, currency: currency}
+}
+
+func NewMoney(amount int64, currency Currency) shared.Result[Money, shared.DomainError] {
 	if currency != CurrencyJPY && currency != CurrencyUSD {
 		return shared.Failure[Money, shared.DomainError](shared.NewDomainError("CURRENCY_MISMATCH", "Unsupported currency"))
 	}
-	return shared.Success[Money, shared.DomainError](Money{Amount: amount, Currency: currency})
-}
-
-func MultiplyMoney(m Money, quantity QuantityLike) Money {
-	return Money{Amount: m.Amount * int64(quantity.GetValue()), Currency: m.Currency}
+	if amount < 0 {
+		return shared.Failure[Money, shared.DomainError](shared.NewDomainError("INVALID_MONEY_AMOUNT", "Money amount must be non-negative"))
+	}
+	return shared.Success[Money, shared.DomainError](Money{amount: amount, currency: currency})
 }
 
 func AddMoney(left, right Money) shared.Result[Money, shared.DomainError] {
-	if left.Currency != right.Currency {
+	if left.currency != right.currency {
 		return shared.Failure[Money, shared.DomainError](shared.NewDomainError("CURRENCY_MISMATCH", "Cannot add Money with different currencies"))
 	}
-	return shared.Success[Money, shared.DomainError](Money{Amount: left.Amount + right.Amount, Currency: left.Currency})
+	if left.amount > math.MaxInt64-right.amount {
+		return shared.Failure[Money, shared.DomainError](shared.NewDomainError("INVALID_MONEY_AMOUNT", "Money addition overflow"))
+	}
+	return shared.Success[Money, shared.DomainError](Money{amount: left.amount + right.amount, currency: left.currency})
+}
+
+func MultiplyMoney(m Money, quantity QuantityLike) shared.Result[Money, shared.DomainError] {
+	qty := int64(quantity.Value())
+	if m.amount != 0 && qty > math.MaxInt64/m.amount {
+		return shared.Failure[Money, shared.DomainError](shared.NewDomainError("INVALID_MONEY_AMOUNT", "Money multiplication overflow"))
+	}
+	return shared.Success[Money, shared.DomainError](Money{amount: m.amount * qty, currency: m.currency})
 }

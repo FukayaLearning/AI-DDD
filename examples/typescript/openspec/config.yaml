@@ -27,6 +27,10 @@ rules:
     - "Explicitly list unit-test exclusions (drivers/ and main only) and integration verification steps"
   tasks:
     - "Order TDD strictly: Strategic Docs -> Domain (100% C1) -> Infra Mock-Driver Abnormal (100% C1) -> Application Scenarios (100% C1) -> Presentation Mock x Playwright (100% C1) -> Verify & Integration -> Zero-Context Review"
+    - "If the repository is under Git control (skip if not a Git repository): commit the post-propose baseline after confirming the working branch before Task 1, and commit once per completed task"
+    - "Tag every task that asserts a verification result with [verify]. Each [verify] task MUST produce openspec/changes/<change>/evidence/<task-id>/ with README.md (Task:, Commit:, Files:, Result:) and either check.sh + result.txt or review.md for non-executable context checks"
+    - "check.sh MUST be POSIX sh, run from the repository root with repository-relative paths, be deterministic, and write a final EXIT_CODE=<n> line to result.txt"
+    - "Commit evidence with the [verify] task and preserve evidence/ unchanged when archiving"
 
 operations:
   apply:
@@ -36,3 +40,5 @@ operations:
       - "Independent Review Subagent (high-capability model, ZERO prior conversation context) audits final files against OpenSpec and C1 governance"
       - "If the repository is under Git control (skip if not a Git repository): before starting the first task in openspec-apply, ask the user to confirm creating/switching to a working branch and commit the pre-task (post-propose) artifacts to that branch"
       - "If under Git control: commit after completing each individual task (including its tasks.md checkbox update) before proceeding to the next task"
+      - "For each [verify] task: run its check.sh, capture result.txt, record the task commit and checked files in README.md, and commit evidence/<task-id>/ with the task"
+      - "Run ai-ddd evidence --check --change <name> before marking a change complete; archived changes are excluded from the check"

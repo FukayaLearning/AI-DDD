@@ -23,20 +23,44 @@ func (m mockHttp) PostJson(string, string) (*http.Response, error) {
 	return &http.Response{StatusCode: m.status, Body: io.NopCloser(strings.NewReader("{}"))}, nil
 }
 
-// UT-ORD-019, UT-ORD-020
-func TestUT_ORD_019_PaymentGateway(t *testing.T) {
-	oid := sharedvo.CreateOrderId("ORD-1").Value
-	amount := sharedvo.CreateMoney(100, sharedvo.CurrencyJPY).Value
-	if !paymentgw.NewPaymentGateway(mockHttp{status: 200}, "http://pay").Charge(oid, amount).Ok {
-		t.Fatalf("expected ok")
+// UT-ORD-019
+func TestUT_ORD_019_PaymentChargeResponses(t *testing.T) {
+	orderId := sharedvo.NewOrderId("ORD-1").Value
+	amount := sharedvo.NewMoney(100, sharedvo.CurrencyJPY).Value
+	if !paymentgw.NewPaymentGateway(mockHttp{status: 200}, "http://pay/charge").Charge(orderId, amount).Ok {
+		t.Fatalf("expected charge success")
 	}
-	if paymentgw.NewPaymentGateway(mockHttp{status: 402}, "http://pay").Charge(oid, amount).Error.Code != "PAYMENT_DECLINED" {
+	if paymentgw.NewPaymentGateway(mockHttp{status: 402}, "http://pay/charge").Charge(orderId, amount).Error.Code != "PAYMENT_DECLINED" {
 		t.Fatalf("expected PAYMENT_DECLINED")
 	}
-	if paymentgw.NewPaymentGateway(mockHttp{status: 503}, "http://pay").Charge(oid, amount).Error.Code != "EXTERNAL_TIMEOUT" {
-		t.Fatalf("expected EXTERNAL_TIMEOUT")
+}
+
+// UT-ORD-020
+func TestUT_ORD_020_PaymentChargeFailures(t *testing.T) {
+	orderId := sharedvo.NewOrderId("ORD-1").Value
+	amount := sharedvo.NewMoney(100, sharedvo.CurrencyJPY).Value
+	if paymentgw.NewPaymentGateway(mockHttp{status: 503}, "http://pay/charge").Charge(orderId, amount).Error.Code != "EXTERNAL_TIMEOUT" {
+		t.Fatalf("expected EXTERNAL_TIMEOUT for 503")
 	}
-	if paymentgw.NewPaymentGateway(mockHttp{err: errors.New("timeout")}, "http://pay").Charge(oid, amount).Error.Code != "EXTERNAL_TIMEOUT" {
-		t.Fatalf("expected EXTERNAL_TIMEOUT")
+	if paymentgw.NewPaymentGateway(mockHttp{err: errors.New("timeout")}, "http://pay/charge").Charge(orderId, amount).Error.Code != "EXTERNAL_TIMEOUT" {
+		t.Fatalf("expected EXTERNAL_TIMEOUT for transport failure")
+	}
+}
+
+// UT-ORD-062
+func TestUT_ORD_062_PaymentRefundResponses(t *testing.T) {
+	orderId := sharedvo.NewOrderId("ORD-1").Value
+	amount := sharedvo.NewMoney(100, sharedvo.CurrencyJPY).Value
+	if !paymentgw.NewPaymentGateway(mockHttp{status: 200}, "http://pay").Refund(orderId, amount).Ok {
+		t.Fatalf("expected refund success with a non-charge endpoint")
+	}
+	if !paymentgw.NewPaymentGateway(mockHttp{status: 200}, "http://pay/charge").Refund(orderId, amount).Ok {
+		t.Fatalf("expected refund success with a derived refund endpoint")
+	}
+	if paymentgw.NewPaymentGateway(mockHttp{status: 500}, "http://pay/charge").Refund(orderId, amount).Error.Code != "EXTERNAL_TIMEOUT" {
+		t.Fatalf("expected EXTERNAL_TIMEOUT for refund 500")
+	}
+	if paymentgw.NewPaymentGateway(mockHttp{err: errors.New("timeout")}, "http://pay/charge").Refund(orderId, amount).Error.Code != "EXTERNAL_TIMEOUT" {
+		t.Fatalf("expected EXTERNAL_TIMEOUT for refund transport failure")
 	}
 }

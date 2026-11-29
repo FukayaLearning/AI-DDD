@@ -1,0 +1,4 @@
+== openspec schema validate ddd-driven (temp copy) ==
+Note: Schema commands are experimental and may change.
+✓ Schema 'ddd-driven' is valid
+EXIT_CODE=0

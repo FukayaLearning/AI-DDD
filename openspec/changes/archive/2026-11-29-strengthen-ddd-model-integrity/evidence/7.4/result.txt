@@ -1,0 +1,271 @@
+== npm test ==
+
+> ai-ddd@0.1.0 test
+> node tests/run-all.mjs
+
+=== 1. CLI & Skeleton Tests ===
+PASS: TypeScript skeleton init, verify, C1 100% browser unit test, and binary integration test
+PASS: Python skeleton init, verify, C1 100% browser unit test, and library integration test
+PASS: Go skeleton init (docker mode) and governance verify
+PASS: Rust skeleton init, verify, cargo test --offline + browser test, and binary integration test
+PASS: ai-ddd verify rejects all 4 governance violations accurately
+PASS: init --locale ja, default en, and invalid locale rejection
+PASS: governance structure verification tests
+PASS: governance localization & i18n catalog verification tests
+PASS: governance presentation/i18n resource-subfolder catalog tests
+PASS: governance gradual migration & schema version warning tests
+PASS: governance traceability analysis & matrix tests
+PASS: governance test-spec checklist & 4-language test ID tests
+PASS: governance translation locale & UI catalog master checks
+PASS: governance traceability context-code & scenario-parent checks
+PASS: governance integration checklist IT-only case ID checks
+PASS: governance multi-language aggregate isolation tests
+PASS: governance DDD model-integrity checks
+PASS: governance model-integrity disable configuration
+PASS: governance Scenario/UseCase 1-to-1 checks
+PASS: evidence verification tests
+
+=== 2. Verifying example: typescript ===
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/typescript (24 source files, 2 driver files checked)
+Note: Schema commands are experimental and may change.
+✓ Schema 'ddd-driven' is valid
+✓ spec/ordering/order-management
+Totals: 1 passed, 0 failed (1 items)
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/typescript (24 source files, 2 driver files checked)
+
+> ordering-ts@0.1.0 test:unit
+> node --experimental-strip-types scripts/run-c1-coverage.mjs
+
+PASS: 100% C1 branch coverage verified across 21 non-excluded TypeScript files.
+
+> ordering-ts@0.1.0 test:integration
+> bash scripts/test-integration.sh
+
+PASS: TypeScript Ordering integration tests (IT-ORD-001..010) verified drivers/ and main.ts
+
+=== 2. Verifying example: python ===
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/python (61 source files, 5 driver files checked)
+Note: Schema commands are experimental and may change.
+✓ Schema 'ddd-driven' is valid
+✓ spec/ordering/order-management
+Totals: 1 passed, 0 failed (1 items)
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/python (61 source files, 5 driver files checked)
+test_ut_ord_001_order_id (test_ordering.TestPythonOrderingDDD.test_ut_ord_001_order_id)
+UT-ORD-001 ... ok
+test_ut_ord_002_customer_id (test_ordering.TestPythonOrderingDDD.test_ut_ord_002_customer_id)
+UT-ORD-002 ... ok
+test_ut_ord_003_product_id (test_ordering.TestPythonOrderingDDD.test_ut_ord_003_product_id)
+UT-ORD-003 ... ok
+test_ut_ord_004_quantity (test_ordering.TestPythonOrderingDDD.test_ut_ord_004_quantity)
+UT-ORD-004 ... ok
+test_ut_ord_005_money (test_ordering.TestPythonOrderingDDD.test_ut_ord_005_money)
+UT-ORD-005 ... ok
+test_ut_ord_006_money_arithmetic (test_ordering.TestPythonOrderingDDD.test_ut_ord_006_money_arithmetic)
+UT-ORD-006 ... ok
+test_ut_ord_007_empty_lines (test_ordering.TestPythonOrderingDDD.test_ut_ord_007_empty_lines)
+UT-ORD-007 ... ok
+test_ut_ord_008_too_many_lines (test_ordering.TestPythonOrderingDDD.test_ut_ord_008_too_many_lines)
+UT-ORD-008 ... ok
+test_ut_ord_009_duplicate_product (test_ordering.TestPythonOrderingDDD.test_ut_ord_009_duplicate_product)
+UT-ORD-009 ... ok
+test_ut_ord_010_currency_mismatch (test_ordering.TestPythonOrderingDDD.test_ut_ord_010_currency_mismatch)
+UT-ORD-010 ... ok
+test_ut_ord_011_valid_order_total (test_ordering.TestPythonOrderingDDD.test_ut_ord_011_valid_order_total)
+UT-ORD-011 ... ok
+test_ut_ord_012_confirm_transition (test_ordering.TestPythonOrderingDDD.test_ut_ord_012_confirm_transition)
+UT-ORD-012 ... ok
+test_ut_ord_013_cancel_transition (test_ordering.TestPythonOrderingDDD.test_ut_ord_013_cancel_transition)
+UT-ORD-013 ... ok
+test_ut_ord_014_mapper (test_ordering.TestPythonOrderingDDD.test_ut_ord_014_mapper)
+UT-ORD-014 ... ok
+test_ut_ord_015_repository_save_find (test_ordering.TestPythonOrderingDDD.test_ut_ord_015_repository_save_find)
+UT-ORD-015 ... ok
+test_ut_ord_016_repository_failures (test_ordering.TestPythonOrderingDDD.test_ut_ord_016_repository_failures)
+UT-ORD-016 ... ok
+test_ut_ord_017_inventory_reserve_response (test_ordering.TestPythonOrderingDDD.test_ut_ord_017_inventory_reserve_response)
+UT-ORD-017 ... ok
+test_ut_ord_018_inventory_reserve_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_018_inventory_reserve_failure)
+UT-ORD-018 ... ok
+test_ut_ord_019_payment_charge_response (test_ordering.TestPythonOrderingDDD.test_ut_ord_019_payment_charge_response)
+UT-ORD-019 ... ok
+test_ut_ord_020_payment_charge_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_020_payment_charge_failure)
+UT-ORD-020 ... ok
+test_ut_ord_021_place_valid (test_ordering.TestPythonOrderingDDD.test_ut_ord_021_place_valid)
+UT-ORD-021 ... ok
+test_ut_ord_022_place_invalid (test_ordering.TestPythonOrderingDDD.test_ut_ord_022_place_invalid)
+UT-ORD-022 ... ok
+test_ut_ord_023_place_repo_error (test_ordering.TestPythonOrderingDDD.test_ut_ord_023_place_repo_error)
+UT-ORD-023 ... ok
+test_ut_ord_024_get_order (test_ordering.TestPythonOrderingDDD.test_ut_ord_024_get_order)
+UT-ORD-024 ... ok
+test_ut_ord_025_confirm_success (test_ordering.TestPythonOrderingDDD.test_ut_ord_025_confirm_success)
+UT-ORD-025 ... ok
+test_ut_ord_026_confirm_invalid (test_ordering.TestPythonOrderingDDD.test_ut_ord_026_confirm_invalid)
+UT-ORD-026 ... ok
+test_ut_ord_027_place_form (test_ordering.TestPythonOrderingDDD.test_ut_ord_027_place_form)
+UT-ORD-027 ... ok
+test_ut_ord_028_confirm_action (test_ordering.TestPythonOrderingDDD.test_ut_ord_028_confirm_action)
+UT-ORD-028 ... ok
+test_ut_ord_029_cancel_action (test_ordering.TestPythonOrderingDDD.test_ut_ord_029_cancel_action)
+UT-ORD-029 ... ok
+test_ut_ord_030_detail_and_404_routes (test_ordering.TestPythonOrderingDDD.test_ut_ord_030_detail_and_404_routes)
+UT-ORD-030 ... ok
+test_ut_ord_031_localization (test_ordering.TestPythonOrderingDDD.test_ut_ord_031_localization)
+UT-ORD-031 ... ok
+test_ut_ord_032_direct_invalid_construction (test_ordering.TestPythonOrderingDDD.test_ut_ord_032_direct_invalid_construction)
+UT-ORD-032 ... ok
+test_ut_ord_033_create_reconstitute (test_ordering.TestPythonOrderingDDD.test_ut_ord_033_create_reconstitute)
+UT-ORD-033 ... ok
+test_ut_ord_034_entity_identity (test_ordering.TestPythonOrderingDDD.test_ut_ord_034_entity_identity)
+UT-ORD-034 ... ok
+test_ut_ord_035_event_lifecycle (test_ordering.TestPythonOrderingDDD.test_ut_ord_035_event_lifecycle)
+UT-ORD-035 ... ok
+test_ut_ord_036_transition_predicates (test_ordering.TestPythonOrderingDDD.test_ut_ord_036_transition_predicates)
+UT-ORD-036 ... ok
+test_ut_ord_037_forged_product (test_ordering.TestPythonOrderingDDD.test_ut_ord_037_forged_product)
+UT-ORD-037 ... ok
+test_ut_ord_038_money_overflow (test_ordering.TestPythonOrderingDDD.test_ut_ord_038_money_overflow)
+UT-ORD-038 ... ok
+test_ut_ord_039_forged_quantity_money (test_ordering.TestPythonOrderingDDD.test_ut_ord_039_forged_quantity_money)
+UT-ORD-039 ... ok
+test_ut_ord_040_confirm_compensates_payment (test_ordering.TestPythonOrderingDDD.test_ut_ord_040_confirm_compensates_payment)
+UT-ORD-040 ... ok
+test_ut_ord_041_confirm_refunds_on_save_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_041_confirm_refunds_on_save_failure)
+UT-ORD-041 ... ok
+test_ut_ord_042_confirm_publish_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_042_confirm_publish_failure)
+UT-ORD-042 ... ok
+test_ut_ord_043_cancel_draft_and_confirmed (test_ordering.TestPythonOrderingDDD.test_ut_ord_043_cancel_draft_and_confirmed)
+UT-ORD-043 ... ok
+test_ut_ord_044_cancel_invalid (test_ordering.TestPythonOrderingDDD.test_ut_ord_044_cancel_invalid)
+UT-ORD-044 ... ok
+test_ut_ord_045_cancel_compensation_failures (test_ordering.TestPythonOrderingDDD.test_ut_ord_045_cancel_compensation_failures)
+UT-ORD-045 ... ok
+test_ut_ord_046_confirm_release_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_046_confirm_release_failure)
+UT-ORD-046 ... ok
+test_ut_ord_047_place_publish_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_047_place_publish_failure)
+UT-ORD-047 ... ok
+test_ut_ord_048_confirm_refund_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_048_confirm_refund_failure)
+UT-ORD-048 ... ok
+test_ut_ord_049_cancel_save_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_049_cancel_save_failure)
+UT-ORD-049 ... ok
+test_ut_ord_050_cancel_publish_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_050_cancel_publish_failure)
+UT-ORD-050 ... ok
+test_ut_ord_051_multi_line_form (test_ordering.TestPythonOrderingDDD.test_ut_ord_051_multi_line_form)
+UT-ORD-051 ... ok
+test_ut_ord_052_total_add_overflow (test_ordering.TestPythonOrderingDDD.test_ut_ord_052_total_add_overflow)
+UT-ORD-052 ... ok
+test_ut_ord_053_value_object_equality (test_ordering.TestPythonOrderingDDD.test_ut_ord_053_value_object_equality)
+UT-ORD-053 ... ok
+test_ut_ord_054_create_money (test_ordering.TestPythonOrderingDDD.test_ut_ord_054_create_money)
+UT-ORD-054 ... ok
+test_ut_ord_055_confirm_stock_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_055_confirm_stock_failure)
+UT-ORD-055 ... ok
+test_ut_ord_056_cancel_overflow (test_ordering.TestPythonOrderingDDD.test_ut_ord_056_cancel_overflow)
+UT-ORD-056 ... ok
+test_ut_ord_057_get_repo_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_057_get_repo_failure)
+UT-ORD-057 ... ok
+test_ut_ord_058_confirm_repo_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_058_confirm_repo_failure)
+UT-ORD-058 ... ok
+test_ut_ord_059_cancel_repo_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_059_cancel_repo_failure)
+UT-ORD-059 ... ok
+test_ut_ord_061_inventory_release (test_ordering.TestPythonOrderingDDD.test_ut_ord_061_inventory_release)
+UT-ORD-061 ... ok
+test_ut_ord_062_payment_refund (test_ordering.TestPythonOrderingDDD.test_ut_ord_062_payment_refund)
+UT-ORD-062 ... ok
+test_ut_ord_063_confirm_overflow (test_ordering.TestPythonOrderingDDD.test_ut_ord_063_confirm_overflow)
+UT-ORD-063 ... ok
+test_ut_ord_064_confirm_overflow (test_ordering.TestPythonOrderingDDD.test_ut_ord_064_confirm_overflow)
+UT-ORD-064 ... ok
+test_ut_ord_065_logging_event_publisher (test_ordering.TestPythonOrderingDDD.test_ut_ord_065_logging_event_publisher)
+UT-ORD-065 ... ok
+test_ut_ord_066_version_conflict (test_ordering.TestPythonOrderingDDD.test_ut_ord_066_version_conflict)
+UT-ORD-066 ... ok
+test_ut_ord_067_legacy_version (test_ordering.TestPythonOrderingDDD.test_ut_ord_067_legacy_version)
+UT-ORD-067 ... ok
+test_ut_ord_068_put_failure_after_new_key (test_ordering.TestPythonOrderingDDD.test_ut_ord_068_put_failure_after_new_key)
+UT-ORD-068 ... ok
+test_ut_ord_069_total_multiply_overflow (test_ordering.TestPythonOrderingDDD.test_ut_ord_069_total_multiply_overflow)
+UT-ORD-069 ... ok
+
+----------------------------------------------------------------------
+Ran 68 tests in 2.073s
+
+OK
+PASS: 100% C1 branch coverage verified across 21 non-excluded Python files.
+PASS: Python Ordering integration tests (IT-ORD-001..011) verified drivers/ and main.py
+
+=== 2. Verifying example: go ===
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/go (24 source files, 2 driver files checked)
+Note: Schema commands are experimental and may change.
+✓ Schema 'ddd-driven' is valid
+✓ spec/ordering/order-management
+Totals: 1 passed, 0 failed (1 items)
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/go (24 source files, 2 driver files checked)
+INFO: 'go' compiler is not installed in this environment; OpenSpec and static DDD governance checks passed.
+
+=== 2. Verifying example: rust ===
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/rust (61 source files, 5 driver files checked)
+Note: Schema commands are experimental and may change.
+✓ Schema 'ddd-driven' is valid
+✓ spec/ordering/order-management
+Totals: 1 passed, 0 failed (1 items)
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/rust (61 source files, 5 driver files checked)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (target/debug/deps/ordering_rs-ea9ab7141574be2d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/ordering_rs-9d3ca3d402a27ba7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ordering_test.rs (target/debug/deps/ordering_test-7868ef158f2e6012)
+
+running 20 tests
+test application_confirm_compensation ... ok
+test application_cancel ... ok
+test application_confirm_rejects_and_read_failure ... ok
+test application_dto_exposes_version_and_transition_predicates ... ok
+test application_confirm_success_and_publish_failure ... ok
+test domain_value_objects_validate ... ok
+test application_place_order ... ok
+test application_get_order ... ok
+test infrastructure_inventory_gateway ... ok
+test infrastructure_logging_event_publisher ... ok
+test infrastructure_mapper_roundtrip_and_validation ... ok
+test infrastructure_payment_gateway ... ok
+test infrastructure_repository_version_and_failures ... ok
+test order_create_and_reconstitute_are_separate ... ok
+test order_create_validates_invariants ... ok
+test order_transitions_and_event_lifecycle ... ok
+test presentation_rejects_missing_or_non_numeric_input ... ok
+test presentation_form_supports_multiple_lines ... ok
+test presentation_renders_ja_and_en_catalogs ... ok
+test presentation_browser_all_branches ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.88s
+
+   Doc-tests ordering_rs
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: Rust cargo test --offline verified all unit and headless Chromium browser tests
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+PASS: Rust Ordering integration tests (IT-ORD-001..011) verified drivers/ and main.rs
+== npm run verify:examples ==
+
+> ai-ddd@0.1.0 verify:examples
+> node scripts/check-drift.mjs && node bin/ai-ddd.js verify --target examples/typescript && node bin/ai-ddd.js verify --target examples/python && node bin/ai-ddd.js verify --target examples/go && node bin/ai-ddd.js verify --target examples/rust
+
+PASS: Zero drift across 4 examples (schemas/ddd-driven & ddd-workflow skills).
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/typescript (24 source files, 2 driver files checked)
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/python (61 source files, 5 driver files checked)
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/go (24 source files, 2 driver files checked)
+PASS: Governance verification succeeded for /home/sweet/workspace/repos/AI-DDD/examples/rust (61 source files, 5 driver files checked)
+EXIT_CODE=0

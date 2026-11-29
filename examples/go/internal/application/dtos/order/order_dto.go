@@ -29,13 +29,16 @@ type OrderSummaryDto struct {
 	OrderId    string
 	CustomerId string
 	Status     domainorder.OrderStatus
+	Version    int
 	Total      sharedvo.Money
+	CanConfirm bool
+	CanCancel  bool
 	Lines      []OrderLineDto
 }
 
 type OrderUseCases interface {
-	PlaceOrder(cmd PlaceOrderCommand) shared.Result[OrderSummaryDto, shared.DomainError]
-	ConfirmOrder(orderId string) shared.Result[OrderSummaryDto, shared.DomainError]
-	CancelOrder(orderId string) shared.Result[OrderSummaryDto, shared.DomainError]
-	GetOrder(orderId string) shared.Result[OrderSummaryDto, shared.DomainError]
+	PlaceOrder(cmd PlaceOrderCommand) shared.Result[OrderSummaryDto, shared.OrderError]
+	ConfirmOrder(orderId string) shared.Result[OrderSummaryDto, shared.OrderError]
+	CancelOrder(orderId string) shared.Result[OrderSummaryDto, shared.OrderError]
+	GetOrder(orderId string) shared.Result[OrderSummaryDto, shared.OrderError]
 }

@@ -12,7 +12,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# IT-ORD-001, IT-ORD-002, IT-ORD-003, IT-ORD-004, IT-ORD-005, IT-ORD-006, IT-ORD-007, IT-ORD-008, IT-ORD-009, IT-ORD-010
+# IT-ORD-001, IT-ORD-002, IT-ORD-003, IT-ORD-004, IT-ORD-005, IT-ORD-006, IT-ORD-007, IT-ORD-008, IT-ORD-009, IT-ORD-010, IT-ORD-011
 # Launch lightweight stub HTTP services and run real binary flow via Node fetch helper
 node -e '
 const http = require("node:http");
@@ -70,12 +70,15 @@ const assert = require("node:assert/strict");
     const r1 = await fetch(url + "/orders", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "orderId=ORD-INT-1&customerId=C1&productId=P1&quantity=2&unitAmount=1500&currency=JPY" });
     assert.equal(r1.status, 200);
     assert.match(await r1.text(), /Draft/);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(dataDir, "ORD-INT-1.json"), "utf8")).version, 1);
     const r2 = await fetch(url + "/orders/ORD-INT-1/confirm", { method: "POST" });
     assert.equal(r2.status, 200);
     assert.match(await r2.text(), /Confirmed/);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(dataDir, "ORD-INT-1.json"), "utf8")).version, 2);
     const r3 = await fetch(url + "/orders/ORD-INT-1/cancel", { method: "POST" });
     assert.equal(r3.status, 200);
     assert.match(await r3.text(), /Cancelled/);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(dataDir, "ORD-INT-1.json"), "utf8")).version, 3);
     assert.ok(fs.existsSync(path.join(dataDir, "ORD-INT-1.json")));
 
     // IT-ORD-003: Invalid state transition on Cancelled order
@@ -161,7 +164,15 @@ const assert = require("node:assert/strict");
       eSrv.p.kill("SIGTERM");
     }
 
-    console.log("PASS: Go Ordering integration tests (IT-ORD-001..010) verified drivers/ and cmd/server/main.go");
+    // IT-ORD-011: Multiple order lines (1..5)
+    const multiRes = await fetch(url + "/orders", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "orderId=ORD-INT-MULTI&customerId=C1&productId=P1&quantity=2&unitAmount=1000&currency=JPY&productId=P2&quantity=1&unitAmount=500&currency=JPY" });
+    assert.equal(multiRes.status, 200);
+    assert.match(await multiRes.text(), /2500 JPY/);
+    const multiRecord = JSON.parse(fs.readFileSync(path.join(dataDir, "ORD-INT-MULTI.json"), "utf8"));
+    assert.equal(multiRecord.lines.length, 2);
+    assert.equal(multiRecord.version, 1);
+
+    console.log("PASS: Go Ordering integration tests (IT-ORD-001..011) verified drivers/ and cmd/server/main.go");
   } finally {
     p.kill("SIGTERM");
     inv.close();

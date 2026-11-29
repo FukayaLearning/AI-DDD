@@ -1,0 +1,21 @@
+# Evidence: task 8.1
+
+- Task: 8.1 [verify] Add the `[verify]` tag and `evidence/<task-id>/` convention to the `ddd-driven` schema, templates, `ddd-workflow` skill, distributed copies, and root `openspec/config.yaml`.
+- Commit: 69a5011 (verified_head before the task 8.1 commit; this evidence is committed with task 8.1)
+- Files:
+  - `schemas/ddd-driven/schema.yaml`
+  - `schemas/ddd-driven/templates/tasks.md`
+  - `schemas/ddd-driven/templates/design.md`
+  - `skills/ddd-workflow/SKILL.md`
+  - `examples/{typescript,python,go,rust}/.agents/skills/ddd-workflow/SKILL.md`
+  - `examples/{typescript,python,go,rust}/.claude/skills/ddd-workflow/SKILL.md`
+  - `examples/{typescript,python,go,rust}/.github/skills/ddd-workflow/SKILL.md`
+  - `examples/{typescript,python,go,rust}/.hermes/skills/ddd-workflow/SKILL.md`
+  - `examples/{typescript,python,go,rust}/openspec/schemas/ddd-driven/`
+  - `openspec/config.yaml`
+- Command: `./check.sh`
+- Result: PASS (see `result.txt`)
+- Viewpoints:
+  - `openspec schema validate ddd-driven` accepts the schema and its templates. The check copies `schemas/ddd-driven/` into a temporary OpenSpec project because the root project uses `spec-driven`.
+  - `npm run verify:examples` reports zero drift across the four examples and verifies each example.
+  - The root config contains the `[verify]` evidence rules and apply guidance.

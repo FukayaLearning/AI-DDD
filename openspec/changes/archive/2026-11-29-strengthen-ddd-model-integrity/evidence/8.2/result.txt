@@ -1,0 +1,2 @@
+PASS: evidence verification tests
+EXIT_CODE=0

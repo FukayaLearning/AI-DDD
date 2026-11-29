@@ -7,6 +7,6 @@ import (
 )
 
 type OrderRepository interface {
-	Save(order order.Order) shared.Result[struct{}, shared.DomainError]
-	FindById(orderId sharedvo.OrderId) shared.Result[order.Order, shared.DomainError]
+	Save(order order.Order) shared.Result[struct{}, shared.InfrastructureError]
+	FindById(orderId sharedvo.OrderId) shared.Result[order.Order, shared.InfrastructureError]
 }

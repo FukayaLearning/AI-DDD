@@ -1,23 +1,89 @@
 use crate::application::dtos::order::order_dto::{PlaceOrderCommand, PlaceOrderLineInput};
 use crate::application::services::order::order_service::OrderUseCases;
+use crate::domain::shared::errors::OrderError;
 use crate::domain::shared::result::DomainResult;
-use crate::domain::value_objects::shared::money::Currency;
 use crate::presentation::i18n::en::OrderMessages;
 use crate::presentation::views::order::order_view::{
     escape_html, layout, localized_error, render_create_order_page, render_order_detail_page,
 };
-use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::net::TcpStream;
 
-fn parse_form(body: &str) -> HashMap<String, String> {
-    let mut map = HashMap::new();
-    for pair in body.split('&') {
-        if let Some((k, v)) = pair.split_once('=') {
-            map.insert(k.to_string(), v.replace('+', " "));
-        }
-    }
-    map
+fn parse_form(body: &str) -> Vec<(String, String)> {
+    body.split('&')
+        .filter_map(|pair| pair.split_once('='))
+        .map(|(key, value)| (key.to_string(), value.replace('+', " ")))
+        .collect()
+}
+
+fn values_for<'a>(form: &'a [(String, String)], key: &str) -> Vec<&'a str> {
+    form.iter()
+        .filter(|(name, _)| name.as_str() == key)
+        .map(|(_, value)| value.as_str())
+        .collect()
+}
+
+/// Parses repeated line fields. Missing or non-numeric values are represented
+/// by values that the domain factories reject, so they surface as domain
+/// validation errors instead of HTTP 500 responses.
+fn parse_lines(form: &[(String, String)]) -> Vec<PlaceOrderLineInput> {
+    let product_ids = values_for(form, "productId");
+    let quantities = values_for(form, "quantity");
+    let unit_amounts = values_for(form, "unitAmount");
+    let currencies = values_for(form, "currency");
+    let count = [
+        product_ids.len(),
+        quantities.len(),
+        unit_amounts.len(),
+        currencies.len(),
+    ]
+    .into_iter()
+    .max()
+    .unwrap_or(0);
+
+    (0..count)
+        .map(|index| PlaceOrderLineInput {
+            product_id: product_ids.get(index).copied().unwrap_or("").to_string(),
+            quantity: quantities
+                .get(index)
+                .and_then(|value| value.parse::<i64>().ok())
+                .unwrap_or(0),
+            unit_amount: unit_amounts
+                .get(index)
+                .and_then(|value| value.parse::<i64>().ok())
+                .unwrap_or(-1),
+            currency: currencies.get(index).copied().unwrap_or("").to_string(),
+        })
+        .collect()
+}
+
+fn error_page(status: u16, msg: &OrderMessages, title: &str, error: &OrderError) -> (u16, String) {
+    (
+        status,
+        layout(
+            msg.locale,
+            title,
+            &format!(
+                "<div data-testid='error-banner'>{}: {}</div>",
+                escape_html(error.code()),
+                escape_html(localized_error(msg, error))
+            ),
+        ),
+    )
+}
+
+fn not_found_page(msg: &OrderMessages) -> (u16, String) {
+    (
+        404,
+        layout(
+            msg.locale,
+            msg.not_found_title,
+            &format!(
+                "<p data-testid='not-found'>{}</p>",
+                escape_html(msg.not_found_body)
+            ),
+        ),
+    )
 }
 
 // @implements REQ-ORD-004
@@ -32,127 +98,73 @@ pub fn handle_http_request<U: OrderUseCases>(
         if path == "/" {
             return (200, render_create_order_page(None, msg));
         }
-        if let Some(oid) = path.strip_prefix("/orders/") {
-            if !oid.is_empty() && !oid.contains('/') {
-                return match use_cases.get_order(oid) {
-                    DomainResult::Ok(order) => (200, render_order_detail_page(&order, None, msg)),
-                    DomainResult::Err(e) => (
-                        404,
-                        layout(
-                            msg.locale,
-                            msg.order_not_found_title,
-                            &format!(
-                                "<div data-testid='error-banner'>{}: {}</div>",
-                                escape_html(&e.code),
-                                escape_html(localized_error(msg, &e))
-                            ),
-                        ),
-                    ),
+        if let Some(order_id) = path.strip_prefix("/orders/") {
+            if !order_id.is_empty() && !order_id.contains('/') {
+                return match use_cases.get_order(order_id) {
+                    DomainResult::Ok(order) => {
+                        (200, render_order_detail_page(&order, None, msg))
+                    }
+                    DomainResult::Err(error) => {
+                        error_page(404, msg, msg.order_not_found_title, &error)
+                    }
                 };
             }
         }
-        return (
-            404,
-            layout(
-                msg.locale,
-                msg.not_found_title,
-                &format!(
-                    "<p data-testid='not-found'>{}</p>",
-                    escape_html(msg.not_found_body)
-                ),
-            ),
-        );
+        return not_found_page(msg);
     }
 
     if method == "POST" {
         if path == "/orders" {
             let form = parse_form(body);
-            let cur = match form.get("currency").map(String::as_str) {
-                Some("USD") => Currency::USD,
-                _ => Currency::JPY,
+            let command = PlaceOrderCommand {
+                order_id: form
+                    .iter()
+                    .find(|(key, _)| key == "orderId")
+                    .map(|(_, value)| value.clone())
+                    .unwrap_or_default(),
+                customer_id: form
+                    .iter()
+                    .find(|(key, _)| key == "customerId")
+                    .map(|(_, value)| value.clone())
+                    .unwrap_or_default(),
+                lines: parse_lines(&form),
             };
-            let qty: u32 = form
-                .get("quantity")
-                .and_then(|s| s.parse().ok())
-                .unwrap_or(0);
-            let amt: i64 = form
-                .get("unitAmount")
-                .and_then(|s| s.parse().ok())
-                .unwrap_or(-1);
-            let cmd = PlaceOrderCommand {
-                order_id: form.get("orderId").cloned().unwrap_or_default(),
-                customer_id: form.get("customerId").cloned().unwrap_or_default(),
-                lines: vec![PlaceOrderLineInput {
-                    product_id: form.get("productId").cloned().unwrap_or_default(),
-                    quantity: qty,
-                    unit_amount: amt,
-                    currency: cur,
-                }],
-            };
-            return match use_cases.place_order(cmd) {
+            return match use_cases.place_order(command) {
                 DomainResult::Ok(order) => (200, render_order_detail_page(&order, None, msg)),
-                DomainResult::Err(e) => (422, render_create_order_page(Some(&e), msg)),
+                DomainResult::Err(error) => (422, render_create_order_page(Some(&error), msg)),
             };
         }
         if let Some(rest) = path.strip_prefix("/orders/") {
-            if let Some(oid) = rest.strip_suffix("/confirm") {
-                return match use_cases.confirm_order(oid) {
+            if let Some(order_id) = rest.strip_suffix("/confirm") {
+                return match use_cases.confirm_order(order_id) {
                     DomainResult::Ok(order) => (200, render_order_detail_page(&order, None, msg)),
-                    DomainResult::Err(e) => match use_cases.get_order(oid) {
-                        DomainResult::Ok(cur) => {
-                            (422, render_order_detail_page(&cur, Some(&e), msg))
+                    DomainResult::Err(error) => match use_cases.get_order(order_id) {
+                        DomainResult::Ok(current) => {
+                            (422, render_order_detail_page(&current, Some(&error), msg))
                         }
-                        DomainResult::Err(_) => (
-                            404,
-                            layout(
-                                msg.locale,
-                                msg.order_not_found_title,
-                                &format!(
-                                    "<div data-testid='error-banner'>{}: {}</div>",
-                                    escape_html(&e.code),
-                                    escape_html(localized_error(msg, &e))
-                                ),
-                            ),
-                        ),
+                        DomainResult::Err(_) => {
+                            error_page(404, msg, msg.order_not_found_title, &error)
+                        }
                     },
                 };
             }
-            if let Some(oid) = rest.strip_suffix("/cancel") {
-                return match use_cases.cancel_order(oid) {
+            if let Some(order_id) = rest.strip_suffix("/cancel") {
+                return match use_cases.cancel_order(order_id) {
                     DomainResult::Ok(order) => (200, render_order_detail_page(&order, None, msg)),
-                    DomainResult::Err(e) => match use_cases.get_order(oid) {
-                        DomainResult::Ok(cur) => {
-                            (422, render_order_detail_page(&cur, Some(&e), msg))
+                    DomainResult::Err(error) => match use_cases.get_order(order_id) {
+                        DomainResult::Ok(current) => {
+                            (422, render_order_detail_page(&current, Some(&error), msg))
                         }
-                        DomainResult::Err(_) => (
-                            404,
-                            layout(
-                                msg.locale,
-                                msg.order_not_found_title,
-                                &format!(
-                                    "<div data-testid='error-banner'>{}: {}</div>",
-                                    escape_html(&e.code),
-                                    escape_html(localized_error(msg, &e))
-                                ),
-                            ),
-                        ),
+                        DomainResult::Err(_) => {
+                            error_page(404, msg, msg.order_not_found_title, &error)
+                        }
                     },
                 };
             }
         }
     }
 
-    (
-        404,
-        layout(
-            msg.locale,
-            msg.not_found_title,
-            &format!(
-                "<p data-testid='not-found'>{}</p>",
-                escape_html(msg.not_found_body)
-            ),
-        ),
-    )
+    not_found_page(msg)
 }
 
 pub fn serve_single_connection<U: OrderUseCases>(
@@ -172,13 +184,13 @@ pub fn serve_single_connection<U: OrderUseCases>(
         };
         raw.extend_from_slice(&buf[..n]);
         if header_end.is_none() {
-            if let Some(pos) = raw.windows(4).position(|w| w == b"\r\n\r\n") {
-                header_end = Some(pos + 4);
-                let headers_str = String::from_utf8_lossy(&raw[..pos]);
-                for line in headers_str.lines() {
-                    if let Some((k, v)) = line.split_once(':') {
-                        if k.trim().eq_ignore_ascii_case("content-length") {
-                            content_length = v.trim().parse().unwrap_or(0);
+            if let Some(position) = raw.windows(4).position(|window| window == b"\r\n\r\n") {
+                header_end = Some(position + 4);
+                let headers = String::from_utf8_lossy(&raw[..position]);
+                for line in headers.lines() {
+                    if let Some((key, value)) = line.split_once(':') {
+                        if key.trim().eq_ignore_ascii_case("content-length") {
+                            content_length = value.trim().parse().unwrap_or(0);
                         }
                     }
                 }
@@ -192,8 +204,8 @@ pub fn serve_single_connection<U: OrderUseCases>(
     }
 
     let end = header_end.unwrap_or(raw.len());
-    let head_str = String::from_utf8_lossy(&raw[..end]);
-    let first_line = head_str.lines().next().unwrap_or("");
+    let head = String::from_utf8_lossy(&raw[..end]);
+    let first_line = head.lines().next().unwrap_or("");
     let mut parts = first_line.split_whitespace();
     let method = parts.next().unwrap_or("");
     let path = parts.next().unwrap_or("");

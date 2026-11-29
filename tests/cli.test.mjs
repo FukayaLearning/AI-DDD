@@ -383,3 +383,35 @@ function runShell(cmd, args, cwd) {
   }
   console.log("PASS: generated config rules are quoted and parsed as string arrays");
 }
+
+// Generated config.yaml and AGENTS.md carry the verification evidence convention.
+{
+  const dir = makeTempDir("ai-ddd-evidence-");
+  try {
+    runNodeCli([
+      "init",
+      "--target", dir,
+      "--name", "evidence-ctx",
+      "--context", "evidence",
+      "--lang", "typescript",
+      "--dist", "library",
+      "--yes",
+    ]);
+    const configText = fs.readFileSync(path.join(dir, "openspec", "config.yaml"), "utf8");
+    assert.match(configText, /\[verify\]/, "config rules must mention [verify]");
+    assert.match(configText, /evidence\/<task-id>/, "config rules must name evidence/<task-id>/");
+    assert.match(configText, /Task:, Commit:, Files:, Result:/, "config rules must name README labels");
+    assert.match(configText, /check\.sh/, "config rules must name check.sh");
+    assert.match(configText, /review\.md/, "config rules must name review.md");
+    assert.match(configText, /ai-ddd evidence --check/, "apply guidance must name ai-ddd evidence --check");
+
+    const agentsText = fs.readFileSync(path.join(dir, "AGENTS.md"), "utf8");
+    assert.match(agentsText, /Verification Evidence/, "AGENTS.md must have a verification evidence section");
+    assert.match(agentsText, /\[verify\]/, "AGENTS.md must mention [verify]");
+    assert.match(agentsText, /evidence\/<task-id>/, "AGENTS.md must name evidence/<task-id>/");
+    assert.match(agentsText, /ai-ddd evidence --check/, "AGENTS.md must name ai-ddd evidence --check");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  console.log("PASS: generated config and AGENTS.md carry verification evidence convention");
+}

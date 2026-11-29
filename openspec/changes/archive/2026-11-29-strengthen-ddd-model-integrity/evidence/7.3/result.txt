@@ -1,0 +1,3 @@
+== node scripts/check-drift.mjs ==
+PASS: Zero drift across 4 examples (schemas/ddd-driven & ddd-workflow skills).
+EXIT_CODE=0

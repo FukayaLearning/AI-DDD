@@ -4,9 +4,9 @@ A reusable **OpenSpec × Domain-Driven Design (DDD)** workflow platform combinin
 
 ## Key Architecture & Principles
 
-- **1 Repository = 1 Bounded Context**: Cross-repository OpenSpec federation is documented as `T.B.D.` in `docs/domain/context-map.md`; specs live under `openspec/specs/<bounded-context>/<capability>/spec.md`.
-- **5-Stage `ddd-driven` Schema (v2)**: `proposal -> specs -> design -> test-plan -> tasks` with embedded Strategic DDD (`docs/domain/ubiquitous-language.md`, `docs/domain/context-map.md`), Tactical DDD design contracts, and design-time test planning.
-- **Module-Subdivided 4-Layer Architecture**: `domain/{shared,<aggregate>}` (zero dependencies, aggregate isolation), `application/{shared,<aggregate>/{commands,queries}}` (UseCases mapped 1-to-1 to OpenSpec `#### Scenario:` with `@implements REQ-...`), `infrastructure/{drivers/<tech>,persistence/<aggregate>,acl/<ext>}`, `presentation/<channel>/{shared,<resource>,i18n}` (localized Web UI), and `main` (composition root).
+- **1 Repository = 1 Bounded Context (platform convention)**: This is a platform convention, not a universal DDD rule. Cross-repository OpenSpec federation is documented as `T.B.D.` in `docs/domain/context-map.md`; specs live under `openspec/specs/<bounded-context>/<capability>/spec.md`. Core Domain, Generic/Supporting Subdomains, and distillation decisions are recorded in the context map; Shared Kernel is reserved for cross-context model subsets, not intra-context utility code.
+- **5-Stage `ddd-driven` Schema (v4)**: `proposal -> specs -> design -> test-plan -> tasks` with embedded Strategic DDD (`docs/domain/ubiquitous-language.md`, `docs/domain/context-map.md`), Tactical DDD model-integrity contracts (aggregate encapsulation, create/reconstitute factories, identity equality, value-object validation, domain-event lifecycle, compensation, optimistic concurrency), and design-time test planning.
+- **Module-Subdivided 4-Layer Architecture**: `domain/shared` + `domain/{entities,value_objects,services,repositories}/<aggregate>` (zero dependencies, aggregate isolation), `application/{services,ports,dtos}/<aggregate|shared>` (UseCases mapped 1-to-1 to OpenSpec `#### Scenario:` with `@implements REQ-...`), `infrastructure/{repositories/<aggregate>,gateways/<external-context>,mappers/<aggregate|external-context>,drivers/<technology>}`, `presentation/{controllers,views,i18n}/<resource|shared>` (localized Web UI), and `main` (composition root).
 - **Multi-Locale Support (`--locale`)**: English (`en`) is always the master language; when `locale.user` != `en`, translations are maintained under `i18n/<locale>/` (changes) and `<basename>.<locale>.md` (persistent docs) with SHA-256 staleness verification, and the Web UI renders localized catalogs.
 - **Traceability & Test Specifications**: `REQ-` / `SCN-` / `UT-` / `IT-` IDs link specs, `docs/testing/{unit,integration}/` test specifications (including a 7-category abnormal-path checklist), automated tests, and `@implements` UseCases via `ai-ddd trace`.
 - **`Result<T, E>` Error Handling**: All expected domain and infrastructure failures are returned as typed values across all 4 languages.
@@ -19,6 +19,8 @@ A reusable **OpenSpec × Domain-Driven Design (DDD)** workflow platform combinin
   - Zero inline coverage suppression directives (`v8 ignore`, `istanbul ignore`, `c8 ignore`, `pragma: no cover`, `#[coverage(off)]`, `//go:build ignore`)
   - Only `infrastructure/drivers/` and `main` may be excluded in centralized coverage config (verified in distribution integration tests)
   - Zero branching logic allowed inside `infrastructure/drivers/`
+  - DDD model-integrity checks: aggregate/value-object encapsulation, domain-event dispatch or explicit record-only declaration, and ubiquitous-language term/identifier consistency (configurable for false positives)
+- **Specification Language**: Specs describe observable domain behavior in Ubiquitous Language and do not name internal classes, error codes, framework names, SQL/HTTP details, or rendering technology.
 - **3-Role Multi-Agent Workflow**:
   - **Main Agent**: Continuous context authoring (`proposal` through 4-layer TDD implementation)
   - **Execution Subagent** (`flash`/`flash_lite`): Mechanical builds, `ai-ddd verify`, C1/browser suites, integration tests
@@ -27,7 +29,7 @@ A reusable **OpenSpec × Domain-Driven Design (DDD)** workflow platform combinin
 
 ## Repository Layout
 
-- `schemas/ddd-driven/`: Custom OpenSpec schema (v2) and artifact templates (`proposal.md`, `spec.md`, `design.md`, `test-plan.md`, `tasks.md`)
+- `schemas/ddd-driven/`: Custom OpenSpec schema (v4) and artifact templates (`proposal.md`, `spec.md`, `design.md`, `test-plan.md`, `tasks.md`)
 - `skills/ddd-workflow/SKILL.md`: AI agent workflow skill deployed to Antigravity, Claude Code, Hermes Agent, and GitHub Copilot
 - `bin/ai-ddd.js`, `src/`: Zero-dependency Node.js CLI (`init`, `verify`, `trace`, `i18n stamp`, `install-schema`) and clean 4-language × 3-distribution (`docker`, `binary`, `library`) skeleton generators
 - `examples/{typescript,python,go,rust}/`: Full Ordering Bounded Context reference implementations with archived OpenSpec specs, domain docs, 4-layer source, unit/browser tests, and integration tests
