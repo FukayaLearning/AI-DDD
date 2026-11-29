@@ -23,7 +23,7 @@
 ## 4. 既存課題の移行
 
 - [x] 4.1 `docs/issues/` を作成し、既存 8 件（#5〜#12）の per-issue ファイルを front-matter（`id` / `status` / `category` / `agreed` / `change` / `source` / `title` / `title_ja`）付きで追加する。本文は日本語、`title` は英語、`title_ja` は日本語とし、#10 は `status: proposed` / `change: roadmap-and-issue-ids`、他は `status: ready` / `change` 空とする。`ai-ddd roadmap --check --target .` が通ることを確認する
-- [ ] 4.2 `ai-ddd roadmap --write --target .` で `docs/roadmap.md` と `docs/roadmap.ja.md` を生成し、`done` / `rejected` が出ていないことと、`--check` で鮮度が通ることを確認する
+- [x] 4.2 `ai-ddd roadmap --write --target .` で `docs/roadmap.md` と `docs/roadmap.ja.md` を生成し、`done` / `rejected` が出ていないことと、`--check` で鮮度が通ることを確認する
 - [ ] 4.3 既存 7 件（#5〜#9, #11, #12）の Issue タイトルを新しい ID に更新する（#10 は更新済み）。`gh issue list` で全件のタイトルを確認する
 - [ ] 4.4 `rank:critical` / `rank:high` / `rank:medium` / `rank:low` ラベルを作成し、`gh label list` で確認する
 - [ ] 4.5 [verify] `ai-ddd roadmap --check --target .` を実行し、移行後の roadmap と課題ファイルが整合することを確認する。`evidence/4.5/` に `README.md`・`check.sh`・`result.txt` を置く
