@@ -55,6 +55,18 @@ export function installSchema({ targetDir, globalSchema = false }) {
   return installedPaths;
 }
 
+// Serialize a scalar as a YAML-safe double-quoted string so that values
+// containing ": ", "#", or other indicator characters are never parsed as
+// mappings or comments. JSON.stringify output is valid YAML double-quoted syntax.
+function yamlString(value) {
+  return JSON.stringify(String(value));
+}
+
+function yamlList(values, indent) {
+  const pad = " ".repeat(indent);
+  return values.map((v) => `${pad}- ${yamlString(v)}`).join("\n");
+}
+
 export function buildOpenSpecConfig({ projectName, contextName, contextCode, lang, dist, locale = "en" }) {
   const i18nNote =
     locale === "en"
@@ -79,25 +91,50 @@ context: |
 
 rules:
   proposal:
-    - Confirm alignment with docs/domain/ubiquitous-language.md and docs/domain/context-map.md
-    - Name capabilities as ${contextName}/<capability> in kebab-case
+${yamlList(
+  [
+    "Confirm alignment with docs/domain/ubiquitous-language.md and docs/domain/context-map.md",
+    `Name capabilities as ${contextName}/<capability> in kebab-case`,
+  ],
+  4
+)}
   specs:
-    - Express all requirements in Ubiquitous Language without framework or SQL/HTTP details
-    - Map each #### Scenario 1-to-1 to Application UseCase and Presentation tests
+${yamlList(
+  [
+    "Express all requirements in Ubiquitous Language without framework or SQL/HTTP details",
+    "Map each #### Scenario 1-to-1 to Application UseCase and Presentation tests",
+  ],
+  4
+)}
   design:
-    - Separate infrastructure into Pure Mappers/ACL, branchless drivers/, and DI Repositories/Gateways
-    - Explicitly list unit-test exclusions (drivers/ and main only) and integration verification steps
+${yamlList(
+  [
+    "Separate infrastructure into Pure Mappers/ACL, branchless drivers/, and DI Repositories/Gateways",
+    "Explicitly list unit-test exclusions (drivers/ and main only) and integration verification steps",
+  ],
+  4
+)}
   tasks:
-    - Order TDD strictly: Strategic Docs -> Domain (100% C1) -> Infra Mock-Driver Abnormal (100% C1) -> Application Scenarios (100% C1) -> Presentation Mock x Playwright (100% C1) -> Verify & Integration -> Zero-Context Review
+${yamlList(
+  [
+    "Order TDD strictly: Strategic Docs -> Domain (100% C1) -> Infra Mock-Driver Abnormal (100% C1) -> Application Scenarios (100% C1) -> Presentation Mock x Playwright (100% C1) -> Verify & Integration -> Zero-Context Review",
+  ],
+  4
+)}
 
 operations:
   apply:
     guidance:
-      - Main Agent owns spec authoring, 4-layer implementation, and test authoring in one continuous context
-      - Execution Subagent (lightweight model) runs builds, ai-ddd verify, unit+browser C1 tests, and integration tests
-      - Independent Review Subagent (high-capability model, ZERO prior conversation context) audits final files against OpenSpec and C1 governance
-      - "If the repository is under Git control (skip if not a Git repository): before starting the first task in openspec-apply, ask the user to confirm creating/switching to a working branch and commit the pre-task (post-propose) artifacts to that branch"
-      - "If under Git control: commit after completing each individual task (including its tasks.md checkbox update) before proceeding to the next task"
+${yamlList(
+  [
+    "Main Agent owns spec authoring, 4-layer implementation, and test authoring in one continuous context",
+    "Execution Subagent (lightweight model) runs builds, ai-ddd verify, unit+browser C1 tests, and integration tests",
+    "Independent Review Subagent (high-capability model, ZERO prior conversation context) audits final files against OpenSpec and C1 governance",
+    "If the repository is under Git control (skip if not a Git repository): before starting the first task in openspec-apply, ask the user to confirm creating/switching to a working branch and commit the pre-task (post-propose) artifacts to that branch",
+    "If under Git control: commit after completing each individual task (including its tasks.md checkbox update) before proceeding to the next task",
+  ],
+  6
+)}
 `;
 }
 

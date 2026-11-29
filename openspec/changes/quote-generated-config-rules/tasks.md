@@ -2,7 +2,7 @@
 
 ## 1. 生成 config の YAML 安全性
 
-- [ ] 1.1 `src/installer.js` の `buildOpenSpecConfig()` で `rules` 配下の全スカラーを YAML 安全なクォート済み文字列として出力し、一時プロジェクトで `ai-ddd init` → `openspec new change` を実行して「Rules for 'tasks' must be an array of strings」警告が出ず、`openspec instructions tasks` の `rules` に TDD 順序規約が含まれることを確認する
+- [x] 1.1 `src/installer.js` の `buildOpenSpecConfig()` で `rules` 配下の全スカラーを YAML 安全なクォート済み文字列として出力し、一時プロジェクトで `ai-ddd init` → `openspec new change` を実行して「Rules for 'tasks' must be an array of strings」警告が出ず、`openspec instructions tasks` の `rules` に TDD 順序規約が含まれることを確認する
 
 ## 2. examples と検証
 
