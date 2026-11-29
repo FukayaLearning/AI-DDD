@@ -1,0 +1,5 @@
+== openspec validate roadmap-and-issue-ids --strict ==
+Change 'roadmap-and-issue-ids' is valid
+== ai-ddd roadmap --check --target . ==
+PASS: Roadmap verification succeeded for /home/sweet/workspace/repos/AI-DDD (8 issues, 1 proposals)
+EXIT_CODE=0

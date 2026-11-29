@@ -31,7 +31,7 @@
 ## 5. 統合検証
 
 - [x] 5.1 [verify] `npm test` と `npm run verify:examples` を実行し、全スイートが通ることを確認する。`evidence/5.1/` に `README.md`・`check.sh`・`result.txt` を置く
-- [ ] 5.2 [verify] `openspec validate roadmap-and-issue-ids --strict` と `ai-ddd roadmap --check --target .` を実行し、仕様検証と roadmap 検査が通ることを確認する。`evidence/5.2/` に `README.md`・`check.sh`・`result.txt` を置く
+- [x] 5.2 [verify] `openspec validate roadmap-and-issue-ids --strict` と `ai-ddd roadmap --check --target .` を実行し、仕様検証と roadmap 検査が通ることを確認する。`evidence/5.2/` に `README.md`・`check.sh`・`result.txt` を置く
 
 ## Workflow follow-up
 
