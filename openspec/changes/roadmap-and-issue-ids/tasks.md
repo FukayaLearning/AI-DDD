@@ -10,7 +10,7 @@
 ## 2. CLI 統合（`src/cli.js`）
 
 - [x] 2.1 `ai-ddd roadmap` サブコマンド（`--write` / `--check` / `--target <dir>` / `--json`）を `src/cli.js` に追加し、`printHelp()` に使用法を追記する。`tests/cli.test.mjs` に `roadmap --write` と `roadmap --check` のケースを追加して通ることを確認する
-- [ ] 2.2 `docs/issues/` が存在しないターゲットでは `roadmap --check` が終了コード 0 でスキップすることを、一時ディレクトリを使った CLI テストで確認する
+- [x] 2.2 `docs/issues/` が存在しないターゲットでは `roadmap --check` が終了コード 0 でスキップすることを、一時ディレクトリを使った CLI テストで確認する
 - [ ] 2.3 [verify] `node tests/cli.test.mjs` を実行し、roadmap サブコマンドの正常系・異常系・スキップが通ることを確認する。`evidence/2.3/` に `README.md`・`check.sh`・`result.txt` を置く
 
 ## 3. 文書と規約
