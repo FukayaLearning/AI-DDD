@@ -69,6 +69,35 @@ for (const ex of EXAMPLES) {
       drifts.push(`Skill drift in ${ex}: ${relSkill} differs from skills/ddd-workflow/SKILL.md`);
     }
   }
+
+  // Generated openspec/config.yaml: rule scalars must be quoted so the openspec
+  // CLI parses rules.* as string arrays rather than mappings.
+  const configPath = path.join(exDir, "openspec", "config.yaml");
+  if (!fs.existsSync(configPath)) {
+    drifts.push(`Missing config file in ${ex}: openspec/config.yaml`);
+    continue;
+  }
+  const configText = fs.readFileSync(configPath, "utf8");
+  const lines = configText.split("\n");
+  const rulesStart = lines.findIndex((line) => /^rules:/.test(line));
+  let rulesEnd = lines.length;
+  if (rulesStart !== -1) {
+    for (let i = rulesStart + 1; i < lines.length; i += 1) {
+      if (/^[A-Za-z]/.test(lines[i])) {
+        rulesEnd = i;
+        break;
+      }
+    }
+  }
+  if (rulesStart === -1) {
+    drifts.push(`Missing rules section in ${ex}: openspec/config.yaml`);
+  } else {
+    for (const line of lines.slice(rulesStart, rulesEnd)) {
+      if (/^\s+- /.test(line) && !/^\s+- "/.test(line)) {
+        drifts.push(`Unquoted rule scalar in ${ex}: openspec/config.yaml -> ${line.trim()}`);
+      }
+    }
+  }
 }
 
 if (drifts.length > 0) {
