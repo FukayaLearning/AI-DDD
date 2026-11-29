@@ -2,7 +2,7 @@
 
 ## 1. Roadmap モジュール（`src/roadmap.js`）
 
-- [ ] 1.1 front-matter の最小パーサ（`key: value` スカラーのみ）と課題ID 解析（`ISS-\d{4}-(CHORE|FEATURE|HOTFIX)` および `ISS2-\d{4,}-(CHORE|FEATURE|HOTFIX)`）、ファイル名と `id` の一致検証を実装し、`tests/roadmap.test.mjs` に正常系・異常系の単体テストを追加して `tests/run-all.mjs` に組み込み、`node tests/roadmap.test.mjs` が通ることを確認する
+- [x] 1.1 front-matter の最小パーサ（`key: value` スカラーのみ）と課題ID 解析（`ISS-\d{4}-(CHORE|FEATURE|HOTFIX)` および `ISS2-\d{4,}-(CHORE|FEATURE|HOTFIX)`）、ファイル名と `id` の一致検証を実装し、`tests/roadmap.test.mjs` に正常系・異常系の単体テストを追加して `tests/run-all.mjs` に組み込み、`node tests/roadmap.test.mjs` が通ることを確認する
 - [ ] 1.2 `docs/issues/` から `docs/roadmap.md`（英語）と `docs/roadmap.ja.md`（日本語）を生成するレンダラを実装する。列は `ID` / `Category` / `Title` / `Agreed` / `Change` / `Status` とし、`done` / `rejected` を除外する。front-matter の `title`（英語）と `title_ja`（日本語）を使い分け、単体テストで確認する
 - [ ] 1.3 `roadmap --check` の検査（ID 形式・重複・`status` / `category` の値域・`agreed` の日付形式・`proposed` 以降の `change` の存在・proposal の `Issue:` 行・既存 `REQ-` / `SCN-` / `UT-` / `IT-` との衝突・roadmap の鮮度）を実装し、単体テストで異常系を確認する
 - [ ] 1.4 [verify] `node tests/roadmap.test.mjs` を実行し、全ケースが通ることを確認する。`evidence/1.4/` に `README.md`・`check.sh`・`result.txt` を置く
