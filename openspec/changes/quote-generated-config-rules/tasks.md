@@ -6,7 +6,7 @@
 
 ## 2. examples と検証
 
-- [ ] 2.1 `examples/{typescript,python,go,rust}/openspec/config.yaml` を修正後の `buildOpenSpecConfig()` で再生成し、各サンプルで同警告が出ないことを確認する
+- [x] 2.1 `examples/{typescript,python,go,rust}/openspec/config.yaml` を修正後の `buildOpenSpecConfig()` で再生成し、各サンプルで同警告が出ないことを確認する
 - [ ] 2.2 `scripts/check-drift.mjs` に、各サンプルの `openspec/config.yaml` の `rules` スカラーがクォート済みであることの検査を追加し、`npm run verify:examples` で検出できることを確認する
 - [ ] 2.3 [verify] 生成 `config.yaml` の `rules.tasks` が文字列配列として解析されることを検査するテストを `tests/` に追加し、`npm test` の通過を確認する。証跡は `evidence/2.3/` に置く
 
