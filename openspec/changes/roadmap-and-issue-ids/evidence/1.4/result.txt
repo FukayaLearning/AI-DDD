@@ -1,0 +1,3 @@
+== node tests/roadmap.test.mjs ==
+PASS: roadmap front-matter, issue ID, generation, and check tests
+EXIT_CODE=0
