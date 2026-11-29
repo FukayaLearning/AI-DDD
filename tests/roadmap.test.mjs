@@ -10,6 +10,7 @@ import {
   loadIssueFiles,
   renderRoadmap,
   writeRoadmap,
+  checkRoadmap,
   STATUSES,
   CATEGORIES,
 } from "../src/roadmap.js";
@@ -38,6 +39,27 @@ function writeIssue(dir, fileName, fields = {}) {
   }
   lines.push("---", "", `# ${data.id}: ${data.title}`);
   fs.writeFileSync(path.join(issuesDir, fileName), lines.join("\n"));
+}
+
+function writeProposal(dir, change, content) {
+  const changeDir = path.join(dir, "openspec", "changes", change);
+  fs.mkdirSync(changeDir, { recursive: true });
+  fs.writeFileSync(path.join(changeDir, "proposal.md"), content);
+}
+
+function makeValidRepo() {
+  const dir = makeTempDir();
+  writeIssue(dir, "ISS-0010-FEATURE.md", {
+    id: "ISS-0010-FEATURE",
+    status: "proposed",
+    change: "roadmap-and-issue-ids",
+    title: "Roadmap and issue IDs",
+    title_ja: "ロードマップと課題ID",
+  });
+  writeProposal(dir, "roadmap-and-issue-ids", "# Proposal\n\nIssue: ISS-0010-FEATURE\n\n## Why\n");
+  const loaded = loadIssueFiles(dir);
+  writeRoadmap(dir, loaded.issues);
+  return dir;
 }
 
 // 1. parseFrontMatter parses scalar keys and strips inline comments
@@ -324,4 +346,160 @@ function writeIssue(dir, fileName, fields = {}) {
   }
 }
 
-console.log("PASS: roadmap front-matter, issue ID, and generation tests");
+// 15. Valid repository passes the roadmap check
+{
+  const dir = makeValidRepo();
+  try {
+    const report = checkRoadmap(dir);
+    assert.equal(report.ok, true, JSON.stringify(report.errors));
+    assert.equal(report.skipped, false);
+    assert.equal(report.summary.issues, 1);
+    assert.equal(report.summary.proposals, 1);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 16. Duplicate issue IDs are rejected
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(dir, "ISS-0010-FEATURE.md", { id: "ISS-0010-FEATURE" });
+    writeIssue(dir, "ISS-0011-CHORE.md", { id: "ISS-0010-FEATURE" });
+    const report = checkRoadmap(dir);
+    assert.ok(report.errors.some((e) => e.includes("[Duplicate Issue ID]")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 17. Invalid status is rejected
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(dir, "ISS-0010-FEATURE.md", { status: "doing" });
+    const report = checkRoadmap(dir);
+    assert.ok(report.errors.some((e) => e.includes("[Invalid Status]")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 18. Invalid category is rejected
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(dir, "ISS-0010-FEATURE.md", { category: "FOO" });
+    const report = checkRoadmap(dir);
+    assert.ok(report.errors.some((e) => e.includes("[Invalid Category]")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 19. Invalid agreed date is rejected
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(dir, "ISS-0010-FEATURE.md", { agreed: "2026/11/30" });
+    const report = checkRoadmap(dir);
+    assert.ok(report.errors.some((e) => e.includes("[Invalid Agreed Date]")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 20. Proposed issue without a change is rejected
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(dir, "ISS-0010-FEATURE.md", { status: "proposed", change: "" });
+    const report = checkRoadmap(dir);
+    assert.ok(report.errors.some((e) => e.includes("[Missing Change]")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 21. Missing change directory is rejected
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(dir, "ISS-0010-FEATURE.md", { status: "proposed", change: "missing-change" });
+    const report = checkRoadmap(dir);
+    assert.ok(report.errors.some((e) => e.includes("[Missing Change Directory]")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 22. Missing proposal Issue line is rejected
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(dir, "ISS-0010-FEATURE.md", { status: "ready" });
+    writeProposal(dir, "demo", "# Proposal\n\n## Why\n");
+    const report = checkRoadmap(dir);
+    assert.ok(report.errors.some((e) => e.includes("[Missing Issue Line]")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 23. Orphan proposal issue reference is rejected
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(dir, "ISS-0010-FEATURE.md", { status: "ready" });
+    writeProposal(dir, "demo", "# Proposal\n\nIssue: ISS-0099-FEATURE\n\n## Why\n");
+    const report = checkRoadmap(dir);
+    assert.ok(report.errors.some((e) => e.includes("[Orphan Issue Reference]")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 24. Stale roadmap is rejected
+{
+  const dir = makeValidRepo();
+  try {
+    writeIssue(dir, "ISS-0010-FEATURE.md", {
+      id: "ISS-0010-FEATURE",
+      status: "review",
+      change: "roadmap-and-issue-ids",
+      title: "Roadmap and issue IDs",
+      title_ja: "ロードマップと課題ID",
+    });
+    const report = checkRoadmap(dir);
+    assert.ok(report.errors.some((e) => e.includes("[Stale Roadmap]")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 25. Missing roadmap files are rejected
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(dir, "ISS-0010-FEATURE.md", { status: "ready" });
+    const report = checkRoadmap(dir);
+    assert.ok(report.errors.some((e) => e.includes("[Missing Roadmap]")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 26. Projects without docs/issues are skipped
+{
+  const dir = makeTempDir();
+  try {
+    const report = checkRoadmap(dir);
+    assert.equal(report.ok, true);
+    assert.equal(report.skipped, true);
+    assert.deepEqual(report.errors, []);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+console.log("PASS: roadmap front-matter, issue ID, generation, and check tests");

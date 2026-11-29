@@ -190,3 +190,143 @@ export function writeRoadmap(targetDir, issues) {
   fs.writeFileSync(jaPath, renderRoadmap(issues, { locale: "ja" }), "utf8");
   return { enPath, jaPath };
 }
+
+const PROPOSAL_ISSUE_RE =
+  /^Issue:\s*((?:ISS|ISS2)-\d{4,}-(?:CHORE|FEATURE|HOTFIX))\s*$/;
+
+function findActiveProposals(root) {
+  const changesDir = path.join(root, "openspec", "changes");
+  const results = [];
+  if (!fs.existsSync(changesDir)) return results;
+  for (const entry of fs.readdirSync(changesDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === "archive") continue;
+    const proposalPath = path.join(changesDir, entry.name, "proposal.md");
+    if (!fs.existsSync(proposalPath)) continue;
+    results.push({
+      rel: path.relative(root, proposalPath).replace(/\\/g, "/"),
+      content: fs.readFileSync(proposalPath, "utf8"),
+    });
+  }
+  return results;
+}
+
+function findProposalIssueLine(content) {
+  const lines = content.split(/\r?\n/);
+  const headingIndex = lines.findIndex((line) => line.trim() === "# Proposal");
+  if (headingIndex === -1) return null;
+  for (let i = headingIndex + 1; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (line === "") continue;
+    const match = PROPOSAL_ISSUE_RE.exec(line);
+    return match ? match[1] : null;
+  }
+  return null;
+}
+
+function changeExists(root, change) {
+  const changesDir = path.join(root, "openspec", "changes");
+  if (fs.existsSync(path.join(changesDir, change))) return true;
+  const archiveDir = path.join(changesDir, "archive");
+  if (fs.existsSync(archiveDir)) {
+    for (const entry of fs.readdirSync(archiveDir)) {
+      if (entry === change || entry.endsWith(`-${change}`)) return true;
+    }
+  }
+  return false;
+}
+
+export function checkRoadmap(targetDir) {
+  const root = path.resolve(targetDir);
+  const loaded = loadIssueFiles(root);
+  if (!loaded.exists) {
+    return {
+      ok: true,
+      skipped: true,
+      root,
+      issues: [],
+      errors: [],
+      summary: { issues: 0, proposals: 0 },
+    };
+  }
+
+  const errors = [...loaded.errors];
+  const seen = new Map();
+
+  for (const issue of loaded.issues) {
+    if (issue.id) {
+      if (seen.has(issue.id)) {
+        errors.push(
+          `[Duplicate Issue ID] ${issue.fileName}: '${issue.id}' already defined in ${seen.get(issue.id)}`
+        );
+      } else {
+        seen.set(issue.id, issue.fileName);
+      }
+      if (/^(REQ|SCN|UT|IT)-/.test(issue.id)) {
+        errors.push(
+          `[ID Collision] ${issue.fileName}: '${issue.id}' collides with a requirement/test ID prefix`
+        );
+      }
+    }
+
+    if (!STATUSES.includes(issue.status)) {
+      errors.push(
+        `[Invalid Status] ${issue.fileName}: '${issue.status}' must be one of ${STATUSES.join(", ")}`
+      );
+    }
+    if (!CATEGORIES.includes(issue.category)) {
+      errors.push(
+        `[Invalid Category] ${issue.fileName}: '${issue.category}' must be one of ${CATEGORIES.join(", ")}`
+      );
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(issue.agreed)) {
+      errors.push(`[Invalid Agreed Date] ${issue.fileName}: '${issue.agreed}' must be YYYY-MM-DD`);
+    }
+    if (issue.status === "proposed" || issue.status === "review" || issue.status === "done") {
+      if (!issue.change) {
+        errors.push(
+          `[Missing Change] ${issue.fileName}: status '${issue.status}' requires a change`
+        );
+      } else if (!changeExists(root, issue.change)) {
+        errors.push(
+          `[Missing Change Directory] ${issue.fileName}: change '${issue.change}' not found`
+        );
+      }
+    }
+  }
+
+  const proposals = findActiveProposals(root);
+  for (const proposal of proposals) {
+    const issueId = findProposalIssueLine(proposal.content);
+    if (!issueId) {
+      errors.push(
+        `[Missing Issue Line] ${proposal.rel}: '# Proposal' must be followed by 'Issue: ISS-<NNNN>-<TYPE>'`
+      );
+    } else if (!seen.has(issueId)) {
+      errors.push(
+        `[Orphan Issue Reference] ${proposal.rel}: '${issueId}' is not defined in docs/issues/`
+      );
+    }
+  }
+
+  for (const locale of ["en", "ja"]) {
+    const rel = locale === "ja" ? "docs/roadmap.ja.md" : "docs/roadmap.md";
+    const abs = path.join(root, rel);
+    if (!fs.existsSync(abs)) {
+      errors.push(`[Missing Roadmap] ${rel}: run 'ai-ddd roadmap --write'`);
+      continue;
+    }
+    const expected = renderRoadmap(loaded.issues, { locale });
+    if (fs.readFileSync(abs, "utf8") !== expected) {
+      errors.push(`[Stale Roadmap] ${rel}: regenerate with 'ai-ddd roadmap --write'`);
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    skipped: false,
+    root,
+    issues: loaded.issues,
+    errors,
+    summary: { issues: loaded.issues.length, proposals: proposals.length },
+  };
+}
