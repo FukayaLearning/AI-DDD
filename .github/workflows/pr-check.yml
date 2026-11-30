@@ -18,6 +18,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install OpenSpec CLI
+        run: npm install -g @fission-ai/openspec@1.16.1
+
       - name: Fetch base branch
         run: git fetch origin "${{ github.base_ref }}"
 
