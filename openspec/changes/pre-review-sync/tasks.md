@@ -3,7 +3,7 @@
 ## 1. CLI base sync check
 
 - [x] 1.1 `src/roadmap.js` の `checkRoadmap` に `--base` オプションを追加し、`git merge-base --is-ancestor <ref> HEAD` で behind を検出する。Git 管理下でない場合はスキップし、base ref が存在しない場合は明示的に失敗する。`src/cli.js` で `flags.base` を渡す。`tests/roadmap.test.mjs` に behind / up-to-date / non-Git の単体テストを追加し、`node tests/roadmap.test.mjs` が通ることを確認する
-- [ ] 1.2 `tests/cli.test.mjs` に `roadmap --check --base` のケースを追加し、`node tests/cli.test.mjs` が通ることを確認する
+- [x] 1.2 `tests/cli.test.mjs` に `roadmap --check --base` のケースを追加し、`node tests/cli.test.mjs` が通ることを確認する
 - [ ] 1.3 [verify] `node tests/roadmap.test.mjs` と `node tests/cli.test.mjs` を実行し、全ケースが通ることを確認する。`evidence/1.3/` に `README.md`・`check.sh`・`result.txt` を置く
 
 ## 2. CI pre-review gate
