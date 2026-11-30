@@ -1,0 +1,39 @@
+name: PR pre-review sync
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  pre-review-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch base branch
+        run: git fetch origin "${{ github.base_ref }}"
+
+      - name: Check base sync and roadmap freshness
+        run: node bin/ai-ddd.js roadmap --check --target . --base "origin/${{ github.base_ref }}"
+
+      - name: Regenerate roadmap and fail on diff
+        run: |
+          node bin/ai-ddd.js roadmap --write --target .
+          git diff --exit-code
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run tests
+        run: npm test
+
+      - name: Verify examples
+        run: npm run verify:examples
