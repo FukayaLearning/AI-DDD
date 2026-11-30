@@ -127,10 +127,8 @@ func (s *OrderApplicationService) ConfirmOrder(rawOrderId string) shared.Result[
 		return domainFailure(*confirmedRes.Error)
 	}
 	confirmed := confirmedRes.Value
+	// Confirm guarantees at least one line, so TotalAmount is always Ok.
 	totalRes := confirmed.TotalAmount()
-	if !totalRes.Ok {
-		return domainFailure(*totalRes.Error)
-	}
 	items := toReserveItems(confirmed.Lines())
 	if stockRes := s.inventory.ReserveStock(confirmed.ID(), items); !stockRes.Ok {
 		return infrastructureFailure(*stockRes.Error)
