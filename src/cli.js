@@ -50,6 +50,7 @@ Options for 'roadmap':
   --target <dir>            Target repository path (default: .)
   --write                   Generate docs/roadmap.md and docs/roadmap.ja.md from docs/issues/
   --check                   Fail with exit code 1 if the roadmap is inconsistent (default)
+  --base <ref>              Also fail if the current branch does not contain <ref> (Git only)
   --json                    Print JSON output
 
 Options for 'evidence':
@@ -299,20 +300,20 @@ export async function runCli(argv) {
       return result.ok ? 0 : 1;
     }
 
-    const report = checkRoadmap(targetDir);
+    const report = checkRoadmap(targetDir, { base: flags.base });
     if (flags.json) {
       console.log(JSON.stringify(report, null, 2));
-    } else if (report.skipped) {
-      console.log(`SKIP: No docs/issues/ directory in ${report.root}`);
-    } else if (report.ok) {
-      console.log(
-        `PASS: Roadmap verification succeeded for ${report.root} (${report.summary.issues} issues, ${report.summary.proposals} proposals)`
-      );
-    } else {
+    } else if (!report.ok) {
       console.error(`FAIL: Roadmap verification failed for ${report.root}:`);
       for (const err of report.errors) {
         console.error(`  - ${err}`);
       }
+    } else if (report.skipped) {
+      console.log(`SKIP: No docs/issues/ directory in ${report.root}`);
+    } else {
+      console.log(
+        `PASS: Roadmap verification succeeded for ${report.root} (${report.summary.issues} issues, ${report.summary.proposals} proposals)`
+      );
     }
     return report.ok ? 0 : 1;
   }

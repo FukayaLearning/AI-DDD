@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 
 export const ISSUE_ID_RE = /^(ISS|ISS2)-(\d{4,})-(CHORE|FEATURE|HOTFIX)$/;
 export const ISSUE_FILE_RE = /^(ISS|ISS2)-(\d{4,})-(CHORE|FEATURE|HOTFIX)\.md$/;
@@ -235,21 +236,57 @@ function changeExists(root, change) {
   return false;
 }
 
-export function checkRoadmap(targetDir) {
+function checkBaseSync(root, base) {
+  const errors = [];
+
+  try {
+    execFileSync("git", ["-C", root, "rev-parse", "--is-inside-work-tree"], {
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  } catch {
+    return { ref: base, skipped: true, behind: false, errors };
+  }
+
+  try {
+    execFileSync("git", ["-C", root, "rev-parse", "--verify", "--quiet", base], {
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  } catch {
+    errors.push(`[Base Ref Not Found] ${base}: fetch the base branch before running --base`);
+    return { ref: base, skipped: false, behind: false, errors };
+  }
+
+  try {
+    execFileSync("git", ["-C", root, "merge-base", "--is-ancestor", base, "HEAD"], {
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    return { ref: base, skipped: false, behind: false, errors };
+  } catch {
+    errors.push(
+      `[Base Branch Behind] ${base}: merge or rebase the base branch into the current branch`
+    );
+    return { ref: base, skipped: false, behind: true, errors };
+  }
+}
+
+export function checkRoadmap(targetDir, { base } = {}) {
   const root = path.resolve(targetDir);
+  const baseResult = base ? checkBaseSync(root, base) : null;
+  const baseErrors = baseResult ? baseResult.errors : [];
   const loaded = loadIssueFiles(root);
   if (!loaded.exists) {
     return {
-      ok: true,
+      ok: baseErrors.length === 0,
       skipped: true,
       root,
+      base: baseResult,
       issues: [],
-      errors: [],
+      errors: baseErrors,
       summary: { issues: 0, proposals: 0 },
     };
   }
 
-  const errors = [...loaded.errors];
+  const errors = [...baseErrors, ...loaded.errors];
   const seen = new Map();
 
   for (const issue of loaded.issues) {
@@ -325,6 +362,7 @@ export function checkRoadmap(targetDir) {
     ok: errors.length === 0,
     skipped: false,
     root,
+    base: baseResult,
     issues: loaded.issues,
     errors,
     summary: { issues: loaded.issues.length, proposals: proposals.length },
