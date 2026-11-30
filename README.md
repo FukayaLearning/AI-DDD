@@ -72,6 +72,19 @@ Supported flags for `init`:
 
 Agreed issues are recorded as one file per issue under `docs/issues/ISS-<NNNN>-<TYPE>.md` (`<NNNN>` = zero-padded GitHub Issue number, `<TYPE>` = `CHORE` / `FEATURE` / `HOTFIX`). Each file carries front-matter `id`, `status`, `category`, `agreed`, `change`, `source`, `title`, and `title_ja`. `docs/roadmap.md` (English master) and `docs/roadmap.ja.md` are generated views; do not edit them by hand. `done` and `rejected` issues are omitted. Projects without `docs/issues/` are skipped by `ai-ddd roadmap --check`.
 
+### Pre-review sync
+
+Before opening a pull request, sync the base branch and regenerate the generated roadmap:
+
+```bash
+git fetch origin
+git merge origin/master   # or the PR base branch
+node bin/ai-ddd.js roadmap --write --target .
+node bin/ai-ddd.js roadmap --check --target . --base origin/master
+```
+
+Commit any regenerated `docs/roadmap.md` / `docs/roadmap.ja.md` changes. The `PR pre-review sync` GitHub Actions workflow enforces the same checks: it fetches the base branch, runs `roadmap --check --base`, fails when regeneration produces a diff, and runs `npm test` and `npm run verify:examples`.
+
 ## Verification Commands
 
 ```bash
