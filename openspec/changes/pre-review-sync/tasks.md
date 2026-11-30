@@ -10,7 +10,7 @@
 ## 2. CI pre-review gate
 
 - [x] 2.1 `.github/workflows/pr-check.yml` を追加する。`pull_request`（opened / synchronize / reopened）で、`fetch-depth: 0` の checkout、Node 22 の setup、`git fetch origin <base>`、`roadmap --check --base origin/<base>`、`roadmap --write` + `git diff --exit-code`、`npm test`、`npm run verify:examples` を実行する。lock file がないため `npm ci` / `cache: npm` は使わない
-- [ ] 2.2 [verify] `check.sh` でワークフローに必須ステップ（`git fetch origin`、`roadmap --check --target . --base`、`roadmap --write`、`git diff --exit-code`、`npm test`、`npm run verify:examples`）が含まれることを grep で確認し、`roadmap --check --base origin/master` をリポジトリで実行する。`evidence/2.2/` に `README.md`・`check.sh`・`result.txt` を置く
+- [x] 2.2 [verify] `check.sh` でワークフローに必須ステップ（`git fetch origin`、`roadmap --check --target . --base`、`roadmap --write`、`git diff --exit-code`、`npm test`、`npm run verify:examples`）が含まれることを grep で確認し、`roadmap --check --base origin/master` をリポジトリで実行する。`evidence/2.2/` に `README.md`・`check.sh`・`result.txt` を置く
 
 ## 3. Documentation
 
