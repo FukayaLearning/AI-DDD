@@ -12,3 +12,4 @@
 | ISS-0010-FEATURE | QUAL | docs/roadmap.md と課題ID 体系を整備し、ai-ddd で検査する | 2026-11-30 | roadmap-and-issue-ids | proposed |
 | ISS-0011-CHORE | LOC | ルートの openspec/specs に日本語版を持たせる | 2026-11-30 | - | ready |
 | ISS-0012-CHORE | ARCH | 要求から要件・仕様、設計への変換手順を明文化し、再現性を担保する | 2026-11-30 | - | ready |
+| ISS-0015-FEATURE | TOOL | レビュー前に base ブランチを取り込み、生成 roadmap を再生成・検査する仕組み | 2026-12-01 | pre-review-sync | proposed |

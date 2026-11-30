@@ -12,3 +12,4 @@
 | ISS-0010-FEATURE | QUAL | docs/roadmap.md and issue ID system, verified by ai-ddd | 2026-11-30 | roadmap-and-issue-ids | proposed |
 | ISS-0011-CHORE | LOC | Add Japanese versions of the root openspec/specs | 2026-11-30 | - | ready |
 | ISS-0012-CHORE | ARCH | Document the conversion procedure from requirements to requirements/specs and design for reproducibility | 2026-11-30 | - | ready |
+| ISS-0015-FEATURE | TOOL | Pre-review base sync and generated roadmap check | 2026-12-01 | pre-review-sync | proposed |
