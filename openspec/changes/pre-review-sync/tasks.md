@@ -20,7 +20,7 @@
 
 ## 4. Integration
 
-- [ ] 4.1 [verify] `npm test`、`npm run verify:examples`、`node bin/ai-ddd.js roadmap --check --target . --base origin/master` を実行し、全て通ることを確認する。`evidence/4.1/` に `README.md`・`check.sh`・`result.txt` を置く
+- [x] 4.1 [verify] `npm test`、`npm run verify:examples`、`node bin/ai-ddd.js roadmap --check --target . --base origin/master` を実行し、全て通ることを確認する。`evidence/4.1/` に `README.md`・`check.sh`・`result.txt` を置く
 
 ## Workflow follow-up
 
