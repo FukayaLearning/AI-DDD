@@ -13,4 +13,4 @@
 | ISS-0011-CHORE | LOC | Add Japanese versions of the root openspec/specs | 2026-11-30 | - | ready |
 | ISS-0012-CHORE | ARCH | Document the conversion procedure from requirements to requirements/specs and design for reproducibility | 2026-11-30 | - | ready |
 | ISS-0015-FEATURE | TOOL | Pre-review base sync and generated roadmap check | 2026-12-01 | pre-review-sync | review |
-| ISS-0017-HOTFIX | BUG | Fix inverted Go release assertion in TestUT_ORD_061 | 2026-12-01 | pre-review-sync | review |
+| ISS-0017-HOTFIX | BUG | Fix Go test failures (inverted assertion and composite literal) | 2026-12-01 | pre-review-sync | review |
