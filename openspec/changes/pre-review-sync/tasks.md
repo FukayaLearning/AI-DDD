@@ -15,7 +15,7 @@
 ## 3. Documentation
 
 - [x] 3.1 `README.md` に pre-review sync の手順（`git fetch origin`、`git merge origin/master`、`roadmap --write`、`roadmap --check --base origin/master`）を追記する
-- [ ] 3.2 `AGENTS.md` と `CLAUDE.md` に同じ手順を追記し、CI が最終ゲートであることを明記する
+- [x] 3.2 `AGENTS.md` と `CLAUDE.md` に同じ手順を追記し、CI が最終ゲートであることを明記する
 - [ ] 3.3 [verify] 文書の整合をレビューし、`evidence/3.3/review.md` に観点・対象ファイル・期待・実測・判定を記録する
 
 ## 4. Integration
