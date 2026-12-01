@@ -107,3 +107,39 @@ The CLI SHALL provide `ai-ddd evidence --check [--change <name>] [--target <dir>
 - **GIVEN** `ai-ddd init` completes
 - **WHEN** the generated `AGENTS.md` is inspected
 - **THEN** it documents the `[verify]` tag, the `evidence/<task-id>/` layout, committing evidence with the task, and the `ai-ddd evidence --check` command
+
+### Requirement: Roadmap generation and verification command
+CLI は `ai-ddd roadmap --write --target <dir>` で `docs/issues/` から `docs/roadmap.md` と `docs/roadmap.ja.md` を生成 SHALL する。`ai-ddd roadmap --check --target <dir>` は roadmap と課題ファイルの整合を検査し、違反があれば終了コード 1 で失敗 SHALL する。`--json` 指定時は結果を JSON で標準出力に出力 SHALL する。`docs/issues/` が存在しない場合は検査をスキップ SHALL する。
+
+#### Scenario: Roadmap is generated
+- **GIVEN** `docs/issues/` に合意済み課題ファイルがある
+- **WHEN** `ai-ddd roadmap --write --target <dir>` を実行する
+- **THEN** `docs/roadmap.md` と `docs/roadmap.ja.md` が生成され、コマンドは終了コード 0 で終了する
+
+#### Scenario: Inconsistent roadmap fails the check
+- **GIVEN** `docs/issues/` に重複した課題ID がある
+- **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
+- **THEN** コマンドは終了コード 1 で失敗し、重複した ID を報告する
+
+#### Scenario: Missing roadmap directory is skipped
+- **GIVEN** `docs/issues/` を持たないプロジェクト
+- **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
+- **THEN** コマンドは終了コード 0 で終了し、検査をスキップする
+
+### Requirement: Base branch sync check for the roadmap command
+`ai-ddd roadmap --check --target <dir> --base <ref>` は、現在のブランチが `<ref>` を含まない場合に終了コード 1 で失敗 SHALL する。`--base` が指定されない場合は既存の roadmap 検査のみを実行 SHALL する。対象が Git 管理下でない場合は base 検査をスキップ SHALL する。
+
+#### Scenario: Branch behind the base fails
+- **GIVEN** `feat/example` ブランチが `origin/master` の最新コミットを含んでいない
+- **WHEN** `ai-ddd roadmap --check --target <dir> --base origin/master` を実行する
+- **THEN** コマンドは終了コード 1 で失敗し、base ブランチの取り込みが必要であることを報告する
+
+#### Scenario: Up-to-date branch passes
+- **GIVEN** `feat/example` ブランチが `origin/master` を含む
+- **WHEN** `ai-ddd roadmap --check --target <dir> --base origin/master` を実行する
+- **THEN** コマンドは roadmap 検査を実行し、違反がなければ終了コード 0 で終了する
+
+#### Scenario: Non-Git target skips the base check
+- **GIVEN** Git 管理下でないターゲットディレクトリ
+- **WHEN** `ai-ddd roadmap --check --target <dir> --base origin/master` を実行する
+- **THEN** base 検査はスキップされ、roadmap 検査の結果のみで終了する

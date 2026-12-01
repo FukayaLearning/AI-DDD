@@ -1,0 +1,12 @@
+== node tests/cli.test.mjs ==
+PASS: TypeScript skeleton init, verify, C1 100% browser unit test, and binary integration test
+PASS: Python skeleton init, verify, C1 100% browser unit test, and library integration test
+PASS: Go skeleton init (docker mode) and governance verify
+PASS: Rust skeleton init, verify, cargo test --offline + browser test, and binary integration test
+PASS: ai-ddd verify rejects all 4 governance violations accurately
+PASS: init --locale ja, default en, and invalid locale rejection
+PASS: generated config rules are quoted and parsed as string arrays
+PASS: generated config and AGENTS.md carry verification evidence convention
+PASS: ai-ddd roadmap generates and verifies roadmaps
+PASS: ai-ddd roadmap skips projects without docs/issues/
+EXIT_CODE=0

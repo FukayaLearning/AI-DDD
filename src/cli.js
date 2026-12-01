@@ -7,6 +7,7 @@ import { stampTranslationFile } from "./i18n.js";
 import { analyzeTraceability, writeTraceabilityMatrix } from "./tracer.js";
 import { verifyProject } from "./verifier.js";
 import { verifyEvidence } from "./evidence.js";
+import { checkRoadmap, loadIssueFiles, writeRoadmap } from "./roadmap.js";
 
 const VALID_LANGS = new Set(["typescript", "python", "go", "rust"]);
 const VALID_DISTS = new Set(["docker", "binary", "library"]);
@@ -18,6 +19,7 @@ Usage:
   ai-ddd init [options]             Initialize a repository with ddd-driven OpenSpec + clean 4-layer DDD skeleton
   ai-ddd verify [options]           Verify layer dependencies, structure, i18n, test specs, and drivers/
   ai-ddd trace [options]            Generate traceability matrix and optionally verify coverage gaps
+  ai-ddd roadmap [options]          Generate or verify the issue roadmap from docs/issues/
   ai-ddd evidence [options]         Verify evidence for completed [verify] tasks in active OpenSpec changes
   ai-ddd i18n stamp [options] <file> Stamp a translation file with its master SHA-256 hash
   ai-ddd install-schema [options]   Deploy or update the ddd-driven OpenSpec schema
@@ -43,6 +45,13 @@ Options for 'trace':
   --check                   Fail with exit code 1 if any traceability gap or orphan exists
   --format <markdown|json>  Output format (default: markdown written to docs/traceability/matrix.md)
   --include-changes         Also include active openspec/changes/*/specs/ in analysis
+
+Options for 'roadmap':
+  --target <dir>            Target repository path (default: .)
+  --write                   Generate docs/roadmap.md and docs/roadmap.ja.md from docs/issues/
+  --check                   Fail with exit code 1 if the roadmap is inconsistent (default)
+  --base <ref>              Also fail if the current branch does not contain <ref> (Git only)
+  --json                    Print JSON output
 
 Options for 'evidence':
   --target <dir>            Target repository path (default: .)
@@ -72,6 +81,8 @@ function parseFlags(args) {
       flags.check = true;
     } else if (token === "--include-changes") {
       flags.includeChanges = true;
+    } else if (token === "--write") {
+      flags.write = true;
     } else if (token.startsWith("--")) {
       const key = token.slice(2);
       const val = args[i + 1];
@@ -251,6 +262,60 @@ export async function runCli(argv) {
       return 1;
     }
     return 0;
+  }
+
+  if (command === "roadmap") {
+    const targetDir = flags.target || ".";
+
+    if (flags.write) {
+      const loaded = loadIssueFiles(targetDir);
+      if (!loaded.exists) {
+        if (flags.json) {
+          console.log(
+            JSON.stringify({ ok: true, skipped: true, target: targetDir, written: [] }, null, 2)
+          );
+        } else {
+          console.log(`SKIP: No docs/issues/ directory in ${targetDir}`);
+        }
+        return 0;
+      }
+      const paths = writeRoadmap(targetDir, loaded.issues);
+      const result = {
+        ok: loaded.errors.length === 0,
+        target: targetDir,
+        issues: loaded.issues.length,
+        written: [paths.enPath, paths.jaPath],
+        errors: loaded.errors,
+      };
+      if (flags.json) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        console.log(
+          `Generated ${paths.enPath} and ${paths.jaPath} (${loaded.issues.length} issues)`
+        );
+        for (const err of loaded.errors) {
+          console.error(`  - ${err}`);
+        }
+      }
+      return result.ok ? 0 : 1;
+    }
+
+    const report = checkRoadmap(targetDir, { base: flags.base });
+    if (flags.json) {
+      console.log(JSON.stringify(report, null, 2));
+    } else if (!report.ok) {
+      console.error(`FAIL: Roadmap verification failed for ${report.root}:`);
+      for (const err of report.errors) {
+        console.error(`  - ${err}`);
+      }
+    } else if (report.skipped) {
+      console.log(`SKIP: No docs/issues/ directory in ${report.root}`);
+    } else {
+      console.log(
+        `PASS: Roadmap verification succeeded for ${report.root} (${report.summary.issues} issues, ${report.summary.proposals} proposals)`
+      );
+    }
+    return report.ok ? 0 : 1;
   }
 
   if (command === "evidence") {

@@ -415,3 +415,162 @@ function runShell(cmd, args, cwd) {
   }
   console.log("PASS: generated config and AGENTS.md carry verification evidence convention");
 }
+
+// ai-ddd roadmap generates and verifies the issue roadmap from docs/issues/.
+{
+  const dir = makeTempDir("ai-ddd-roadmap-cli-");
+  try {
+    const issuesDir = path.join(dir, "docs", "issues");
+    fs.mkdirSync(issuesDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(issuesDir, "ISS-0010-FEATURE.md"),
+      [
+        "---",
+        "id: ISS-0010-FEATURE",
+        "status: proposed",
+        "category: QUAL",
+        "agreed: 2026-11-30",
+        "change: demo-change",
+        "source: https://github.com/example/repo/issues/10",
+        "title: Roadmap and issue IDs",
+        "title_ja: ロードマップと課題ID",
+        "---",
+        "",
+        "# ISS-0010-FEATURE: Roadmap and issue IDs",
+      ].join("\n")
+    );
+    fs.mkdirSync(path.join(dir, "openspec", "changes", "demo-change"), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "openspec", "changes", "demo-change", "proposal.md"),
+      "# Proposal\n\nIssue: ISS-0010-FEATURE\n\n## Why\n"
+    );
+
+    const writeOut = runNodeCli(["roadmap", "--write", "--target", dir]);
+    assert.match(writeOut, /Generated/);
+    assert.ok(fs.existsSync(path.join(dir, "docs", "roadmap.md")));
+    assert.ok(fs.existsSync(path.join(dir, "docs", "roadmap.ja.md")));
+    assert.match(
+      fs.readFileSync(path.join(dir, "docs", "roadmap.md"), "utf8"),
+      /Roadmap and issue IDs/
+    );
+    assert.match(
+      fs.readFileSync(path.join(dir, "docs", "roadmap.ja.md"), "utf8"),
+      /ロードマップと課題ID/
+    );
+
+    const checkOut = runNodeCli(["roadmap", "--check", "--target", dir]);
+    assert.match(checkOut, /PASS: Roadmap verification succeeded/);
+
+    const json = JSON.parse(runNodeCli(["roadmap", "--check", "--target", dir, "--json"]));
+    assert.equal(json.ok, true);
+    assert.equal(json.summary.issues, 1);
+
+    fs.writeFileSync(
+      path.join(issuesDir, "ISS-0010-FEATURE.md"),
+      fs
+        .readFileSync(path.join(issuesDir, "ISS-0010-FEATURE.md"), "utf8")
+        .replace("status: proposed", "status: doing")
+    );
+
+    let failure = null;
+    try {
+      runNodeCli(["roadmap", "--check", "--target", dir]);
+    } catch (e) {
+      failure = e;
+    }
+    assert.ok(failure, "roadmap --check must fail for an invalid status");
+    assert.match(failure.stderr, /FAIL: Roadmap verification failed/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  console.log("PASS: ai-ddd roadmap generates and verifies roadmaps");
+}
+
+// ai-ddd roadmap --check skips projects without docs/issues/.
+{
+  const dir = makeTempDir("ai-ddd-roadmap-cli-missing-");
+  try {
+    const skipOut = runNodeCli(["roadmap", "--check", "--target", dir]);
+    assert.match(skipOut, /SKIP: No docs\/issues\//);
+    const skipJson = JSON.parse(
+      runNodeCli(["roadmap", "--check", "--target", dir, "--json"])
+    );
+    assert.equal(skipJson.skipped, true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  console.log("PASS: ai-ddd roadmap skips projects without docs/issues/");
+}
+
+// ai-ddd roadmap --check --base verifies the branch contains the base.
+{
+  const dir = makeTempDir("ai-ddd-roadmap-base-");
+  try {
+    const issuesDir = path.join(dir, "docs", "issues");
+    fs.mkdirSync(issuesDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(issuesDir, "ISS-0010-FEATURE.md"),
+      [
+        "---",
+        "id: ISS-0010-FEATURE",
+        "status: proposed",
+        "category: QUAL",
+        "agreed: 2026-11-30",
+        "change: demo-change",
+        "source: https://github.com/example/repo/issues/10",
+        "title: Roadmap and issue IDs",
+        "title_ja: ロードマップと課題ID",
+        "---",
+        "",
+        "# ISS-0010-FEATURE: Roadmap and issue IDs",
+      ].join("\n")
+    );
+    fs.mkdirSync(path.join(dir, "openspec", "changes", "demo-change"), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "openspec", "changes", "demo-change", "proposal.md"),
+      "# Proposal\n\nIssue: ISS-0010-FEATURE\n\n## Why\n"
+    );
+    runNodeCli(["roadmap", "--write", "--target", dir]);
+
+    runShell("git", ["init"], dir);
+    runShell("git", ["config", "user.email", "test@example.com"], dir);
+    runShell("git", ["config", "user.name", "Test"], dir);
+    runShell("git", ["add", "-A"], dir);
+    runShell("git", ["commit", "-m", "initial"], dir);
+    runShell("git", ["branch", "base"], dir);
+
+    const pass = runNodeCli(["roadmap", "--check", "--target", dir, "--base", "base"]);
+    assert.match(pass, /PASS: Roadmap verification succeeded/);
+
+    runShell("git", ["checkout", "-b", "feature"], dir);
+    fs.appendFileSync(path.join(issuesDir, "ISS-0010-FEATURE.md"), "\n<!-- feature -->\n");
+    runShell("git", ["add", "-A"], dir);
+    runShell("git", ["commit", "-m", "feature"], dir);
+
+    runShell("git", ["checkout", "base"], dir);
+    fs.appendFileSync(path.join(issuesDir, "ISS-0010-FEATURE.md"), "\n<!-- base -->\n");
+    runShell("git", ["add", "-A"], dir);
+    runShell("git", ["commit", "-m", "base"], dir);
+    runShell("git", ["checkout", "feature"], dir);
+
+    let failure = null;
+    try {
+      runNodeCli(["roadmap", "--check", "--target", dir, "--base", "base"]);
+    } catch (e) {
+      failure = e;
+    }
+    assert.ok(failure, "roadmap --check --base must fail when the branch is behind");
+    assert.match(failure.stderr, /\[Base Branch Behind\]/);
+
+    const missing = makeTempDir("ai-ddd-roadmap-base-missing-");
+    try {
+      const skip = runNodeCli(["roadmap", "--check", "--target", missing, "--base", "base"]);
+      assert.match(skip, /SKIP: No docs\/issues\//);
+    } finally {
+      fs.rmSync(missing, { recursive: true, force: true });
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  console.log("PASS: ai-ddd roadmap --check --base verifies branch sync");
+}
