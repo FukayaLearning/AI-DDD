@@ -180,7 +180,7 @@ func TestUT_ORD_011_NewOrderComputesTotal(t *testing.T) {
 	if !total.Ok || total.Value.Amount() != 1000 {
 		t.Fatalf("expected total 1000 JPY")
 	}
-	if domainorder.Order{}.TotalAmount().Error.Code != "EMPTY_ORDER_LINES" {
+	if (domainorder.Order{}).TotalAmount().Error.Code != "EMPTY_ORDER_LINES" {
 		t.Fatalf("expected EMPTY_ORDER_LINES for an empty aggregate")
 	}
 }

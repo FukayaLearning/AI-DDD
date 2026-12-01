@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import {
   parseFrontMatter,
   parseIssueId,
@@ -60,6 +61,21 @@ function makeValidRepo() {
   const loaded = loadIssueFiles(dir);
   writeRoadmap(dir, loaded.issues);
   return dir;
+}
+
+function git(dir, args) {
+  return execFileSync("git", ["-C", dir, ...args], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+}
+
+function initGitRepo(dir) {
+  git(dir, ["init"]);
+  git(dir, ["config", "user.email", "test@example.com"]);
+  git(dir, ["config", "user.name", "Test"]);
+  git(dir, ["add", "-A"]);
+  git(dir, ["commit", "-m", "initial"]);
 }
 
 // 1. parseFrontMatter parses scalar keys and strips inline comments
@@ -502,4 +518,76 @@ function makeValidRepo() {
   }
 }
 
-console.log("PASS: roadmap front-matter, issue ID, generation, and check tests");
+// 27. Base check passes when the base is an ancestor
+{
+  const dir = makeValidRepo();
+  try {
+    initGitRepo(dir);
+    git(dir, ["branch", "base"]);
+    const report = checkRoadmap(dir, { base: "base" });
+    assert.equal(report.ok, true, JSON.stringify(report.errors));
+    assert.equal(report.base.skipped, false);
+    assert.equal(report.base.behind, false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 28. Base check fails when the branch is behind
+{
+  const dir = makeValidRepo();
+  try {
+    initGitRepo(dir);
+    git(dir, ["branch", "base"]);
+    git(dir, ["checkout", "-b", "feature"]);
+    fs.appendFileSync(
+      path.join(dir, "docs", "issues", "ISS-0010-FEATURE.md"),
+      "\n<!-- feature -->\n"
+    );
+    git(dir, ["add", "-A"]);
+    git(dir, ["commit", "-m", "feature"]);
+
+    git(dir, ["checkout", "base"]);
+    fs.appendFileSync(
+      path.join(dir, "docs", "issues", "ISS-0010-FEATURE.md"),
+      "\n<!-- base -->\n"
+    );
+    git(dir, ["add", "-A"]);
+    git(dir, ["commit", "-m", "base"]);
+    git(dir, ["checkout", "feature"]);
+
+    const report = checkRoadmap(dir, { base: "base" });
+    assert.equal(report.ok, false);
+    assert.equal(report.base.behind, true);
+    assert.ok(report.errors.some((e) => e.includes("[Base Branch Behind]")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 29. Missing base ref fails
+{
+  const dir = makeValidRepo();
+  try {
+    initGitRepo(dir);
+    const report = checkRoadmap(dir, { base: "nonexistent" });
+    assert.equal(report.ok, false);
+    assert.ok(report.errors.some((e) => e.includes("[Base Ref Not Found]")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 30. Non-Git target skips the base check
+{
+  const dir = makeValidRepo();
+  try {
+    const report = checkRoadmap(dir, { base: "master" });
+    assert.equal(report.ok, true, JSON.stringify(report.errors));
+    assert.equal(report.base.skipped, true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+console.log("PASS: roadmap front-matter, issue ID, generation, check, and base sync tests");

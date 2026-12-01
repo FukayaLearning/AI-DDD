@@ -1,0 +1,3 @@
+== ai-ddd roadmap --check --base origin/master ==
+PASS: Roadmap verification succeeded for /home/sweet/workspace/repos/AI-DDD (9 issues, 1 proposals)
+EXIT_CODE=0

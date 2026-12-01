@@ -56,7 +56,7 @@ func TestUT_ORD_061_InventoryReleaseResponses(t *testing.T) {
 	if !inventorygw.NewInventoryGateway(mockHttp{status: 200}, "http://inv").ReleaseStock(orderId, items()).Ok {
 		t.Fatalf("expected release success with a non-reserve endpoint")
 	}
-	if inventorygw.NewInventoryGateway(mockHttp{status: 200}, "http://inv/reserve").ReleaseStock(orderId, items()).Ok {
+	if !inventorygw.NewInventoryGateway(mockHttp{status: 200}, "http://inv/reserve").ReleaseStock(orderId, items()).Ok {
 		t.Fatalf("expected release success with a derived release endpoint")
 	}
 	if inventorygw.NewInventoryGateway(mockHttp{status: 500}, "http://inv/reserve").ReleaseStock(orderId, items()).Error.Code != "EXTERNAL_TIMEOUT" {
