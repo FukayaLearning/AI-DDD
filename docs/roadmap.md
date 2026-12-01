@@ -9,8 +9,12 @@
 | ISS-0007-CHORE | DOC | Add basic design artifacts (system spec, API, screens, data models, tables, external interfaces) | 2026-11-30 | - | ready |
 | ISS-0008-CHORE | QUAL | Record review feedback and agreement evidence in repository files | 2026-11-30 | - | ready |
 | ISS-0009-FEATURE | QUAL | Determine the base branch and build initialization hearing and merge method into the product | 2026-11-30 | - | ready |
-| ISS-0010-FEATURE | QUAL | docs/roadmap.md and issue ID system, verified by ai-ddd | 2026-11-30 | roadmap-and-issue-ids | proposed |
 | ISS-0011-CHORE | LOC | Add Japanese versions of the root openspec/specs | 2026-11-30 | - | ready |
 | ISS-0012-CHORE | ARCH | Document the conversion procedure from requirements to requirements/specs and design for reproducibility | 2026-11-30 | - | ready |
-| ISS-0015-FEATURE | TOOL | Pre-review base sync and generated roadmap check | 2026-12-01 | pre-review-sync | review |
-| ISS-0017-HOTFIX | BUG | Fix Go test failures and C1 coverage gap | 2026-12-01 | pre-review-sync | review |
+| ISS-0018-FEATURE | TOOL | Generate a human review guide and PR body from change artifacts | 2026-12-02 | - | ready |
+| ISS-0019-FEATURE | TOOL | Extend the pre-review CI gate with artifact completeness checks | 2026-12-02 | - | ready |
+| ISS-0020-FEATURE | QUAL | Verify evidence freshness and reproducibility, and generate index.md | 2026-12-02 | - | ready |
+| ISS-0021-FEATURE | QUAL | Mechanically detect implementation leakage in specifications | 2026-12-02 | - | ready |
+| ISS-0022-FEATURE | TOOL | Check issue status against open decisions and archived changes | 2026-12-02 | - | ready |
+| ISS-0023-CHORE | TOOL | Reduce generated-artifact diff noise in pull requests | 2026-12-02 | - | ready |
+| ISS-0024-CHORE | TOOL | Detect local verification toolchain gaps before CI | 2026-12-02 | - | ready |

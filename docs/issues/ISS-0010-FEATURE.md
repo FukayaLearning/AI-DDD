@@ -1,6 +1,6 @@
 ---
 id: ISS-0010-FEATURE
-status: proposed
+status: done
 category: QUAL
 agreed: 2026-11-30
 change: roadmap-and-issue-ids

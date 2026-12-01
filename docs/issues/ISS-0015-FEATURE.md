@@ -1,6 +1,6 @@
 ---
 id: ISS-0015-FEATURE
-status: review
+status: done
 category: TOOL
 agreed: 2026-12-01
 change: pre-review-sync

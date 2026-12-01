@@ -1,6 +1,6 @@
 ---
 id: ISS-0017-HOTFIX
-status: review
+status: done
 category: BUG
 agreed: 2026-12-01
 change: pre-review-sync

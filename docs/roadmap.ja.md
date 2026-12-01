@@ -9,8 +9,12 @@
 | ISS-0007-CHORE | DOC | 基本設計成果物（システム仕様書・API・画面・データモデル・テーブル・外部IF）を追加する | 2026-11-30 | - | ready |
 | ISS-0008-CHORE | QUAL | レビュー指摘と合意の証跡をリポジトリ内ファイルに記録する | 2026-11-30 | - | ready |
 | ISS-0009-FEATURE | QUAL | ベースブランチを確定し、初期化時のヒアリングとマージ方式を製品に組み込む | 2026-11-30 | - | ready |
-| ISS-0010-FEATURE | QUAL | docs/roadmap.md と課題ID 体系を整備し、ai-ddd で検査する | 2026-11-30 | roadmap-and-issue-ids | proposed |
 | ISS-0011-CHORE | LOC | ルートの openspec/specs に日本語版を持たせる | 2026-11-30 | - | ready |
 | ISS-0012-CHORE | ARCH | 要求から要件・仕様、設計への変換手順を明文化し、再現性を担保する | 2026-11-30 | - | ready |
-| ISS-0015-FEATURE | TOOL | レビュー前に base ブランチを取り込み、生成 roadmap を再生成・検査する仕組み | 2026-12-01 | pre-review-sync | review |
-| ISS-0017-HOTFIX | BUG | Go テストの失敗と C1 カバレッジの欠落を修正する | 2026-12-01 | pre-review-sync | review |
+| ISS-0018-FEATURE | TOOL | アーカイブ後の PR に人間レビューガイドと PR 本文を自動生成する | 2026-12-02 | - | ready |
+| ISS-0019-FEATURE | TOOL | レビュー前 CI ゲートに成果物完全性検査を追加する | 2026-12-02 | - | ready |
+| ISS-0020-FEATURE | QUAL | evidence の鮮度・再現性を検査し、index.md を生成する | 2026-12-02 | - | ready |
+| ISS-0021-FEATURE | QUAL | 仕様の実装漏洩を機械検査する | 2026-12-02 | - | ready |
+| ISS-0022-FEATURE | TOOL | 課題 status・未決・変更 archive の整合を検査する | 2026-12-02 | - | ready |
+| ISS-0023-CHORE | TOOL | 生成物の差分ノイズを削減する | 2026-12-02 | - | ready |
+| ISS-0024-CHORE | TOOL | ローカル検証のツールチェーン差を検出する | 2026-12-02 | - | ready |
