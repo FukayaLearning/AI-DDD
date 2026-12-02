@@ -11,6 +11,7 @@
 | ISS-0009-FEATURE | QUAL | ベースブランチを確定し、初期化時のヒアリングとマージ方式を製品に組み込む | 2026-11-30 | - | ready |
 | ISS-0011-CHORE | LOC | ルートの openspec/specs に日本語版を持たせる | 2026-11-30 | - | ready |
 | ISS-0012-CHORE | ARCH | 要求から要件・仕様、設計への変換手順を明文化し、再現性を担保する | 2026-11-30 | - | ready |
+| ISS-0013-CHORE | LOC | per-issue ファイルの英語マスター化と ja 兄弟の追加 | 2026-12-02 | - | ready |
 | ISS-0018-FEATURE | TOOL | アーカイブ後の PR に人間レビューガイドと PR 本文を自動生成する | 2026-12-02 | - | ready |
 | ISS-0019-FEATURE | TOOL | レビュー前 CI ゲートに成果物完全性検査を追加する | 2026-12-02 | - | ready |
 | ISS-0020-FEATURE | QUAL | evidence の鮮度・再現性を検査し、index.md を生成する | 2026-12-02 | - | ready |
