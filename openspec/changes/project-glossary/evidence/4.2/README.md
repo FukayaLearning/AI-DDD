@@ -1,7 +1,7 @@
 # Evidence: Task 4.2
 
 - Task: 4.2 [verify] Review the glossary references and wording in README, AGENTS.md, and CLAUDE.md.
-- Commit: PENDING
+- Commit: 96b27f4
 - Files:
   - `README.md`
   - `AGENTS.md`
