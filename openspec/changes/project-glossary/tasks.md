@@ -13,7 +13,7 @@
 
 ## 3. CLI integration
 
-- [ ] 3.1 `src/cli.js` に `glossary` サブコマンド（`--check` 既定、`--target <dir>`、`--json`）を追加し、`printHelp()` に使用法を追記する。`tests/cli.test.mjs` に正常系・スキップ・JSON 出力のケースを追加し、`node tests/cli.test.mjs` が通ることを確認する
+- [x] 3.1 `src/cli.js` に `glossary` サブコマンド（`--check` 既定、`--target <dir>`、`--json`）を追加し、`printHelp()` に使用法を追記する。`tests/cli.test.mjs` に正常系・スキップ・JSON 出力のケースを追加し、`node tests/cli.test.mjs` が通ることを確認する
 - [ ] 3.2 [verify] `node tests/cli.test.mjs` と `node bin/ai-ddd.js glossary --check --target .` を実行し、正常系・スキップ・JSON が通ることを確認する。`evidence/3.2/` に `README.md`・`check.sh`・`result.txt` を置く
 
 ## 4. Discoverability

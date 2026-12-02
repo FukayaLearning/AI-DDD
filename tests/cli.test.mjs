@@ -574,3 +574,88 @@ function runShell(cmd, args, cwd) {
   }
   console.log("PASS: ai-ddd roadmap --check --base verifies branch sync");
 }
+
+// ai-ddd glossary verifies term IDs, translation freshness, and relative links.
+{
+  const dir = makeTempDir("ai-ddd-glossary-cli-");
+  try {
+    fs.mkdirSync(path.join(dir, "docs"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "docs", "issue-rules.md"), "# Rules\n\nRules body.\n");
+
+    const master = `# Glossary
+
+## Platform Meta Terms
+
+| Term ID | Term | Definition |
+| :--- | :--- | :--- |
+| USDM | Universal Specification Describing Manner | A specification style. |
+| Request | Request | A human need. |
+| Issue | Issue | A problem. See [rules](issue-rules.md#rules). |
+| Requirement Specification | Requirement Specification | A behavior contract. |
+| Design | Design | How a requirement is realized. |
+`;
+    const ja = `# 用語集
+
+## プラットフォームのメタ用語
+
+| Term ID | 用語 | 定義 |
+| :--- | :--- | :--- |
+| USDM | Universal Specification Describing Manner | 仕様記法。 |
+| Request | 要求 | 人間のニーズ。 |
+| Issue | 課題 | 問題。[rules](issue-rules.md#rules) を参照。 |
+| Requirement Specification | 要件・仕様 | 振る舞いの契約。 |
+| Design | 設計 | 要件の実現方法。 |
+`;
+    fs.writeFileSync(path.join(dir, "docs", "glossary.md"), master);
+    fs.writeFileSync(path.join(dir, "docs", "glossary.ja.md"), ja);
+    runNodeCli(["i18n", "stamp", "--target", dir, "docs/glossary.ja.md"]);
+
+    const passOut = runNodeCli(["glossary", "--check", "--target", dir]);
+    assert.match(passOut, /PASS: Glossary verification succeeded/);
+
+    const passJson = JSON.parse(runNodeCli(["glossary", "--check", "--target", dir, "--json"]));
+    assert.equal(passJson.ok, true);
+    assert.equal(passJson.skipped, false);
+    assert.equal(passJson.terms.english, 5);
+    assert.equal(passJson.terms.japanese, 5);
+
+    const empty = makeTempDir("ai-ddd-glossary-cli-empty-");
+    try {
+      const skipOut = runNodeCli(["glossary", "--check", "--target", empty]);
+      assert.match(skipOut, /SKIP: No docs\/glossary\.md/);
+      const skipJson = JSON.parse(runNodeCli(["glossary", "--check", "--target", empty, "--json"]));
+      assert.equal(skipJson.ok, true);
+      assert.equal(skipJson.skipped, true);
+    } finally {
+      fs.rmSync(empty, { recursive: true, force: true });
+    }
+
+    fs.writeFileSync(
+      path.join(dir, "docs", "glossary.md"),
+      master.replace("| Design | Design | How a requirement is realized. |\n", "")
+    );
+
+    let failure = null;
+    try {
+      runNodeCli(["glossary", "--check", "--target", dir]);
+    } catch (e) {
+      failure = e;
+    }
+    assert.ok(failure, "glossary --check must fail when a required term is missing");
+    assert.match(failure.stderr, /\[Missing Required Term\]/);
+
+    let jsonFailure = null;
+    try {
+      runNodeCli(["glossary", "--check", "--target", dir, "--json"]);
+    } catch (e) {
+      jsonFailure = e;
+    }
+    assert.ok(jsonFailure, "glossary --check --json must exit non-zero on failure");
+    const failedJson = JSON.parse(jsonFailure.stdout);
+    assert.equal(failedJson.ok, false);
+    assert.ok(failedJson.errors.some((err) => err.includes("[Missing Required Term]")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  console.log("PASS: ai-ddd glossary verifies term IDs, translation freshness, and relative links");
+}

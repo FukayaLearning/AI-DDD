@@ -8,6 +8,7 @@ import { analyzeTraceability, writeTraceabilityMatrix } from "./tracer.js";
 import { verifyProject } from "./verifier.js";
 import { verifyEvidence } from "./evidence.js";
 import { checkRoadmap, loadIssueFiles, writeRoadmap } from "./roadmap.js";
+import { verifyGlossary } from "./glossary.js";
 
 const VALID_LANGS = new Set(["typescript", "python", "go", "rust"]);
 const VALID_DISTS = new Set(["docker", "binary", "library"]);
@@ -20,6 +21,7 @@ Usage:
   ai-ddd verify [options]           Verify layer dependencies, structure, i18n, test specs, and drivers/
   ai-ddd trace [options]            Generate traceability matrix and optionally verify coverage gaps
   ai-ddd roadmap [options]          Generate or verify the issue roadmap from docs/issues/
+  ai-ddd glossary [options]         Verify glossary term IDs, translation freshness, and relative links
   ai-ddd evidence [options]         Verify evidence for completed [verify] tasks in active OpenSpec changes
   ai-ddd i18n stamp [options] <file> Stamp a translation file with its master SHA-256 hash
   ai-ddd install-schema [options]   Deploy or update the ddd-driven OpenSpec schema
@@ -57,6 +59,11 @@ Options for 'evidence':
   --target <dir>            Target repository path (default: .)
   --change <name>           Check only the named active change (default: all active changes)
   --check                   Fail with exit code 1 when evidence is missing (default behavior)
+  --json                    Print JSON output
+
+Options for 'glossary':
+  --target <dir>            Target repository path (default: .)
+  --check                   Fail with exit code 1 when the glossary is inconsistent (default)
   --json                    Print JSON output
 
 Options for 'install-schema':
@@ -314,6 +321,26 @@ export async function runCli(argv) {
       console.log(
         `PASS: Roadmap verification succeeded for ${report.root} (${report.summary.issues} issues, ${report.summary.proposals} proposals)`
       );
+    }
+    return report.ok ? 0 : 1;
+  }
+
+  if (command === "glossary") {
+    const targetDir = flags.target || ".";
+    const report = verifyGlossary(targetDir);
+    if (flags.json) {
+      console.log(JSON.stringify(report, null, 2));
+    } else if (report.skipped) {
+      console.log(`SKIP: No docs/glossary.md in ${report.target}`);
+    } else if (report.ok) {
+      console.log(
+        `PASS: Glossary verification succeeded for ${report.target} (${report.terms.english} English terms, ${report.terms.japanese} Japanese terms)`
+      );
+    } else {
+      console.error(`FAIL: Glossary verification failed for ${report.target}:`);
+      for (const err of report.errors) {
+        console.error(`  - ${err}`);
+      }
     }
     return report.ok ? 0 : 1;
   }
