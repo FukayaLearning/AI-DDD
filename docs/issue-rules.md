@@ -1,0 +1,86 @@
+# GitHub Issue / pre-issue ルール
+
+この文書は、AI-DDD における GitHub Issue と pre-issue（`docs/issues/ISS-*.md`）の運用ルールを定める。機械検査の仕様は `openspec/specs/issue-roadmap/spec.md` を参照する。
+
+## 1. 役割分担
+
+- **GitHub Issue** = 確定前の想法・アイデア・検討の場。人間が起票する。
+- **pre-issue** = 人間が明示的に「登録・更新」を指示した課題の記録。`docs/issues/ISS-<NNNN>-<TYPE>.md` に 1 課題 1 ファイルで置く。
+- pre-issue の追加コミットが合意の証跡。GitHub Issue は補助情報（変更・削除されうる）。
+- 人間が GitHub Issue と pre-issue の登録・更新を指示した場合、**その指示自体が合意**である。AI が独自に「未合意」と判断して pre-issue を省いてはならない。
+- 課題ID は GitHub Issue 番号から採番する（`ISS-<NNNN>-<TYPE>`）。`TYPE` は起票時に付与し、以後凍結する。
+
+## 2. GitHub Issue と pre-issue の同期
+
+- pre-issue を追加・更新したら、対応する GitHub Issue の**本文**も同じ内容に更新する。コメント追加だけで済ませない。
+- GitHub Issue 本文の「未決」も pre-issue と同じ形式・番号に揃える。
+- GitHub Issue のタイトルは `ISS-<NNNN>-<TYPE>: <title_ja>` とする。
+- 完了時は pre-issue の `status` を `done` にし、GitHub Issue を close する。
+
+## 3. pre-issue の front-matter
+
+```yaml
+---
+id: ISS-<NNNN>-<TYPE>
+status: ready | proposed | review | done | hold | rejected
+category: BUG | QUAL | DOC | LOC | ARCH | TOOL
+agreed: YYYY-MM-DD
+change: <change-name>   # proposed 以降で必須
+source: https://github.com/<owner>/<repo>/issues/<NNNN>
+title: <English title>
+title_ja: <日本語タイトル>
+---
+```
+
+- `rank` は持たない。優先度は GitHub ラベルで管理する。
+- `status` が `ready` の間は、未決を残したままでもよい。ただし着手時に未決を解消する。
+
+## 4. 未決事項の書き方
+
+未決は**開いたまま** `* [ ]` で書き、通し番号を振る。各未決の下に選択肢を `* [ ]` で並べ、推奨・備考を選択肢内に書く。AI が勝手に `[x]` にして解決済みにしてはならない。
+
+```markdown
+## 未決
+
+* [ ] 1. 未決事項１の内容
+  * [ ] 選択肢A: 選択肢Aの内容(推奨:～のため)
+  * [ ] 選択肢B: 選択肢Bの内容(備考:注意点やデメリットがもしあれば)
+  * [ ] 選択肢C: 選択肢Cの内容(備考:注意点やデメリットがもしあれば)
+* [ ] 2. 未決事項２の内容
+  * [ ] 選択肢A: ...
+```
+
+- 番号は `## 未決` セクション内で 1 から振る。
+- 推奨は 1 つの選択肢に `(推奨:理由)` として書き、他の選択肢には必要に応じて `(備考:...)` を書く。
+- コメントで返答するときは「1.」のように番号で参照する。Issue をまたぐ場合は `ISS-0005-CHORE#1` のように Issue ID と組み合わせる。
+- 決定は人間が行う。AI は選択肢と推奨を提示するまでに留める。
+
+## 5. 決定事項の扱い
+
+- 既に人間が決定した事項は `## 決定事項` に `[x]` で記録してよい。
+- AI が新たに `## 決定事項` を作ってはならない。
+- 未決を `[x]` にするのは、人間が明示的に決定したときだけ。
+
+## 6. 起票・更新の手順
+
+1. 人間の指示から対象 Issue を列挙する。
+2. 既存の `docs/issues/` と突合し、欠落を確認する。
+3. GitHub Issue を起票（または本文を更新）する。
+4. pre-issue を追加（または更新）する。
+5. `ai-ddd roadmap --write --target .` で roadmap を再生成する。
+6. `ai-ddd roadmap --check --target .` で検査する。
+7. chore コミットで記録する。
+
+## 7. 禁止事項
+
+- 人間の指示を AI の判断で狭めること。
+- 「未合意」を理由に、指示された pre-issue を省くこと。
+- 未決を勝手に `[x]` にすること。
+- GitHub Issue の本文を更新せず、コメントだけで済ませること。
+- 決定事項を AI が新設すること。
+
+## 8. 参照
+
+- `openspec/specs/issue-roadmap/spec.md`: ID・status・category・roadmap の機械検査
+- `AGENTS.md` / `CLAUDE.md`: エージェントのルーティングと Git 運用
+- `docs/roadmap.md` / `docs/roadmap.ja.md`: 生成されるロードマップ
