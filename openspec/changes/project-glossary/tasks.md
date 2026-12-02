@@ -29,7 +29,7 @@
 ## 6. Issue record and roadmap
 
 - [x] 6.1 `docs/issues/ISS-0005-CHORE.md` を `status: proposed` / `change: project-glossary` に更新し、GitHub Issue #5 本文で人間が決定済みの未決 1〜3（C / A / B）を `## 決定事項` に `[x]` で記録する。決定済みの項目は未決から外し、未決には残さない。front-matter の `change` が `project-glossary` と一致することを確認する
-- [ ] 6.2 `node bin/ai-ddd.js roadmap --write --target .` で `docs/roadmap.md` と `docs/roadmap.ja.md` を再生成し、`node bin/ai-ddd.js roadmap --check --target .` が通ることを確認する
+- [x] 6.2 `node bin/ai-ddd.js roadmap --write --target .` で `docs/roadmap.md` と `docs/roadmap.ja.md` を再生成し、`node bin/ai-ddd.js roadmap --check --target .` が通ることを確認する
 - [ ] 6.3 [verify] `node bin/ai-ddd.js roadmap --check --target .` を実行し、課題ファイル・roadmap・proposal の `Issue:` 行が整合することを確認する。`evidence/6.3/` に `README.md`・`check.sh`・`result.txt` を置く
 - [ ] 6.4 GitHub Issue #5 の本文を pre-issue と同じ内容に更新する（外向き変更のため、実施前に人間の確認を得る）。`gh issue view 5 --json body` で本文を確認する
 
