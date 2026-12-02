@@ -2,7 +2,7 @@
 
 ## 1. Glossary documents
 
-- [ ] 1.1 `docs/glossary.md` を作成する。冒頭で 2 層モデル（メタ用語層と BC ドメイン用語層）を説明し、「Platform Meta Terms」「DDD Strategic Terms」「DDD Tactical Terms」「Tools and Agents」の節を持つ。各節の用語表はヘッダ第 1 列を `Term ID` とし、少なくとも `USDM`・`Request`・`Issue`・`Requirement Specification`・`Design` を含める。ドメイン固有名詞を載せず、UL と `examples/*/docs/domain/ubiquitous-language.md` へ相対リンクで参照する。`grep -c '^| Term ID' docs/glossary.md` と必須用語ID の grep で存在を確認する
+- [x] 1.1 `docs/glossary.md` を作成する。冒頭で 2 層モデル（メタ用語層と BC ドメイン用語層）を説明し、「Platform Meta Terms」「DDD Strategic Terms」「DDD Tactical Terms」「Tools and Agents」の節を持つ。各節の用語表はヘッダ第 1 列を `Term ID` とし、少なくとも `USDM`・`Request`・`Issue`・`Requirement Specification`・`Design` を含める。ドメイン固有名詞を載せず、UL と `examples/*/docs/domain/ubiquitous-language.md` へ相対リンクで参照する。`grep -c '^| Term ID' docs/glossary.md` と必須用語ID の grep で存在を確認する
 - [ ] 1.2 `docs/glossary.ja.md` を作成し、英語版と同じ `Term ID` 集合で日本語名と定義を記載する。`node bin/ai-ddd.js i18n stamp --target . docs/glossary.ja.md` で `ai-ddd-translation` ヘッダを付与し、先頭行に `source=glossary.md`・`locale=ja` が入ることを確認する
 - [ ] 1.3 [verify] 用語集の内容を Issue #5 の決定（収録範囲 C、ドメイン語を載せない A）と UL 境界に照らしてレビューし、`evidence/1.3/review.md` に観点・対象ファイル・期待・実測・判定を記録する
 
