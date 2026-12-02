@@ -18,7 +18,7 @@
 
 ## 4. Discoverability
 
-- [ ] 4.1 `README.md` に用語集への参照を追加し、`AGENTS.md` と `CLAUDE.md` に「用語確認はまず `docs/glossary.md` を参照する」旨を追記する。記載した相対リンクが実在することを `node bin/ai-ddd.js glossary --check --target .` で確認する
+- [x] 4.1 `README.md` に用語集への参照を追加し、`AGENTS.md` と `CLAUDE.md` に「用語確認はまず `docs/glossary.md` を参照する」旨を追記する。記載した相対リンクが実在することを `node bin/ai-ddd.js glossary --check --target .` で確認する
 - [ ] 4.2 [verify] 文書の参照と表現をレビューし、`evidence/4.2/review.md` に観点・対象ファイル・期待・実測・判定を記録する
 
 ## 5. CI gate
