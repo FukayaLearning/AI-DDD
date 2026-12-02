@@ -8,7 +8,7 @@
 
 ## 2. Glossary check module
 
-- [ ] 2.1 `src/glossary.js` を実装する。`docs/glossary.md` の不在時スキップ、`Term ID` 表の解析、必須用語ID の検査、`docs/glossary.ja.md` の存在と `ai-ddd-translation` ヘッダ（`source` / `sha256` / `locale=ja`）の検査、英語版と日本語版の用語ID 集合の一致、相対リンクのファイル存在と `#anchor` の見出し解決（GitHub 互換スラッグ、外部 URL は対象外）を行う。`tests/glossary.test.mjs` に正常系・欠落・陳腐化・リンク切れ・用語ID 不一致・スキップのケースを追加し、`tests/run-all.mjs` に組み込む。`node tests/glossary.test.mjs` が通ることを確認する
+- [x] 2.1 `src/glossary.js` を実装する。`docs/glossary.md` の不在時スキップ、`Term ID` 表の解析、必須用語ID の検査、`docs/glossary.ja.md` の存在と `ai-ddd-translation` ヘッダ（`source` / `sha256` / `locale=ja`）の検査、英語版と日本語版の用語ID 集合の一致、相対リンクのファイル存在と `#anchor` の見出し解決（GitHub 互換スラッグ、外部 URL は対象外）を行う。`tests/glossary.test.mjs` に正常系・欠落・陳腐化・リンク切れ・用語ID 不一致・スキップのケースを追加し、`tests/run-all.mjs` に組み込む。`node tests/glossary.test.mjs` が通ることを確認する
 - [ ] 2.2 [verify] `node tests/glossary.test.mjs` を実行し、全ケースが通ることを確認する。`evidence/2.2/` に `README.md`・`check.sh`・`result.txt` を置く
 
 ## 3. CLI integration
