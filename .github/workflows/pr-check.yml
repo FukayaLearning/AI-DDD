@@ -27,6 +27,9 @@ jobs:
       - name: Check base sync and roadmap freshness
         run: node bin/ai-ddd.js roadmap --check --target . --base "origin/${{ github.base_ref }}"
 
+      - name: Check glossary reference integrity
+        run: node bin/ai-ddd.js glossary --check --target .
+
       - name: Regenerate roadmap and fail on diff
         run: |
           node bin/ai-ddd.js roadmap --write --target .

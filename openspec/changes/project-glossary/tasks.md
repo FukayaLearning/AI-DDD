@@ -23,7 +23,7 @@
 
 ## 5. CI gate
 
-- [ ] 5.1 `.github/workflows/pr-check.yml` の roadmap 検査の後に `node bin/ai-ddd.js glossary --check --target .` を追加する。ワークフロー内のステップ名とコマンドを grep で確認する
+- [x] 5.1 `.github/workflows/pr-check.yml` の roadmap 検査の後に `node bin/ai-ddd.js glossary --check --target .` を追加する。ワークフロー内のステップ名とコマンドを grep で確認する
 - [ ] 5.2 [verify] `node bin/ai-ddd.js glossary --check --target .` と `--json` を実行し、成功と JSON 出力を確認する。`evidence/5.2/` に `README.md`・`check.sh`・`result.txt` を置く
 
 ## 6. Issue record and roadmap
