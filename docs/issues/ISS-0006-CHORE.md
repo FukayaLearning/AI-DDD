@@ -32,9 +32,11 @@ AI-DDD の考え方を、ソフトウェア工学者にわかりやすく伝え�
 
 ## 未決
 
-- [ ] `README.md` と `docs/concept.md` の役割分担と参照方向
-- [ ] 読者像（評価者 / 新規利用者 / 維持メンテナ）のどれを主対象にするか
-- [ ] `examples/*` の説明をどこまで本書に含めるか
+（2026-12-02 時点の推奨決定。実装時に見直す。）
+
+- [x] `README.md` と `docs/concept.md` の役割分担と参照方向: **推奨 A**（README=How、concept=Why。README から concept へリンク）
+- [x] 読者像: **推奨 A**（評価者＝ソフトウェア工学者を主対象。新規利用者は README、メンテナは AGENTS/skills）
+- [x] `examples/*` の説明: **推奨 A**（実証として 1 節に留め、詳細は `examples/*/README` へ委譲）
 
 ## 出典
 

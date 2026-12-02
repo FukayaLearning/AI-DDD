@@ -19,3 +19,4 @@
 | ISS-0022-FEATURE | TOOL | Check issue status against open decisions and archived changes | 2026-12-02 | - | ready |
 | ISS-0023-CHORE | TOOL | Reduce generated-artifact diff noise in pull requests | 2026-12-02 | - | ready |
 | ISS-0024-CHORE | TOOL | Detect local verification toolchain gaps before CI | 2026-12-02 | - | ready |
+| ISS-0025-FEATURE | QUAL | Check pull request scope and size | 2026-12-03 | - | ready |

@@ -19,3 +19,4 @@
 | ISS-0022-FEATURE | TOOL | 課題 status・未決・変更 archive の整合を検査する | 2026-12-02 | - | ready |
 | ISS-0023-CHORE | TOOL | 生成物の差分ノイズを削減する | 2026-12-02 | - | ready |
 | ISS-0024-CHORE | TOOL | ローカル検証のツールチェーン差を検出する | 2026-12-02 | - | ready |
+| ISS-0025-FEATURE | QUAL | PR のスコープとサイズを検査する | 2026-12-03 | - | ready |

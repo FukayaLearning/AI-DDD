@@ -38,13 +38,17 @@ PR #3 / #4 はマージコミット方式で、author = `FukayaTakashi` = `merge
 
 ## 本リポジトリ側で必要な是正
 
-- [ ] GitHub の `default_branch` を `master` に戻す
-- [ ] branch protection を設定するか否かを決定する（運用が単独承認のため、承認必須を実際に強制できるかは要議論）
+（2026-12-02 時点の推奨決定。実装時に見直す。）
+
+- [x] GitHub の `default_branch` を `master` に戻す: 確認済み（2026-12-02 時点で `master`）
+- [x] branch protection: **推奨** master に必須ステータスチェック（PR pre-review sync）と force push / 削除禁止を設定し、単独運用のため承認必須は置かない。squash / rebase merge は無効化し、merge commit のみ許可する。
 
 ## 未決
 
-- [ ] `squash_merge_commit_message` を `PR_BODY` にするか。レビュー支援のために PR 本文へ記述量が増えているため、マージコミットメッセージが煩雑化する懸念があり、現状 `COMMIT_MESSAGES` のままが妥当ではないか
-- [ ] マージコミットメッセージに載せる最小限の情報（課題ID / PR 番号）をどう決めるか
+（2026-12-02 時点の推奨決定。実装時に見直す。）
+
+- [x] `squash_merge_commit_message`: **推奨 A**（`COMMIT_MESSAGES` のまま。squash 自体を非推奨にし、merge commit 方式を推奨）
+- [x] マージコミットメッセージの最小情報: **推奨 B/C**（件名は GitHub 既定のまま短くし、本文先頭に `Issue: ISS-...` と `Change: ...` を置く）
 
 ## 出典
 
