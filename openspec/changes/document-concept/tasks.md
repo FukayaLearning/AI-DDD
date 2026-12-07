@@ -4,7 +4,7 @@
 
 - [x] 1.1 `docs/concept.md` を作成する。主目的、層の整理（要求 > 課題 > 要件・仕様 > 設計）、課題ID とロードマップ、人間レビューの位置、差し戻しの原則、プロトタイプ駆動の 6 節を持ち、`README.md`・`docs/glossary.md`・`docs/issue-rules.md`・`examples/*/README` へ相対リンクする。見出しとファイルの存在を `grep` で確認する
 - [x] 1.2 `docs/concept.ja.md` を作成し、英語版と同じ節構成で翻訳する。`node bin/ai-ddd.js i18n stamp --target . docs/concept.ja.md` で `ai-ddd-translation` ヘッダを付与し、`source=concept.md`・`locale=ja` を確認する
-- [ ] 1.3 [verify] Issue #6 の要求・パラメーター 1〜3 の決定と照らして内容をレビューし、`evidence/1.3/review.md` に観点・対象ファイル・期待・実測・判定を記録する
+- [x] 1.3 [verify] Issue #6 の要求・パラメーター 1〜3 の決定と照らして内容をレビューし、`evidence/1.3/review.md` に観点・対象ファイル・期待・実測・判定を記録する
 
 ## 2. README reference
 
