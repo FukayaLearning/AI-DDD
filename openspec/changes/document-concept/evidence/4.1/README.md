@@ -1,7 +1,7 @@
 # Evidence: Task 4.1
 
 - Task: 4.1 [verify] Run `openspec validate --strict`, `glossary --check`, `roadmap --check`, and `npm test`.
-- Commit: PENDING
+- Commit: d9d2ba4
 - Files:
   - `docs/concept.md`
   - `docs/concept.ja.md`
