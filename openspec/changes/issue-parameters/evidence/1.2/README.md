@@ -1,7 +1,7 @@
 # Evidence: Task 1.2
 
 - Task: 1.2 [verify] Review the updated issue-rules document for consistent headings, parameter format, and prohibitions.
-- Commit: PENDING
+- Commit: 24b0117
 - Files:
   - `docs/issue-rules.md`
 - Command: `grep -n '未決\|決定事項' docs/issue-rules.md`, heading review
