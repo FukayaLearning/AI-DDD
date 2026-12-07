@@ -74,7 +74,7 @@ Supported flags for `init`:
 
 ### Issue roadmap
 
-Agreed issues are recorded as one file per issue under `docs/issues/ISS-<NNNN>-<TYPE>.md` (`<NNNN>` = zero-padded GitHub Issue number, `<TYPE>` = `CHORE` / `FEATURE` / `HOTFIX`). Each file carries front-matter `id`, `status`, `category`, `agreed`, `change`, `source`, `title`, and `title_ja`. `docs/roadmap.md` (English master) and `docs/roadmap.ja.md` are generated views; do not edit them by hand. `done` and `rejected` issues are omitted. Projects without `docs/issues/` are skipped by `ai-ddd roadmap --check`. The full workflow rules (GitHub Issue vs pre-issue, 未決 format, numbering, and synchronization) are defined in `docs/issue-rules.md`.
+Agreed issues are recorded as one file per issue under `docs/issues/ISS-<NNNN>-<TYPE>.md` (`<NNNN>` = zero-padded GitHub Issue number, `<TYPE>` = `CHORE` / `FEATURE` / `HOTFIX`). Each file carries front-matter `id`, `status`, `category`, `agreed`, `change`, `source`, `title`, and `title_ja`. `docs/roadmap.md` (English master) and `docs/roadmap.ja.md` are generated views; do not edit them by hand. `done` and `rejected` issues are omitted. Projects without `docs/issues/` are skipped by `ai-ddd roadmap --check`. The full workflow rules (GitHub Issue vs pre-issue, parameter format, numbering, and synchronization) are defined in `docs/issue-rules.md`.
 
 ### Glossary
 
