@@ -14,7 +14,7 @@
 ## 3. Issue record and roadmap
 
 - [x] 3.1 `docs/issues/ISS-0006-CHORE.md` を `status: proposed` / `change: document-concept` に更新し、パラメーター 1〜3 の決定値を記録する（パラメーター1 は推奨 A を採用）
-- [ ] 3.2 `node bin/ai-ddd.js roadmap --write --target .` で roadmap を再生成し、`node bin/ai-ddd.js roadmap --check --target .` が通ることを確認する
+- [x] 3.2 `node bin/ai-ddd.js roadmap --write --target .` で roadmap を再生成し、`node bin/ai-ddd.js roadmap --check --target .` が通ることを確認する
 - [ ] 3.3 [verify] `node bin/ai-ddd.js roadmap --check --target .` を実行し、roadmap と課題ファイルが整合することを確認する。`evidence/3.3/` に `README.md`・`check.sh`・`result.txt` を置く
 
 ## 4. Integration
