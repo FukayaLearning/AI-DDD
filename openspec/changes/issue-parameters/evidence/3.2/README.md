@@ -1,7 +1,7 @@
 # Evidence: Task 3.2
 
 - Task: 3.2 [verify] Review the agent rules and README for consistent parameter wording.
-- Commit: PENDING
+- Commit: 814f5dc
 - Files:
   - `AGENTS.md`
   - `CLAUDE.md`
