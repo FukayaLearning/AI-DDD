@@ -1,7 +1,7 @@
 # Evidence: Task 5.2
 
 - Task: 5.2 [verify] Audit remaining legacy-term occurrences and confirm only archive and intentional references remain.
-- Commit: PENDING
+- Commit: ea39628
 - Files:
   - repository-wide Markdown files (excluding `node_modules` and `openspec/changes/archive/`)
 - Command: `grep -rn '未決' --include='*.md' .`
