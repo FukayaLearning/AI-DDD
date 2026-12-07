@@ -1,7 +1,7 @@
 # Evidence: Task 2.2
 
 - Task: 2.2 [verify] Review the README/concept role split, links, and wording.
-- Commit: PENDING
+- Commit: 6c82e92
 - Files:
   - `README.md`
   - `docs/concept.md`
