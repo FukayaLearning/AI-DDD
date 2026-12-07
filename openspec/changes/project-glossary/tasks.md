@@ -35,7 +35,7 @@
 
 ## 7. Integration
 
-- [ ] 7.1 [verify] `npm test` と `npm run verify:examples` を実行し、全スイートが通ることを確認する。`evidence/7.1/` に `README.md`・`check.sh`・`result.txt` を置く
+- [x] 7.1 [verify] `npm test` と `npm run verify:examples` を実行し、全スイートが通ることを確認する。`evidence/7.1/` に `README.md`・`check.sh`・`result.txt` を置く
 - [ ] 7.2 [verify] `openspec validate project-glossary --strict`、`node bin/ai-ddd.js glossary --check --target .`、`node bin/ai-ddd.js roadmap --check --target .` を実行し、仕様検証と検査が通ることを確認する。`evidence/7.2/` に `README.md`・`check.sh`・`result.txt` を置く
 
 ## Workflow follow-up
