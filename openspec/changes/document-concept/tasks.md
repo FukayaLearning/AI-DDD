@@ -20,7 +20,7 @@
 ## 4. Integration
 
 - [x] 4.1 [verify] `openspec validate document-concept --strict`、`node bin/ai-ddd.js glossary --check --target .`、`node bin/ai-ddd.js roadmap --check --target .`、`npm test` を実行し、仕様検証・用語集・roadmap・既存テストが通ることを確認する。`evidence/4.1/` に `README.md`・`check.sh`・`result.txt` を置く
-- [ ] 4.2 [verify] concept と日本語版の相対リンク・翻訳ヘッダ・節構成をレビューし、`evidence/4.2/review.md` に記録する
+- [x] 4.2 [verify] concept と日本語版の相対リンク・翻訳ヘッダ・節構成をレビューし、`evidence/4.2/review.md` に記録する
 
 ## Workflow follow-up
 
