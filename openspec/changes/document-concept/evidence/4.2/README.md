@@ -1,7 +1,7 @@
 # Evidence: Task 4.2
 
 - Task: 4.2 [verify] Review the concept documents' relative links, translation header, and section structure.
-- Commit: PENDING
+- Commit: cd1a900
 - Files:
   - `docs/concept.md`
   - `docs/concept.ja.md`
