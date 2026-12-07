@@ -8,7 +8,7 @@
 ## 2. Pre-issue files
 
 - [x] 2.1 `docs/issues/*.md` の `## 未決` / `## 決定事項` を `## パラメーター` に統合する。選択肢・推奨・備考と `[x]` の状態を保持し、決定済みのパラメーター行には決定値を明記する。`grep -rn '^## 未決\|^## 決定事項' docs/issues` が 0 件であることを確認する
-- [ ] 2.2 `ISS-0022-FEATURE` の `title` / `title_ja` / 本文の「未決」を「パラメーター」に更新する。`grep -n '未決' docs/issues/ISS-0022-FEATURE.md` が 0 件であることを確認する
+- [x] 2.2 `ISS-0022-FEATURE` の `title` / `title_ja` / 本文の「未決」を「パラメーター」に更新する。`grep -n '未決' docs/issues/ISS-0022-FEATURE.md` が 0 件であることを確認する
 - [ ] 2.3 [verify] 全 pre-issue の内容が欠落なく移行され、パラメーター形式が揃っていることをレビューし、`evidence/2.3/review.md` に記録する
 
 ## 3. Agent rules and README
