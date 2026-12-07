@@ -9,7 +9,7 @@
 ## 2. README reference
 
 - [x] 2.1 `README.md` に concept への参照を追加し、README=How、concept=Why の役割分担を明記する。相対リンクが実在することを確認する
-- [ ] 2.2 [verify] README と concept の役割分担・リンク・表現をレビューし、`evidence/2.2/review.md` に記録する
+- [x] 2.2 [verify] README と concept の役割分担・リンク・表現をレビューし、`evidence/2.2/review.md` に記録する
 
 ## 3. Issue record and roadmap
 
