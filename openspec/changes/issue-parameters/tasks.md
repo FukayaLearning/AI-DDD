@@ -20,7 +20,7 @@
 
 - [x] 4.1 `node bin/ai-ddd.js roadmap --write --target .` で `docs/roadmap.md` / `docs/roadmap.ja.md` を再生成し、`node bin/ai-ddd.js roadmap --check --target .` が通ることを確認する
 - [x] 4.2 [verify] `node bin/ai-ddd.js roadmap --check --target .` を実行し、roadmap と課題ファイルが整合することを確認する。`evidence/4.2/` に `README.md`・`check.sh`・`result.txt` を置く
-- [ ] 4.3 [verify] GitHub Issue #27 のタイトル・本文が pre-issue の `ISS-0027-CHORE` と一致することを `gh issue view 27 --json title,body` で確認する。`evidence/4.3/review.md` に記録する
+- [x] 4.3 [verify] GitHub Issue #27 のタイトル・本文が pre-issue の `ISS-0027-CHORE` と一致することを `gh issue view 27 --json title,body` で確認する。`evidence/4.3/review.md` に記録する
 
 ## 5. Integration
 
