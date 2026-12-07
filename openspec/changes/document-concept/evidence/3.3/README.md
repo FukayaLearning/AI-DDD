@@ -1,7 +1,7 @@
 # Evidence: Task 3.3
 
 - Task: 3.3 [verify] Verify that the regenerated roadmap is consistent with the issue files.
-- Commit: PENDING
+- Commit: 6c494dd
 - Files:
   - `docs/issues/ISS-0006-CHORE.md`
   - `docs/roadmap.md`
