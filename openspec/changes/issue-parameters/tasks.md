@@ -14,7 +14,7 @@
 ## 3. Agent rules and README
 
 - [x] 3.1 `AGENTS.md` / `CLAUDE.md` / `README.md` の「未決」表現を「パラメーター」に更新する。`diff AGENTS.md CLAUDE.md` が空であり、`grep -n '未決' AGENTS.md CLAUDE.md README.md` が 0 件であることを確認する
-- [ ] 3.2 [verify] 文書の参照と表現をレビューし、`evidence/3.2/review.md` に記録する
+- [x] 3.2 [verify] 文書の参照と表現をレビューし、`evidence/3.2/review.md` に記録する
 
 ## 4. Roadmap and GitHub Issue #27
 
