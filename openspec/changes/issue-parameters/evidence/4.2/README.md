@@ -1,7 +1,7 @@
 # Evidence: Task 4.2
 
 - Task: 4.2 [verify] Verify that the regenerated roadmap is consistent with the issue files.
-- Commit: PENDING
+- Commit: 8b76850
 - Files:
   - `docs/roadmap.md`
   - `docs/roadmap.ja.md`
