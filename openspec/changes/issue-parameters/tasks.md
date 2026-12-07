@@ -24,7 +24,7 @@
 
 ## 5. Integration
 
-- [ ] 5.1 [verify] `openspec validate issue-parameters --strict`、`node bin/ai-ddd.js roadmap --check --target .`、`npm test` を実行し、仕様検証・roadmap・既存テストが通ることを確認する。`evidence/5.1/` に `README.md`・`check.sh`・`result.txt` を置く
+- [x] 5.1 [verify] `openspec validate issue-parameters --strict`、`node bin/ai-ddd.js roadmap --check --target .`、`npm test` を実行し、仕様検証・roadmap・既存テストが通ることを確認する。`evidence/5.1/` に `README.md`・`check.sh`・`result.txt` を置く
 - [ ] 5.2 [verify] `grep -rn '未決'` で残存箇所を監査し、archive 済み change と意図した履歴以外に残っていないことを確認する。`evidence/5.2/review.md` に記録する
 
 ## Workflow follow-up
