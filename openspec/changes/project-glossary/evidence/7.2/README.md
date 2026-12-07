@@ -1,7 +1,7 @@
 # Evidence: Task 7.2
 
 - Task: 7.2 [verify] Run `openspec validate --strict`, `glossary --check`, and `roadmap --check`.
-- Commit: PENDING
+- Commit: 311fc51
 - Files:
   - `openspec/changes/project-glossary/` (proposal, specs, design, tasks)
   - `docs/glossary.md`
