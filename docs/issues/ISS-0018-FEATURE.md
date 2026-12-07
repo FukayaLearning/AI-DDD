@@ -26,7 +26,7 @@ title_ja: アーカイブ後の PR に人間レビューガイドと PR 本文�
 - `.github/PULL_REQUEST_TEMPLATE.md` を追加し、Issue / Change / base / レビュー順序 / チェックリスト / evidence へのリンクを必須にする。
 - PR 本文を自動生成する場合も、人間が編集できる形にする。
 
-## 未決
+## パラメーター
 
 * [ ] 1. 出力先: 変更ディレクトリ / `docs/reviews/` / PR 本文
   * [ ] 選択肢A: 変更ディレクトリの `evidence/review-guide.md`(備考:archive 後に参照しづらい)

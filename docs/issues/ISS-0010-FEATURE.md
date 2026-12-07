@@ -58,7 +58,7 @@ title_ja: docs/roadmap.md と課題ID 体系を整備し、ai-ddd で検査す�
 - `status`: `ready` / `proposed` / `review` / `done` / `hold` / `rejected`
 - `category`: `BUG` / `QUAL` / `DOC` / `LOC` / `ARCH` / `TOOL`
 - `rank` は持たない（GitHub ラベルが正）。
-- 本文に 要求・課題・期待する姿・決定・未決 を記録する。
+- 本文に 要求・課題・期待する姿・パラメーター（決定値）を記録する。
 
 ### roadmap（生成物）
 
@@ -91,7 +91,7 @@ title_ja: docs/roadmap.md と課題ID 体系を整備し、ai-ddd で検査す�
   - `docs/roadmap.md` が最新である（生成物の鮮度）
 - CLI は共通機能として提供し、`docs/issues/` が無いプロジェクトではスキップする。
 
-## 決定事項
+## パラメーター
 
 - [x] 1. 完了課題: roadmap から外す（`done` / `rejected` は roadmap に出さない）
 - [x] 2. チェーン宣言: proposal.md の `# Proposal` 直後に `Issue:` 行
@@ -108,6 +108,9 @@ title_ja: docs/roadmap.md と課題ID 体系を整備し、ai-ddd で検査す�
 - [x] 13. 格納方式: `docs/issues/` フラット + front-matter（パス移動なし）
 - [x] 14. roadmap の役割: `docs/issues/` から生成されるビュー（手編集しない）
 - [x] 15. 合意の証跡: per-issue ファイルの追加コミット
+- [x] 16. per-issue ファイルの言語: `ISS-0013-CHORE` に切り出した（英語マスター + ja 兄弟）
+- [x] 17. `ISS2-` の切り替え条件: spec の `ISS2-10000` 定義に従う（必要時の再検討は不要）
+- [x] 18. 旧 ID の注記: なし
 
 ## 議論の経緯（要点）
 
@@ -116,12 +119,6 @@ title_ja: docs/roadmap.md と課題ID 体系を整備し、ai-ddd で検査す�
 - 単一 `roadmap.md` に Status を持つとブランチ間で競合するため、1 課題 1 ファイルのフラット構造にした。Status は front-matter の 1 行で、他の課題と競合しない。
 - `roadmap.md` は `docs/issues/` から生成するビューにし、手編集の競合を排除した。
 - 1 課題 = 1 要求 = 1 変更とし、独立要求が出たら課題を分割する。チェーンを線形にして機械検証と人間レビューを単純化する。
-
-## 未決
-
-- [x] per-issue ファイルの言語: `ISS-0013-CHORE` に切り出した（英語マスター + ja 兄弟）
-- [x] `ISS2-` の切り替え条件: spec の `ISS2-10000` 定義に従う（必要時の再検討は不要）
-- [x] 旧 ID の注記: なし
 
 ## 出典
 

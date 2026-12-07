@@ -28,11 +28,11 @@ title_ja: レビュー前に base ブランチを取り込み、生成 roadmap �
 - 同期漏れ・生成物の陳腐化がある PR は機械的に失敗させる。
 - ワークフロー/スキルに「レビュー前に base を取り込む」手順を組み込む。
 
-## 未決
+## パラメーター
 
-- [x] base の取り込み: CI は失敗させ、人間が取り込む（自動 merge/push はしない）
-- [x] `--base` は `roadmap --check` に追加する
-- [x] 組み込み先: リポジトリ文書 + GitHub Actions の CI ゲート（`ship` はハーネス側）
+- [x] 1. base の取り込み: CI は失敗させ、人間が取り込む（自動 merge/push はしない）
+- [x] 2. `--base` は `roadmap --check` に追加する
+- [x] 3. 組み込み先: リポジトリ文書 + GitHub Actions の CI ゲート（`ship` はハーネス側）
 
 ## 出典
 
