@@ -1,7 +1,7 @@
 # Evidence: Task 5.2
 
 - Task: 5.2 [verify] Run `glossary --check` and its JSON output, confirming the CI gate command succeeds.
-- Commit: PENDING
+- Commit: dc47bbf
 - Files:
   - `.github/workflows/pr-check.yml`
   - `src/glossary.js`
