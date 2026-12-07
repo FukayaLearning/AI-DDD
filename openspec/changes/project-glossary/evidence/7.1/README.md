@@ -1,7 +1,7 @@
 # Evidence: Task 7.1
 
 - Task: 7.1 [verify] Run `npm test` and `npm run verify:examples` and confirm all suites pass.
-- Commit: PENDING
+- Commit: 87adf7b
 - Files:
   - `tests/run-all.mjs`
   - `tests/glossary.test.mjs`
