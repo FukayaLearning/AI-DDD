@@ -2,7 +2,7 @@
 
 ## 1. Update English and Japanese glossaries
 
-- [ ] 1.1 Update `docs/glossary.md`: add the IPA / USDM / AI-DDD layer mapping table (with `Layer` as the first column header, not `Term ID`) at the start of `## Platform Meta Terms`, revise `USDM`, `Request`, `Issue`, `Requirement`, `Requirement Specification`, `Scenario`, and `Design`, and add `Specification`. Verify with `grep` that all required `Term ID` entries (`USDM`, `Request`, `Issue`, `Requirement Specification`, `Design`) and `Specification` exist.
+- [x] 1.1 Update `docs/glossary.md`: add the IPA / USDM / AI-DDD layer mapping table (with `Layer` as the first column header, not `Term ID`) at the start of `## Platform Meta Terms`, revise `USDM`, `Request`, `Issue`, `Requirement`, `Requirement Specification`, `Scenario`, and `Design`, and add `Specification`. Verify with `grep` that all required `Term ID` entries (`USDM`, `Request`, `Issue`, `Requirement Specification`, `Design`) and `Specification` exist.
 - [ ] 1.2 Update `docs/glossary.ja.md` to match `docs/glossary.md` (add the layer mapping table with `層` as the first column header, revise the corresponding terms, add `Specification`), and update the `ai-ddd-translation` `sha256` header to match the updated `docs/glossary.md`. Verify `node bin/ai-ddd.js glossary --check --target .` succeeds.
 
 ## 2. Verification
