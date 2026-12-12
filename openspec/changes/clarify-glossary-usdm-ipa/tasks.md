@@ -8,7 +8,7 @@
 ## 2. Verification
 
 - [x] 2.1 [verify] Run `node bin/ai-ddd.js glossary --check --target .` and `npm test` to confirm Term ID parity, translation hash freshness, link integrity, and regression suite pass; record `README.md`, `check.sh`, and `result.txt` under `openspec/changes/clarify-glossary-usdm-ipa/evidence/2.1/`.
-- [ ] 2.2 [verify] Review `docs/glossary.md` and `docs/glossary.ja.md` for semantic clarity (IPA 3-layer vs USDM 2-layer separation, non-circular definitions of `Request`/`Requirement`/`Specification`/`Requirement Specification`/`Scenario`/`Design`, and separation of USDM from OpenSpec notation); record `README.md` and `review.md` under `openspec/changes/clarify-glossary-usdm-ipa/evidence/2.2/`.
+- [x] 2.2 [verify] Review `docs/glossary.md` and `docs/glossary.ja.md` for semantic clarity (IPA 3-layer vs USDM 2-layer separation, non-circular definitions of `Request`/`Requirement`/`Specification`/`Requirement Specification`/`Scenario`/`Design`, and separation of USDM from OpenSpec notation); record `README.md` and `review.md` under `openspec/changes/clarify-glossary-usdm-ipa/evidence/2.2/`.
 
 ## Workflow follow-up
 
