@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=glossary.md sha256=9ec6f1a11c2bdf516ca33fa760679495f94b1a58f834fd9e0f69c2ddcc3f151b locale=ja -->
+<!-- ai-ddd-translation: source=glossary.md sha256=04a6d0cfa75d5e901b3c4c923ddc88f5f57afed176430521f65a217f3439e5e9 locale=ja -->
 
 # 用語集
 
@@ -17,15 +17,26 @@ AI-DDD は語彙を 2 層で管理する。
 
 ## プラットフォームのメタ用語
 
+### 層の対応関係（IPA × USDM × AI-DDD）
+
+| 層 | Term ID | IPA での対応 | USDM での対応 | AI-DDD での成果物 |
+| :--- | :--- | :--- | :--- | :--- |
+| 要求 | `Request` | ステークホルダーの要求・ニーズ（「〜したい」） | 上位「要求」（＋理由） | `docs/issues/ISS-*.md` の `## 要求` / GitHub Issue |
+| *(課題)* | `Issue` | 要求の背景にある現状の問題・ギャップ | 「理由」の背景となる現状問題 | `docs/issues/ISS-*.md` の `## 課題` / `proposal.md` の Why |
+| 要件 | `Requirement` | 要件（システムが満たすべき合意済みの What） | 精査・階層化された「要求」 | `spec.md` の `### Requirement:`（`REQ-...`）と SHALL/MUST 文 |
+| 仕様 | `Specification` | 外部仕様（具体的な振る舞い・入出力・制約） | 仕様（要求を実現する具体的な振る舞い） | `spec.md` の要件配下の条件記述と `#### Scenario:`（内部仕様は `design.md`） |
+| 設計 | `Design` | 設計（要件・仕様をどう実現するかの How） | USDM の外側（設計工程） | `openspec/changes/*/design.md` |
+
 | Term ID | 用語 | 定義 |
 | :--- | :--- | :--- |
-| USDM | Universal Specification Describing Manner | 各要求を GIVEN/WHEN/THEN で書かれた検証可能なシナリオと対にし、規範文を SHALL/MUST で記述する仕様記法。ルートの `openspec/specs/**/spec.md` がこの記法を使う。 |
-| Request | 要求 | 人間の「〜してほしい」という要望。要求階層の最上位であり、課題の発生源になる。 |
-| Issue | 課題 | 要求から導かれる現状の問題・欠落。GitHub Issue で議論され、`docs/issues/ISS-<NNNN>-<TYPE>.md` として記録される。[issue rules](issue-rules.md) を参照。 |
-| Requirement Specification | 要件・仕様 | 課題から導かれる観測可能な振る舞いの契約。`### Requirement:` ブロックと `#### Scenario:` の例、SHALL/MUST 文で書かれる。 |
-| Design | 設計 | 要件をどう実現するか。アーキテクチャ、モジュール配置、技術判断、トレードオフを `design.md` に記録する。 |
-| Requirement | 要件 | 仕様の中の 1 つの規範文（`### Requirement:`）。要求は人間のニーズ、要件はそれを満たす仕様レベルの契約である。 |
-| Scenario | シナリオ | 要件の下に置かれる検証可能な例（`#### Scenario:`）。GIVEN/WHEN/THEN で記述する。 |
+| USDM | Universal Specification Describing Manner | 要求・理由・説明・仕様を階層的に整理する要求仕様記述手法（清水吉男氏提唱）。GIVEN/WHEN/THEN や SHALL/MUST は USDM 固有の記法ではない。AI-DDD では USDM の「要求から検証可能な仕様へ階層的に落とし込む」考え方を取り入れつつ、記述形式として OpenSpec（`### Requirement:` + SHALL/MUST + `#### Scenario:`）を採用する。 |
+| Request | 要求 | ステークホルダーの「〜してほしい」というニーズ・要望（IPA の「要求」、USDM の上位「要求」に相当）。未整理・主観的な状態を含み、課題の発生源になる。 |
+| Issue | 課題 | 要求と現状のギャップから導かれる解決すべき問題。GitHub Issue で議論され、`docs/issues/ISS-<NNNN>-<TYPE>.md` として記録される。[issue rules](issue-rules.md) を参照。 |
+| Requirement | 要件 | 要求・課題を精査・合意し、システムが「何を満たすべきか（What）」を確定した必須条件・契約（IPA の「要件」、USDM の精査された「要求」に相当）。AI-DDD では `spec.md` の `### Requirement:` ブロックと SHALL/MUST の規範文で表す。 |
+| Specification | 仕様 | 要件を満たすための具体的な振る舞い・入出力・条件・制約を、検証可能な粒度で定義したもの（IPA の「外部仕様」、USDM の「仕様」に相当）。AI-DDD では `spec.md` の要件配下の条件記述と `#### Scenario:` で表す（内部仕様は `design.md` に記録する）。 |
+| Requirement Specification | 要件・仕様書 | 課題から導かれる要件（What）と外部仕様（観測可能な振る舞い・条件・シナリオ）をまとめて記述した成果物。AI-DDD では `openspec/specs/**/spec.md` がこれに当たる。 |
+| Scenario | シナリオ | 要件・仕様を検証するための具体例（`#### Scenario:`）。GIVEN/WHEN/THEN で記述する。規範文（SHALL/MUST）そのものではなく、受け入れ基準・テストの根拠となる。 |
+| Design | 設計 | 要件・仕様を「どう実現するか（How）」。アーキテクチャ、モジュール配置、内部仕様、技術判断、トレードオフを `design.md` に記録する。 |
 | Change | 変更 | `openspec/changes/<name>/` に置かれる OpenSpec の作業単位。proposal、delta specs、design、tasks を持つ。 |
 | Evidence | 証跡 | `[verify]` タスクの結果を証明する `evidence/<task-id>/` の成果物。`README.md` と `check.sh` + `result.txt`、または `review.md` を持つ。[change evidence](../openspec/specs/change-evidence/spec.md) を参照。 |
 | Traceability | トレーサビリティ | 課題から proposal、要件、シナリオ、試験ケース、テスト、実装注記までの連鎖（`ISS-` → `REQ-` → `SCN-` → `UT-`/`IT-` → `@implements`）。 |
