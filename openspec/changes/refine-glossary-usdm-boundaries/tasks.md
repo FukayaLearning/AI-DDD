@@ -2,7 +2,7 @@
 
 ## 1. Refine English and Japanese glossaries
 
-- [ ] 1.1 Update `docs/glossary.md`: revise the mapping table (use `General Requirements Engineering (e.g., IPA, Reference)` column header, add non-equivalence note, separate `Specification` from `Scenario` by adding a `Scenario` row and removing `#### Scenario:` from `Specification`'s AI-DDD artifact cell, and clarify `USDM Request != OpenSpec Requirement`), and refine the `USDM`, `Issue`, `Requirement`, `Specification`, `Requirement Specification`, and `Scenario` definitions. Verify required `Term ID` entries exist with `grep`.
+- [x] 1.1 Update `docs/glossary.md`: revise the mapping table (use `General Requirements Engineering (e.g., IPA, Reference)` column header, add non-equivalence note, separate `Specification` from `Scenario` by adding a `Scenario` row and removing `#### Scenario:` from `Specification`'s AI-DDD artifact cell, and clarify `USDM Request != OpenSpec Requirement`), and refine the `USDM`, `Issue`, `Requirement`, `Specification`, `Requirement Specification`, and `Scenario` definitions. Verify required `Term ID` entries exist with `grep`.
 - [ ] 1.2 Update `docs/glossary.ja.md` to match `docs/glossary.md` and update the `ai-ddd-translation` `sha256` header to match the updated `docs/glossary.md`. Verify `node bin/ai-ddd.js glossary --check --target .` succeeds.
 
 ## 2. Verification
