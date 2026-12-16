@@ -7,7 +7,7 @@
 
 ## 2. Verification
 
-- [ ] 2.1 [verify] Run `node bin/ai-ddd.js glossary --check --target .` and `npm test` (with `NO_PROXY=127.0.0.1,localhost` for loopback integration tests) and record `README.md`, `check.sh`, and `result.txt` under `openspec/changes/refine-glossary-usdm-boundaries/evidence/2.1/`.
+- [x] 2.1 [verify] Run `node bin/ai-ddd.js glossary --check --target .` and `npm test` (with `NO_PROXY=127.0.0.1,localhost` for loopback integration tests) and record `README.md`, `check.sh`, and `result.txt` under `openspec/changes/refine-glossary-usdm-boundaries/evidence/2.1/`.
 - [ ] 2.2 [verify] Review `docs/glossary.md` and `docs/glossary.ja.md` against all 5 review points (`USDM Request != OpenSpec Requirement`, `USDM Specification != Scenario`, non-assertive IPA reference framing, USDM structural elements, and `Issue` scope including non-request issues) and record `README.md` and `review.md` under `openspec/changes/refine-glossary-usdm-boundaries/evidence/2.2/`.
 
 ## Workflow follow-up
