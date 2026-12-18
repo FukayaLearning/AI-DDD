@@ -1,0 +1,7 @@
+== openspec validate project-glossary --strict ==
+Change 'project-glossary' is valid
+== node bin/ai-ddd.js glossary --check --target . ==
+PASS: Glossary verification succeeded for /home/sweet/workspace/repos/AI-DDD (40 English terms, 40 Japanese terms)
+== node bin/ai-ddd.js roadmap --check --target . ==
+PASS: Roadmap verification succeeded for /home/sweet/workspace/repos/AI-DDD (19 issues, 1 proposals)
+EXIT_CODE=0

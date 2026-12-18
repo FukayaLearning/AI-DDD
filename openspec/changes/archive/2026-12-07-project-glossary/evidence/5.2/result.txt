@@ -1,0 +1,14 @@
+== node bin/ai-ddd.js glossary --check --target . ==
+PASS: Glossary verification succeeded for /home/sweet/workspace/repos/AI-DDD (40 English terms, 40 Japanese terms)
+== node bin/ai-ddd.js glossary --check --target . --json ==
+{
+  "ok": true,
+  "skipped": false,
+  "target": "/home/sweet/workspace/repos/AI-DDD",
+  "terms": {
+    "english": 40,
+    "japanese": 40
+  },
+  "errors": []
+}
+EXIT_CODE=0

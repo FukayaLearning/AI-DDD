@@ -4,7 +4,7 @@
 
 | ID | Category | Title | Agreed | Change | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| ISS-0005-CHORE | DOC | Project glossary at docs/glossary.md | 2026-11-30 | - | ready |
+| ISS-0005-CHORE | DOC | Project glossary at docs/glossary.md | 2026-11-30 | project-glossary | proposed |
 | ISS-0006-CHORE | DOC | Document the AI-DDD concept in docs/concept.md | 2026-11-30 | - | ready |
 | ISS-0007-CHORE | DOC | Add basic design artifacts (system spec, API, screens, data models, tables, external interfaces) | 2026-11-30 | - | ready |
 | ISS-0008-CHORE | QUAL | Record review feedback and agreement evidence in repository files | 2026-11-30 | - | ready |

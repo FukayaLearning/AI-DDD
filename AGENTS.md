@@ -60,3 +60,11 @@ When running `openspec-apply-change` (omit all Git steps if the workspace is not
 - **Verification**: `ai-ddd roadmap --check` validates ID format, uniqueness, front-matter values, `change` existence, proposal `Issue:` lines, collisions, and roadmap freshness. Projects without `docs/issues/` are skipped.
 - **Traceability**: proposals for roadmap-managed projects place `Issue: ISS-<NNNN>-<TYPE>` immediately after `# Proposal`. One issue maps to one requirement and one change; one requirement may have multiple `REQ-` IDs.
 - **Pre-review sync**: Before opening a pull request, run `git fetch origin`, merge the base branch, run `ai-ddd roadmap --write --target .`, and run `ai-ddd roadmap --check --target . --base origin/<base>`. Commit regenerated `docs/roadmap.md` / `docs/roadmap.ja.md`. The `PR pre-review sync` GitHub Actions workflow is the final gate: it fetches the base, checks `roadmap --check --base`, fails on regeneration diffs, and runs `npm test` / `npm run verify:examples`.
+
+---
+
+## 6. Terminology Reference
+
+- Platform meta terms (USDM, the request/issue/requirement-specification/design layers, DDD strategic/tactical terms, and tools/agents) are defined in `docs/glossary.md` (English master) and `docs/glossary.ja.md` (Japanese sibling). Check them with `ai-ddd glossary --check --target .`.
+- Bounded Context domain terms are defined only in `docs/domain/ubiquitous-language.md` (and `examples/*/docs/domain/ubiquitous-language.md`). The glossary does not duplicate them; follow the UL link for domain definitions.
+- Before asking a human to confirm a project term, check `docs/glossary.md` first.
