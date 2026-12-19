@@ -1,6 +1,6 @@
 ---
 id: ISS-0006-CHORE
-status: proposed
+status: done
 category: DOC
 agreed: 2026-11-30
 change: document-concept

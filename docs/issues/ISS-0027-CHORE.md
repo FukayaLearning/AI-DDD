@@ -1,6 +1,6 @@
 ---
 id: ISS-0027-CHORE
-status: proposed
+status: done
 category: DOC
 agreed: 2026-12-07
 change: issue-parameters

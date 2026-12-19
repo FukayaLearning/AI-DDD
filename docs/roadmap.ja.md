@@ -4,8 +4,6 @@
 
 | ID | Category | Title | Agreed | Change | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| ISS-0005-CHORE | DOC | ルート docs/glossary.md にプロジェクト用語集を新設する | 2026-11-30 | project-glossary | proposed |
-| ISS-0006-CHORE | DOC | AI-DDD のコンセプトを docs/concept.md にまとめる | 2026-11-30 | document-concept | proposed |
 | ISS-0007-CHORE | DOC | 基本設計成果物（システム仕様書・API・画面・データモデル・テーブル・外部IF）を追加する | 2026-11-30 | - | ready |
 | ISS-0008-CHORE | QUAL | レビュー指摘と合意の証跡をリポジトリ内ファイルに記録する | 2026-11-30 | - | ready |
 | ISS-0009-FEATURE | QUAL | ベースブランチを確定し、初期化時のヒアリングとマージ方式を製品に組み込む | 2026-11-30 | - | ready |
@@ -20,4 +18,3 @@
 | ISS-0023-CHORE | TOOL | 生成物の差分ノイズを削減する | 2026-12-02 | - | ready |
 | ISS-0024-CHORE | TOOL | ローカル検証のツールチェーン差を検出する | 2026-12-02 | - | ready |
 | ISS-0025-FEATURE | QUAL | PR のスコープとサイズを検査する | 2026-12-03 | - | ready |
-| ISS-0027-CHORE | DOC | 課題の「未決」セクションを「パラメーター」に改名する | 2026-12-07 | issue-parameters | proposed |

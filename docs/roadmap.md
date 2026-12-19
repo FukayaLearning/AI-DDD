@@ -4,8 +4,6 @@
 
 | ID | Category | Title | Agreed | Change | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| ISS-0005-CHORE | DOC | Project glossary at docs/glossary.md | 2026-11-30 | project-glossary | proposed |
-| ISS-0006-CHORE | DOC | Document the AI-DDD concept in docs/concept.md | 2026-11-30 | document-concept | proposed |
 | ISS-0007-CHORE | DOC | Add basic design artifacts (system spec, API, screens, data models, tables, external interfaces) | 2026-11-30 | - | ready |
 | ISS-0008-CHORE | QUAL | Record review feedback and agreement evidence in repository files | 2026-11-30 | - | ready |
 | ISS-0009-FEATURE | QUAL | Determine the base branch and build initialization hearing and merge method into the product | 2026-11-30 | - | ready |
@@ -20,4 +18,3 @@
 | ISS-0023-CHORE | TOOL | Reduce generated-artifact diff noise in pull requests | 2026-12-02 | - | ready |
 | ISS-0024-CHORE | TOOL | Detect local verification toolchain gaps before CI | 2026-12-02 | - | ready |
 | ISS-0025-FEATURE | QUAL | Check pull request scope and size | 2026-12-03 | - | ready |
-| ISS-0027-CHORE | DOC | Rename the issue open-questions section to parameters | 2026-12-07 | issue-parameters | proposed |
