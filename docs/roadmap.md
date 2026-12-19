@@ -21,4 +21,4 @@
 | ISS-0024-CHORE | TOOL | Detect local verification toolchain gaps before CI | 2026-12-02 | - | ready |
 | ISS-0025-FEATURE | QUAL | Check pull request scope and size | 2026-12-03 | - | ready |
 | ISS-0027-CHORE | DOC | Rename the issue open-questions section to parameters | 2026-12-07 | issue-parameters | proposed |
-| ISS-0030-CHORE | DOC | Add license information to the repository | 2026-12-18 | - | ready |
+| ISS-0030-CHORE | DOC | Add license information to the repository | 2026-12-18 | add-repository-license | proposed |
