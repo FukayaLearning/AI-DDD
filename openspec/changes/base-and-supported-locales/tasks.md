@@ -22,7 +22,7 @@
 
 ## 4. Reference Examples Synchronization
 
-- [ ] 4.1 Synchronize `examples/typescript/` with updated root `schemas/ddd-driven/` and `skills/ddd-workflow/SKILL.md`, update `ai-ddd.config.json` (`{ base: "en", supported: ["ja"] }`), `openspec/config.yaml`, `AGENTS.md`, `src/main.ts` (default `en`, `APP_LOCALE=ja`), `IT-ORD-010` in `scripts/test-integration.sh`, and `docs/testing/integration/order-management{,.ja}.md` (re-stamped)
+- [x] 4.1 Synchronize `examples/typescript/` with updated root `schemas/ddd-driven/` and `skills/ddd-workflow/SKILL.md`, update `ai-ddd.config.json` (`{ base: "en", supported: ["ja"] }`), `openspec/config.yaml`, `AGENTS.md`, `src/main.ts` (default `en`, `APP_LOCALE=ja`), `IT-ORD-010` in `scripts/test-integration.sh`, and `docs/testing/integration/order-management{,.ja}.md` (re-stamped)
 - [ ] 4.2 Synchronize `examples/python/` with updated root schema/skill, `ai-ddd.config.json`, `openspec/config.yaml`, `AGENTS.md`, `src/main.py` (default `en`, `APP_LOCALE=ja`), `IT-ORD-010` in `scripts/test-integration.sh`, and `docs/testing/integration/order-management{,.ja}.md` (re-stamped)
 - [ ] 4.3 Synchronize `examples/go/` with updated root schema/skill, `ai-ddd.config.json`, `openspec/config.yaml`, `AGENTS.md`, `cmd/server/main.go` (default `en`, `APP_LOCALE=ja`), `IT-ORD-010` in `scripts/test-integration.sh`, and `docs/testing/integration/order-management{,.ja}.md` (re-stamped)
 - [ ] 4.4 Synchronize `examples/rust/` with updated root schema/skill, `ai-ddd.config.json`, `openspec/config.yaml`, `AGENTS.md`, `src/main.rs` (default `en`, `APP_LOCALE=ja`), `IT-ORD-010` in `scripts/test-integration.sh`, and `docs/testing/integration/order-management{,.ja}.md` (re-stamped)
