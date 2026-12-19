@@ -4,6 +4,8 @@ import { execFileSync } from "node:child_process";
 
 export const ISSUE_ID_RE = /^(ISS|ISS2)-(\d{4,})-(CHORE|FEATURE|HOTFIX)$/;
 export const ISSUE_FILE_RE = /^(ISS|ISS2)-(\d{4,})-(CHORE|FEATURE|HOTFIX)\.md$/;
+export const ISSUE_LOCALE_SIBLING_RE =
+  /^(ISS|ISS2)-(\d{4,})-(CHORE|FEATURE|HOTFIX)\.([a-zA-Z]{2,3}(?:-[a-zA-Z0-9]+)*)\.md$/;
 
 export const STATUSES = ["ready", "proposed", "review", "done", "hold", "rejected"];
 export const CATEGORIES = ["BUG", "QUAL", "DOC", "LOC", "ARCH", "TOOL"];
@@ -137,6 +139,7 @@ export function loadIssueFiles(targetDir) {
   const errors = [];
   for (const entry of fs.readdirSync(issuesDir, { withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
+    if (ISSUE_LOCALE_SIBLING_RE.test(entry.name)) continue;
     try {
       const issue = readIssueFile(path.join(issuesDir, entry.name));
       issues.push(issue);
