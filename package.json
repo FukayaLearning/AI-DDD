@@ -2,6 +2,7 @@
   "name": "ai-ddd",
   "version": "0.1.0",
   "description": "OpenSpec x DDD platform CLI, custom ddd-driven schema, AI skills, and 4-language reference examples",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "ai-ddd": "./bin/ai-ddd.js"
