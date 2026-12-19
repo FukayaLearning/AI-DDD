@@ -1,5 +1,24 @@
-export function generatePythonSkeleton({ projectName, contextName, contextCode = "CTX", locale = "en", dist, cliPath }) {
+import { getSkeletonCatalogTexts } from "./i18n_texts.js";
+
+export function generatePythonSkeleton({
+  projectName,
+  contextName,
+  contextCode = "CTX",
+  baseLocale = "en",
+  supportedLocales = [],
+  locale,
+  dist,
+  cliPath,
+}) {
   const C = contextCode;
+  const resolvedBase = baseLocale || "en";
+  const resolvedSupported =
+    Array.isArray(supportedLocales) && supportedLocales.length > 0
+      ? supportedLocales
+      : locale && locale.toLowerCase() !== resolvedBase.toLowerCase()
+        ? [locale]
+        : [];
+  const baseTexts = getSkeletonCatalogTexts(resolvedBase);
   const files = {};
 
   files["pyproject.toml"] = `[project]
@@ -41,7 +60,17 @@ fail_under = 100
   files["src/presentation/controllers/health/__init__.py"] = "";
   files["src/presentation/views/__init__.py"] = "";
   files["src/presentation/views/health/__init__.py"] = "";
-  files["src/presentation/i18n/__init__.py"] = "";
+  files["src/presentation/i18n/__init__.py"] = `import importlib.util
+from pathlib import Path
+
+
+def load_catalog(locale: str) -> dict:
+    catalog_path = Path(__file__).with_name(f"{locale}.py")
+    spec = importlib.util.spec_from_file_location(f"health_i18n_{locale.replace('-', '_')}", catalog_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.MESSAGES
+`;
 
   files["src/domain/shared/result.py"] = `from dataclasses import dataclass
 from typing import Generic, TypeVar
@@ -162,28 +191,29 @@ class SystemClockAdapter:
         return map_raw_timestamp(raw)
 `;
 
-  files["src/presentation/i18n/en.py"] = `MESSAGES = {
-    "locale": "en",
-    "healthyTitle": "Service Healthy",
-    "unavailableTitle": "Service Unavailable",
-    "notFoundTitle": "Not Found",
-    "notFoundBody": "Page Not Found",
+  files[`src/presentation/i18n/${resolvedBase}.py`] = `MESSAGES = {
+    "locale": ${JSON.stringify(resolvedBase)},
+    "healthyTitle": ${JSON.stringify(baseTexts.healthyTitle)},
+    "unavailableTitle": ${JSON.stringify(baseTexts.unavailableTitle)},
+    "notFoundTitle": ${JSON.stringify(baseTexts.notFoundTitle)},
+    "notFoundBody": ${JSON.stringify(baseTexts.notFoundBody)},
     "errorMessages": {
-        "CLOCK_UNAVAILABLE": "System clock is unavailable",
+        "CLOCK_UNAVAILABLE": ${JSON.stringify(baseTexts.clockUnavailable)},
     },
 }
 `;
 
-  if (locale !== "en") {
-    const isJa = locale === "ja";
-    files[`src/presentation/i18n/${locale}.py`] = `MESSAGES = {
-    "locale": ${JSON.stringify(locale)},
-    "healthyTitle": ${JSON.stringify(isJa ? "サービス正常" : `[${locale}] Service Healthy`)},
-    "unavailableTitle": ${JSON.stringify(isJa ? "サービス利用不可" : `[${locale}] Service Unavailable`)},
-    "notFoundTitle": ${JSON.stringify(isJa ? "見つかりません" : `[${locale}] Not Found`)},
-    "notFoundBody": ${JSON.stringify(isJa ? "ページが見つかりません" : `[${locale}] Page Not Found`)},
+  for (const loc of resolvedSupported) {
+    if (!loc || loc.toLowerCase() === resolvedBase.toLowerCase()) continue;
+    const t = getSkeletonCatalogTexts(loc);
+    files[`src/presentation/i18n/${loc}.py`] = `MESSAGES = {
+    "locale": ${JSON.stringify(loc)},
+    "healthyTitle": ${JSON.stringify(t.healthyTitle)},
+    "unavailableTitle": ${JSON.stringify(t.unavailableTitle)},
+    "notFoundTitle": ${JSON.stringify(t.notFoundTitle)},
+    "notFoundBody": ${JSON.stringify(t.notFoundBody)},
     "errorMessages": {
-        "CLOCK_UNAVAILABLE": ${JSON.stringify(isJa ? "システム時刻を取得できません" : `[${locale}] System clock is unavailable`)},
+        "CLOCK_UNAVAILABLE": ${JSON.stringify(t.clockUnavailable)},
     },
 }
 `;
@@ -209,11 +239,13 @@ from threading import Thread
 from typing import Dict, Iterator
 from src.application.services.health.get_health import GetHealthUseCase
 from src.domain.shared.result import Err
-from src.presentation.i18n.en import MESSAGES as EN_MESSAGES
+from src.presentation.i18n import load_catalog
 from src.presentation.views.health.health_view import localize_error, render_html
 
+BASE_MESSAGES = load_catalog(${JSON.stringify(resolvedBase)})
 
-def make_handler(use_case: GetHealthUseCase, messages: Dict[str, str] = EN_MESSAGES):
+
+def make_handler(use_case: GetHealthUseCase, messages: Dict[str, str] = BASE_MESSAGES):
     msg = messages
 
     class HealthHandler(BaseHTTPRequestHandler):
@@ -252,7 +284,7 @@ def make_handler(use_case: GetHealthUseCase, messages: Dict[str, str] = EN_MESSA
 
 
 @contextmanager
-def run_presentation_server(use_case: GetHealthUseCase, port: int = 0, messages: Dict[str, str] = EN_MESSAGES) -> Iterator[str]:
+def run_presentation_server(use_case: GetHealthUseCase, port: int = 0, messages: Dict[str, str] = BASE_MESSAGES) -> Iterator[str]:
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(use_case, messages))
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -265,12 +297,19 @@ def run_presentation_server(use_case: GetHealthUseCase, port: int = 0, messages:
         thread.join(timeout=2)
 `;
 
+  const allLocales = [resolvedBase, ...resolvedSupported.filter((l) => l && l.toLowerCase() !== resolvedBase.toLowerCase())];
+  const catalogEntries = allLocales
+    .map((loc) => `        ${JSON.stringify(loc)}: load_catalog(${JSON.stringify(loc)}),`)
+    .join("\n");
   const pyMainSelect =
-    locale !== "en"
-      ? `    import importlib
-    active_locale = os.environ.get("APP_LOCALE", ${JSON.stringify(locale)})
-    messages = importlib.import_module("src.presentation.i18n.en").MESSAGES if active_locale == "en" else importlib.import_module(f"src.presentation.i18n.{active_locale}").MESSAGES`
-      : `    from src.presentation.i18n.en import MESSAGES as messages`;
+    allLocales.length > 1
+      ? `    from src.presentation.i18n import load_catalog
+    catalogs = {
+${catalogEntries}
+    }
+    messages = catalogs.get(os.environ.get("APP_LOCALE", ${JSON.stringify(resolvedBase)}), catalogs[${JSON.stringify(resolvedBase)}])`
+      : `    from src.presentation.i18n import load_catalog
+    messages = load_catalog(${JSON.stringify(resolvedBase)})`;
 
   files["src/main.py"] = `import os
 from http.server import ThreadingHTTPServer
@@ -583,14 +622,20 @@ class TestSkeletonLayers(unittest.TestCase):
             subprocess.run(["node", str(ROOT / "scripts" / "browser_driver.mjs"), json.dumps(scenarios)], check=True)
             mock_uc.result = Err(DomainError(code="CLOCK_UNAVAILABLE", message="mock outage"))
             scenarios_err = [
-                {"url": f"{base_url}/", "selector": "[data-testid='error-banner']", "expected": "CLOCK_UNAVAILABLE: System clock is unavailable"},
-                {"url": f"{base_url}/missing", "selector": "[data-testid='not-found']", "expected": "Page Not Found"},
+                {"url": f"{base_url}/", "selector": "[data-testid='error-banner']", "expected": ${JSON.stringify(`CLOCK_UNAVAILABLE: ${baseTexts.clockUnavailable}`)}},
+                {"url": f"{base_url}/missing", "selector": "[data-testid='not-found']", "expected": ${JSON.stringify(baseTexts.notFoundBody)}},
             ]
             subprocess.run(["node", str(ROOT / "scripts" / "browser_driver.mjs"), json.dumps(scenarios_err)], check=True)
-${locale !== "en" ? `        import importlib
-        user_msg = importlib.import_module("src.presentation.i18n.${locale}").MESSAGES
-        with run_presentation_server(mock_uc, 0, user_msg) as base_url_loc:
-            subprocess.run(["node", str(ROOT / "scripts" / "browser_driver.mjs"), json.dumps([{"url": f"{base_url_loc}/", "selector": "[data-testid='error-banner']", "expected": ${JSON.stringify(locale === "ja" ? "CLOCK_UNAVAILABLE: システム時刻を取得できません" : `CLOCK_UNAVAILABLE: [${locale}] System clock is unavailable`)} }])], check=True)` : ""}
+${resolvedSupported
+  .filter((loc) => loc && loc.toLowerCase() !== resolvedBase.toLowerCase())
+  .map((loc) => {
+    const t = getSkeletonCatalogTexts(loc);
+    return `        from src.presentation.i18n import load_catalog
+        loc_msg = load_catalog(${JSON.stringify(loc)})
+        with run_presentation_server(mock_uc, 0, loc_msg) as base_url_loc:
+            subprocess.run(["node", str(ROOT / "scripts" / "browser_driver.mjs"), json.dumps([{"url": f"{base_url_loc}/", "selector": "[data-testid='error-banner']", "expected": ${JSON.stringify(`CLOCK_UNAVAILABLE: ${t.clockUnavailable}`)} }])], check=True)`;
+  })
+  .join("\n")}
 `;
 
   if (dist === "docker") {
