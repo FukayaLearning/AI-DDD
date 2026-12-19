@@ -3,7 +3,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { verifyProject } from "../src/verifier.js";
+import * as i18n from "../src/i18n.js";
 import { stampTranslationFile, verifyUiCatalogs } from "../src/i18n.js";
+import { resolveInitLocale, buildOpenSpecConfig, buildAgentsMd } from "../src/installer.js";
+import { promptLocaleOptions } from "../src/cli.js";
 import { analyzeTraceability, writeTraceabilityMatrix } from "../src/tracer.js";
 import { verifyIntegrationChecklists, verifyTestCaseIds } from "../src/test-spec.js";
 
@@ -181,6 +184,7 @@ console.log("PASS: governance structure verification tests");
     stampTranslationFile(dir, "docs/domain/ubiquitous-language.ja.md");
     stampTranslationFile(dir, "docs/domain/context-map.ja.md");
     writeFile(dir, "src/presentation/i18n/ja.ts", 'export const ja = { title: "注文", submit: "送信" };\n');
+    stampTranslationFile(dir, "src/presentation/i18n/ja.ts");
 
     const r2 = verifyProject(dir);
     assert.equal(r2.ok, true, JSON.stringify(r2.errors));
@@ -208,6 +212,7 @@ console.log("PASS: governance localization & i18n catalog verification tests");
   try {
     writeFile(dir, "src/presentation/i18n/en.ts", 'export const en = { title: "Order" };\n');
     writeFile(dir, "src/presentation/i18n/ja.ts", 'export const ja = { title: "注文" };\n');
+    stampTranslationFile(dir, "src/presentation/i18n/ja.ts");
     writeFile(
       dir,
       "src/presentation/i18n/order/en.ts",
@@ -218,6 +223,7 @@ console.log("PASS: governance localization & i18n catalog verification tests");
       "src/presentation/i18n/order/ja.ts",
       'export const ja = { title: "注文", submit: "送信" };\n'
     );
+    stampTranslationFile(dir, "src/presentation/i18n/order/ja.ts");
     assert.deepEqual(verifyUiCatalogs(dir, "ja"), []);
 
     // Mismatch inside the resource subfolder catalog is reported
@@ -474,6 +480,8 @@ console.log("PASS: governance translation locale & UI catalog base checks");
     stampTranslationFile(multiDir, "docs/domain/ubiquitous-language.fr.md");
     stampTranslationFile(multiDir, "docs/domain/context-map.fr.md");
     writeFile(multiDir, "src/presentation/i18n/fr.ts", 'export const fr = { title: "Commande" };\n');
+    stampTranslationFile(multiDir, "src/presentation/i18n/ja.ts");
+    stampTranslationFile(multiDir, "src/presentation/i18n/fr.ts");
 
     const rOk = verifyProject(multiDir);
     assert.equal(rOk.ok, true, JSON.stringify(rOk.errors));
@@ -517,6 +525,7 @@ console.log("PASS: governance translation locale & UI catalog base checks");
     assert.ok(rMismatch.errors.some((e) => e.includes("[I18n Catalog Mismatch]") && e.includes("present in 'ja' catalog")));
 
     writeFile(jaBaseDir, "src/presentation/i18n/en.ts", 'export const en = { title: "Order", submit: "Submit" };\n');
+    stampTranslationFile(jaBaseDir, "src/presentation/i18n/en.ts");
     const rOk = verifyProject(jaBaseDir);
     assert.equal(rOk.ok, true, JSON.stringify(rOk.errors));
   } finally {
@@ -533,6 +542,7 @@ console.log("PASS: governance translation locale & UI catalog base checks");
     stampTranslationFile(legacyDir, "docs/domain/context-map.ja.md");
     writeFile(legacyDir, "src/presentation/i18n/en.ts", 'export const en = { title: "Order" };\n');
     writeFile(legacyDir, "src/presentation/i18n/ja.ts", 'export const ja = { title: "注文" };\n');
+    stampTranslationFile(legacyDir, "src/presentation/i18n/ja.ts");
     const rLegacy = verifyProject(legacyDir);
     assert.equal(rLegacy.ok, true, JSON.stringify(rLegacy.errors));
   } finally {
@@ -541,6 +551,102 @@ console.log("PASS: governance translation locale & UI catalog base checks");
 }
 
 console.log("PASS: governance multi-supported, non-English base, redundant base, and legacy config checks");
+
+// 8c. Review follow-ups: catalog hash lock, unsupported-locale warnings, alias removal, resolveInitLocale, interactive re-prompting
+{
+  assert.equal("resolveMasterForTranslation" in i18n, false, "resolveMasterForTranslation alias must be removed");
+
+  const dir = makeFixture({ baseLocale: "en", supportedLocales: ["ja"] });
+  try {
+    writeFile(dir, "src/domain/shared/result.ts", "export const ok = true;\n");
+    writeFile(dir, "docs/domain/ubiquitous-language.ja.md", "# UL JA\n");
+    writeFile(dir, "docs/domain/context-map.ja.md", "# CM JA\n");
+    stampTranslationFile(dir, "docs/domain/ubiquitous-language.ja.md");
+    stampTranslationFile(dir, "docs/domain/context-map.ja.md");
+    writeFile(dir, "src/presentation/i18n/en.ts", 'export const en = { title: "Order" };\n');
+    writeFile(dir, "src/presentation/i18n/ja.ts", 'export const ja = { title: "注文" };\n');
+
+    // Missing translations.lock.json
+    const rNoLock = verifyProject(dir);
+    assert.equal(rNoLock.ok, false);
+    assert.ok(rNoLock.errors.some((e) => e.includes("[Missing Catalog Hash]") && e.includes("ja.ts")));
+
+    // Stamping base catalog is rejected
+    assert.throws(() => stampTranslationFile(dir, "src/presentation/i18n/en.ts"), /Cannot stamp base/);
+
+    // Stamp derived catalog -> passes
+    const stamped = stampTranslationFile(dir, "src/presentation/i18n/ja.ts");
+    assert.equal(stamped.kind, "catalog");
+    assert.equal(verifyProject(dir).ok, true);
+
+    // Edit base catalog without re-stamping -> stale catalog error
+    writeFile(dir, "src/presentation/i18n/en.ts", 'export const en = { title: "Order v2" };\n');
+    const rStale = verifyProject(dir);
+    assert.equal(rStale.ok, false);
+    assert.ok(rStale.errors.some((e) => e.includes("[Stale Catalog Translation]") && e.includes("ja.ts")));
+
+    // Re-stamp -> passes again
+    stampTranslationFile(dir, "src/presentation/i18n/ja.ts");
+    assert.equal(verifyProject(dir).ok, true);
+
+    // Source mismatch and invalid JSON lock
+    const lockPath = path.join(dir, "src/presentation/i18n/translations.lock.json");
+    writeFile(dir, "src/presentation/i18n/translations.lock.json", JSON.stringify({ ja: { source: "wrong.ts", sha256: "0".repeat(64) } }));
+    const rSrcMismatch = verifyProject(dir);
+    assert.equal(rSrcMismatch.ok, false);
+    assert.ok(rSrcMismatch.errors.some((e) => e.includes("[Catalog Hash Source Mismatch]")));
+
+    fs.writeFileSync(lockPath, "{not-json");
+    const rInvalid = verifyProject(dir);
+    assert.equal(rInvalid.ok, false);
+    assert.ok(rInvalid.errors.some((e) => e.includes("[Invalid Catalog Lock]")));
+
+    // Restore valid lock, then add unsupported-locale doc & catalog (non-blocking warnings)
+    fs.rmSync(lockPath);
+    stampTranslationFile(dir, "src/presentation/i18n/ja.ts");
+    writeFile(dir, "docs/domain/ubiquitous-language.fr.md", "# UL FR\n");
+    stampTranslationFile(dir, "docs/domain/ubiquitous-language.fr.md");
+    writeFile(dir, "src/presentation/i18n/fr.ts", 'export const fr = { title: "Commande" };\n');
+    stampTranslationFile(dir, "src/presentation/i18n/fr.ts");
+    const rWarn = verifyProject(dir);
+    assert.equal(rWarn.ok, true, JSON.stringify(rWarn.errors));
+    assert.ok(rWarn.warnings.some((w) => w.includes("[Unsupported Translation Locale]") && w.includes("ubiquitous-language.fr.md")));
+    assert.ok(rWarn.warnings.some((w) => w.includes("[Unsupported Translation Locale]") && w.includes("fr.ts")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // Unified resolveInitLocale helper rejects conflicting/empty arguments everywhere
+  assert.deepEqual(resolveInitLocale({}), { base: "en", supported: [] });
+  assert.deepEqual(resolveInitLocale({ locale: "ja" }), { base: "en", supported: ["ja"] });
+  assert.throws(() => resolveInitLocale({ baseLocale: "en", locale: "ja" }), /Cannot combine/);
+  assert.throws(() => resolveInitLocale({ baseLocale: "" }), /Invalid BCP 47/);
+  assert.throws(
+    () => buildOpenSpecConfig({ projectName: "p", contextName: "c", contextCode: "CTX", lang: "ts", dist: "docker", baseLocale: "en", locale: "ja" }),
+    /Cannot combine/
+  );
+  assert.throws(
+    () => buildAgentsMd({ projectName: "p", contextName: "c", baseLocale: "en", locale: "ja" }),
+    /Cannot combine/
+  );
+
+  // Interactive prompt re-prompt loop
+  const answers = ["bad_tag!", "ja", "en,", "ja", "invalid!", "en,pt-BR"];
+  let idx = 0;
+  const promptWarnings = [];
+  const prompted = await promptLocaleOptions(async () => answers[idx++], {
+    warn: (m) => promptWarnings.push(m),
+  });
+  assert.deepEqual(prompted, { baseLocale: "ja", supportedLocales: ["en", "pt-BR"] });
+  assert.equal(promptWarnings.length, 4, JSON.stringify(promptWarnings));
+
+  const noneAnswers = ["", "none"];
+  let noneIdx = 0;
+  const promptedNone = await promptLocaleOptions(async () => noneAnswers[noneIdx++], { warn: () => {} });
+  assert.deepEqual(promptedNone, { baseLocale: "en", supportedLocales: [] });
+}
+
+console.log("PASS: governance catalog hash lock, unsupported warnings, installer helper, and prompt re-prompt tests");
 
 // 9. Traceability: requirement context code and scenario parent prefix are enforced
 {
