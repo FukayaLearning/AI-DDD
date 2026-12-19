@@ -1,6 +1,6 @@
 ---
 id: ISS-0013-CHORE
-status: proposed
+status: review
 category: LOC
 agreed: 2026-12-19
 change: base-and-supported-locales
