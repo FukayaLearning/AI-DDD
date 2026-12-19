@@ -1,4 +1,5 @@
 import { getSkeletonCatalogTexts } from "./i18n_texts.js";
+import { buildCatalogLockContent } from "../i18n.js";
 
 export function generatePythonSkeleton({
   projectName,
@@ -203,8 +204,10 @@ class SystemClockAdapter:
 }
 `;
 
-  for (const loc of resolvedSupported) {
-    if (!loc || loc.toLowerCase() === resolvedBase.toLowerCase()) continue;
+  const supportedPyLocales = resolvedSupported.filter(
+    (loc) => loc && loc.toLowerCase() !== resolvedBase.toLowerCase()
+  );
+  for (const loc of supportedPyLocales) {
     const t = getSkeletonCatalogTexts(loc);
     files[`src/presentation/i18n/${loc}.py`] = `MESSAGES = {
     "locale": ${JSON.stringify(loc)},
@@ -217,6 +220,13 @@ class SystemClockAdapter:
     },
 }
 `;
+  }
+  if (supportedPyLocales.length > 0) {
+    files["src/presentation/i18n/translations.lock.json"] = buildCatalogLockContent(
+      `${resolvedBase}.py`,
+      files[`src/presentation/i18n/${resolvedBase}.py`],
+      supportedPyLocales
+    );
   }
 
   files["src/presentation/views/health/health_view.py"] = `from html import escape

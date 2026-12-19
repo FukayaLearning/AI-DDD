@@ -1,4 +1,5 @@
 import { getSkeletonCatalogTexts, toSafeLocaleIdent } from "./i18n_texts.js";
+import { buildCatalogLockContent } from "../i18n.js";
 
 export function generateGoSkeleton({
   projectName,
@@ -225,6 +226,13 @@ var ${varName} = HealthMessages{
 	},
 }
 `;
+  }
+  if (supportedGoLocales.length > 0) {
+    files["internal/presentation/i18n/translations.lock.json"] = buildCatalogLockContent(
+      `${resolvedBase}.go`,
+      files[`internal/presentation/i18n/${resolvedBase}.go`],
+      supportedGoLocales
+    );
   }
 
   files["internal/presentation/views/health/health_view.go"] = `package healthview

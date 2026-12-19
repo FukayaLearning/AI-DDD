@@ -1,4 +1,5 @@
 import { getSkeletonCatalogTexts, toSafeLocaleIdent } from "./i18n_texts.js";
+import { buildCatalogLockContent } from "../i18n.js";
 
 export function generateRustSkeleton({
   projectName,
@@ -261,6 +262,13 @@ pub const MESSAGES: HealthMessages = HealthMessages {
     ],
 };
 `;
+  }
+  if (supportedRsLocales.length > 0) {
+    files["src/presentation/i18n/translations.lock.json"] = buildCatalogLockContent(
+      `${resolvedBase}.rs`,
+      files[`src/presentation/i18n/${resolvedBase}.rs`],
+      supportedRsLocales
+    );
   }
 
   files["src/presentation/views/mod.rs"] = `pub mod health;

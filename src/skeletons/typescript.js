@@ -1,4 +1,5 @@
 import { getSkeletonCatalogTexts, toSafeLocaleIdent } from "./i18n_texts.js";
+import { buildCatalogLockContent } from "../i18n.js";
 
 export function generateTypeScriptSkeleton({
   projectName,
@@ -233,8 +234,10 @@ export const messages: HealthMessages = {
 export const baseMessages: HealthMessages = messages;
 `;
 
-  for (const loc of resolvedSupported) {
-    if (!loc || loc.toLowerCase() === resolvedBase.toLowerCase()) continue;
+  const supportedTsLocales = resolvedSupported.filter(
+    (loc) => loc && loc.toLowerCase() !== resolvedBase.toLowerCase()
+  );
+  for (const loc of supportedTsLocales) {
     const t = getSkeletonCatalogTexts(loc);
     files[`src/presentation/i18n/${loc}.ts`] = `import type { HealthMessages } from "./${resolvedBase}.ts";
 
@@ -249,6 +252,13 @@ export const messages: HealthMessages = {
   },
 };
 `;
+  }
+  if (supportedTsLocales.length > 0) {
+    files["src/presentation/i18n/translations.lock.json"] = buildCatalogLockContent(
+      `${resolvedBase}.ts`,
+      files[`src/presentation/i18n/${resolvedBase}.ts`],
+      supportedTsLocales
+    );
   }
 
   files["src/presentation/views/health/health_view.ts"] = `import type { HealthMessages } from "../../i18n/${resolvedBase}.ts";
