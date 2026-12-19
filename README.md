@@ -2,6 +2,8 @@
 
 A reusable **OpenSpec × Domain-Driven Design (DDD)** workflow platform combining a custom OpenSpec schema (`ddd-driven`), a Node.js initializer and governance verifier CLI (`ai-ddd`), multi-agent role rules (`skills/ddd-workflow/SKILL.md`), and end-to-end **Ordering Bounded Context** reference examples in **TypeScript, Python, Go, and Rust**.
 
+For the design rationale behind these choices, see [`docs/concept.md`](docs/concept.md) (English) and [`docs/concept.ja.md`](docs/concept.ja.md) (Japanese). The README covers How; the concept covers Why.
+
 ## Key Architecture & Principles
 
 - **1 Repository = 1 Bounded Context (platform convention)**: This is a platform convention, not a universal DDD rule. Cross-repository OpenSpec federation is documented as `T.B.D.` in `docs/domain/context-map.md`; specs live under `openspec/specs/<bounded-context>/<capability>/spec.md`. Core Domain, Generic/Supporting Subdomains, and distillation decisions are recorded in the context map; Shared Kernel is reserved for cross-context model subsets, not intra-context utility code.
@@ -33,6 +35,8 @@ A reusable **OpenSpec × Domain-Driven Design (DDD)** workflow platform combinin
 - `skills/ddd-workflow/SKILL.md`: AI agent workflow skill deployed to Antigravity, Claude Code, Hermes Agent, and GitHub Copilot
 - `bin/ai-ddd.js`, `src/`: Zero-dependency Node.js CLI (`init`, `verify`, `trace`, `i18n stamp`, `install-schema`) and clean 4-language × 3-distribution (`docker`, `binary`, `library`) skeleton generators
 - `examples/{typescript,python,go,rust}/`: Full Ordering Bounded Context reference implementations with archived OpenSpec specs, domain docs, 4-layer source, unit/browser tests, and integration tests
+- `docs/concept.md` / `docs/concept.ja.md`: The AI-DDD concept (Why), explaining the design rationale behind the workflow and governance choices
+- `docs/glossary.md` / `docs/glossary.ja.md`: Platform meta vocabulary (English master + Japanese sibling) covering USDM, the request/issue/requirement-specification/design layers, DDD terms, and tools/agents; checked by `ai-ddd glossary --check`
 - `openspec/`: Standard `spec-driven` OpenSpec workspace managing the `AI-DDD` platform itself
 
 ## CLI Usage
@@ -58,6 +62,9 @@ node bin/ai-ddd.js roadmap --write --target /path/to/my-context
 
 # Verify issue IDs, front-matter, proposal Issue: lines, and roadmap freshness
 node bin/ai-ddd.js roadmap --check --target /path/to/my-context
+
+# Verify glossary term IDs, translation freshness, and relative links
+node bin/ai-ddd.js glossary --check --target /path/to/my-context
 ```
 
 Supported flags for `init`:
@@ -70,7 +77,11 @@ Supported flags for `init`:
 
 ### Issue roadmap
 
-Agreed issues are recorded as one file per issue under `docs/issues/ISS-<NNNN>-<TYPE>.md` (`<NNNN>` = zero-padded GitHub Issue number, `<TYPE>` = `CHORE` / `FEATURE` / `HOTFIX`). Each file carries front-matter `id`, `status`, `category`, `agreed`, `change`, `source`, `title`, and `title_ja`. `docs/roadmap.md` (English master) and `docs/roadmap.ja.md` are generated views; do not edit them by hand. `done` and `rejected` issues are omitted. Projects without `docs/issues/` are skipped by `ai-ddd roadmap --check`. The full workflow rules (GitHub Issue vs pre-issue, 未決 format, numbering, and synchronization) are defined in `docs/issue-rules.md`.
+Agreed issues are recorded as one file per issue under `docs/issues/ISS-<NNNN>-<TYPE>.md` (`<NNNN>` = zero-padded GitHub Issue number, `<TYPE>` = `CHORE` / `FEATURE` / `HOTFIX`). Each file carries front-matter `id`, `status`, `category`, `agreed`, `change`, `source`, `title`, and `title_ja`. `docs/roadmap.md` (English master) and `docs/roadmap.ja.md` are generated views; do not edit them by hand. `done` and `rejected` issues are omitted. Projects without `docs/issues/` are skipped by `ai-ddd roadmap --check`. The full workflow rules (GitHub Issue vs pre-issue, parameter format, numbering, and synchronization) are defined in `docs/issue-rules.md`.
+
+### Glossary
+
+Platform-specific terms are defined in [`docs/glossary.md`](docs/glossary.md) (English master) and [`docs/glossary.ja.md`](docs/glossary.ja.md) (Japanese sibling). Bounded Context domain terms remain in each context's `docs/domain/ubiquitous-language.md`; the glossary links to the reference ULs and does not duplicate domain definitions. `ai-ddd glossary --check --target <dir>` verifies required term IDs, English/Japanese term parity, translation freshness (`ai-ddd-translation` header), and relative links and anchors. Projects without `docs/glossary.md` are skipped.
 
 ### Pre-review sync
 
@@ -93,6 +104,9 @@ npm test
 
 # Verify governance across all four language examples
 npm run verify:examples
+
+# Verify the platform glossary (English master + Japanese sibling)
+node bin/ai-ddd.js glossary --check --target .
 
 # Validate root OpenSpec change
 openspec validate strengthen-engineering-governance --strict

@@ -1,0 +1,3 @@
+== node tests/glossary.test.mjs ==
+PASS: glossary reference-integrity verification tests
+EXIT_CODE=0
