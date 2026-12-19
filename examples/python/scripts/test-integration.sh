@@ -148,15 +148,15 @@ try:
         b_proc.terminate(); b_proc.wait(timeout=5)
         os.remove(bad_path)
 
-    # IT-ORD-010: Localized Web UI rendering (ja default & APP_LOCALE=en)
-    st, ja_body = http_req(f"{base_url}/", "GET")
-    assert st == 200 and "<html lang='ja'>" in ja_body and "注文作成" in ja_body
-    e_proc, e_url = start_server({"ORDER_DATA_DIR": data_dir, "APP_LOCALE": "en"})
+    # IT-ORD-010: Localized Web UI rendering (en default & APP_LOCALE=ja)
+    st, en_body = http_req(f"{base_url}/", "GET")
+    assert st == 200 and "<html lang='en'>" in en_body and "Place Order" in en_body
+    j_proc, j_url = start_server({"ORDER_DATA_DIR": data_dir, "APP_LOCALE": "ja"})
     try:
-        st, en_body = http_req(f"{e_url}/", "GET")
-        assert st == 200 and "<html lang='en'>" in en_body and "Place Order" in en_body
+        st, ja_body = http_req(f"{j_url}/", "GET")
+        assert st == 200 and "<html lang='ja'>" in ja_body and "注文作成" in ja_body
     finally:
-        e_proc.terminate(); e_proc.wait(timeout=5)
+        j_proc.terminate(); j_proc.wait(timeout=5)
 
     # IT-ORD-011: Multiple order lines (1..5)
     st, body = http_req(f"{base_url}/orders", "POST", [
