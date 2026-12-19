@@ -28,4 +28,4 @@
 
 ## 5. Verification & Evidence
 
-- [ ] 5.1 [verify] Run `node bin/ai-ddd.js verify --target .`, `node bin/ai-ddd.js glossary --check --target .`, `node bin/ai-ddd.js roadmap --check --target .`, `npm test`, and `npm run verify:examples`, and record deterministic evidence under `openspec/changes/english-base-root-docs/evidence/5.1/`.
+- [x] 5.1 [verify] Run `node bin/ai-ddd.js verify --target .`, `node bin/ai-ddd.js glossary --check --target .`, `node bin/ai-ddd.js roadmap --check --target .`, `npm test`, and `npm run verify:examples`, and record deterministic evidence under `openspec/changes/english-base-root-docs/evidence/5.1/`.
