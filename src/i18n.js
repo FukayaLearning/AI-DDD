@@ -21,7 +21,7 @@ export function parseTranslationHeader(content) {
   return { source: m[1], sha256: m[2].toLowerCase(), locale: m[3] };
 }
 
-export function resolveMasterForTranslation(absTarget, absTranslation) {
+export function resolveBaseForTranslation(absTarget, absTranslation) {
   const rel = path.relative(absTarget, absTranslation).replace(/\\/g, "/");
   const changeMatch = rel.match(
     /^(openspec\/changes\/(?:archive\/[^/]+|[^/]+))\/i18n\/([^/]+)\/(.+)$/
@@ -29,7 +29,7 @@ export function resolveMasterForTranslation(absTarget, absTranslation) {
   if (changeMatch) {
     const [, changeDir, locale, innerRel] = changeMatch;
     return {
-      masterAbs: path.join(absTarget, changeDir, innerRel),
+      baseAbs: path.join(absTarget, changeDir, innerRel),
       locale,
       relSource: path.posix.relative(path.posix.dirname(rel), `${changeDir}/${innerRel}`),
     };
@@ -37,15 +37,17 @@ export function resolveMasterForTranslation(absTarget, absTranslation) {
   const siblingMatch = rel.match(/^(.+)\.([a-zA-Z]{2,3}(?:-[a-zA-Z0-9]+)*)\.md$/);
   if (siblingMatch) {
     const [, base, locale] = siblingMatch;
-    const masterRel = `${base}.md`;
+    const baseRel = `${base}.md`;
     return {
-      masterAbs: path.join(absTarget, masterRel),
+      baseAbs: path.join(absTarget, baseRel),
       locale,
-      relSource: path.posix.basename(masterRel),
+      relSource: path.posix.basename(baseRel),
     };
   }
   return null;
 }
+
+export const resolveMasterForTranslation = resolveBaseForTranslation;
 
 export function stampTranslationFile(targetDir, translationFile) {
   const absTarget = path.resolve(targetDir);
@@ -56,17 +58,17 @@ export function stampTranslationFile(targetDir, translationFile) {
   if (!fs.existsSync(absTranslation)) {
     throw new Error(`Translation file not found: ${absTranslation}`);
   }
-  const resolved = resolveMasterForTranslation(absTarget, absTranslation);
+  const resolved = resolveBaseForTranslation(absTarget, absTranslation);
   if (!resolved) {
     throw new Error(
-      `Cannot infer master file for '${translationFile}'. Expected i18n/<locale>/... or <name>.<locale>.md`
+      `Cannot infer base document for '${translationFile}'. Expected i18n/<locale>/... or <name>.<locale>.md`
     );
   }
-  if (!fs.existsSync(resolved.masterAbs)) {
-    throw new Error(`Master file not found: ${resolved.masterAbs}`);
+  if (!fs.existsSync(resolved.baseAbs)) {
+    throw new Error(`Base document not found: ${resolved.baseAbs}`);
   }
 
-  const sha256 = computeFileSha256(resolved.masterAbs);
+  const sha256 = computeFileSha256(resolved.baseAbs);
   const header = formatTranslationHeader({
     source: resolved.relSource,
     sha256,
@@ -83,7 +85,7 @@ export function stampTranslationFile(targetDir, translationFile) {
     updated = `${header}\n\n${existing}`;
   }
   fs.writeFileSync(absTranslation, updated, "utf8");
-  return { translation: absTranslation, master: resolved.masterAbs, sha256, locale: resolved.locale };
+  return { translation: absTranslation, base: resolved.baseAbs, sha256, locale: resolved.locale };
 }
 
 function listMarkdownFiles(dir, results = []) {
@@ -103,11 +105,34 @@ function isSiblingTranslation(rel) {
   return /\.[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]+)*\.md$/.test(rel);
 }
 
-export function verifyTranslations(absTarget, userLocale) {
+function toLocaleSpec(localeConfig) {
+  if (localeConfig && typeof localeConfig === "object") {
+    return {
+      base: localeConfig.base || "en",
+      supported: Array.isArray(localeConfig.supported) ? localeConfig.supported : [],
+    };
+  }
+  if (typeof localeConfig === "string") {
+    return {
+      base: "en",
+      supported: localeConfig && localeConfig.toLowerCase() !== "en" ? [localeConfig] : [],
+    };
+  }
+  return { base: "en", supported: [] };
+}
+
+export function verifyTranslations(absTarget, localeConfig) {
+  const { base, supported } = toLocaleSpec(localeConfig);
   const errors = [];
 
   const checkTranslation = (transAbs, expectedLocale) => {
     const rel = path.relative(absTarget, transAbs).replace(/\\/g, "/");
+    if (expectedLocale && expectedLocale.toLowerCase() === base.toLowerCase()) {
+      errors.push(
+        `[Redundant Base Translation] ${rel}: derived translation locale '${expectedLocale}' matches base locale '${base}'`
+      );
+      return;
+    }
     const content = fs.readFileSync(transAbs, "utf8");
     const header = parseTranslationHeader(content);
     if (!header) {
@@ -119,21 +144,21 @@ export function verifyTranslations(absTarget, userLocale) {
         `[Translation Locale Mismatch] ${rel}: header locale '${header.locale}' does not match path locale '${expectedLocale}'`
       );
     }
-    const masterAbs = path.resolve(path.dirname(transAbs), header.source);
-    if (!fs.existsSync(masterAbs)) {
-      errors.push(`[Orphan Translation] ${rel}: master '${header.source}' does not exist`);
+    const baseAbs = path.resolve(path.dirname(transAbs), header.source);
+    if (!fs.existsSync(baseAbs)) {
+      errors.push(`[Orphan Translation] ${rel}: base '${header.source}' does not exist`);
       return;
     }
-    const actualHash = computeFileSha256(masterAbs);
+    const actualHash = computeFileSha256(baseAbs);
     if (actualHash !== header.sha256) {
       errors.push(
-        `[Stale Translation] ${rel}: master '${header.source}' changed (expected ${header.sha256.slice(0, 8)}, actual ${actualHash.slice(0, 8)})`
+        `[Stale Translation] ${rel}: base '${header.source}' changed (expected ${header.sha256.slice(0, 8)}, actual ${actualHash.slice(0, 8)})`
       );
     }
   };
 
   // Persistent docs: docs/domain, docs/testing, openspec/specs
-  const persistentMasters = [];
+  const persistentBaseDocs = [];
   for (const sub of ["docs/domain", "docs/testing", "openspec/specs"]) {
     for (const file of listMarkdownFiles(path.join(absTarget, sub))) {
       const rel = path.relative(absTarget, file).replace(/\\/g, "/");
@@ -141,14 +166,14 @@ export function verifyTranslations(absTarget, userLocale) {
       if (m) {
         checkTranslation(file, m[1]);
       } else {
-        persistentMasters.push(file);
+        persistentBaseDocs.push(file);
       }
     }
   }
 
   // Active changes
   const changesRoot = path.join(absTarget, "openspec", "changes");
-  const changeMasters = [];
+  const changeBaseDocs = [];
   if (fs.existsSync(changesRoot)) {
     for (const entry of fs.readdirSync(changesRoot, { withFileTypes: true })) {
       if (!entry.isDirectory() || entry.name === "archive") continue;
@@ -164,25 +189,26 @@ export function verifyTranslations(absTarget, userLocale) {
           relFromChange === "test-plan.md" ||
           relFromChange.startsWith("specs/")
         ) {
-          changeMasters.push({ changeDir, file, relFromChange });
+          changeBaseDocs.push({ changeDir, file, relFromChange });
         }
       }
     }
   }
 
-  if (userLocale && userLocale !== "en") {
-    for (const master of persistentMasters) {
-      const expected = master.replace(/\.md$/, `.${userLocale}.md`);
+  for (const loc of supported) {
+    if (!loc || loc.toLowerCase() === base.toLowerCase()) continue;
+    for (const baseDoc of persistentBaseDocs) {
+      const expected = baseDoc.replace(/\.md$/, `.${loc}.md`);
       if (!fs.existsSync(expected)) {
         const relExp = path.relative(absTarget, expected).replace(/\\/g, "/");
-        errors.push(`[Missing Translation] ${relExp} (required for user locale '${userLocale}')`);
+        errors.push(`[Missing Translation] ${relExp} (required for supported locale '${loc}')`);
       }
     }
-    for (const { changeDir, relFromChange } of changeMasters) {
-      const expected = path.join(changeDir, "i18n", userLocale, relFromChange);
+    for (const { changeDir, relFromChange } of changeBaseDocs) {
+      const expected = path.join(changeDir, "i18n", loc, relFromChange);
       if (!fs.existsSync(expected)) {
         const relExp = path.relative(absTarget, expected).replace(/\\/g, "/");
-        errors.push(`[Missing Translation] ${relExp} (required for user locale '${userLocale}')`);
+        errors.push(`[Missing Translation] ${relExp} (required for supported locale '${loc}')`);
       }
     }
   }
@@ -234,7 +260,8 @@ function collectCatalogDirs(root) {
   return dirs;
 }
 
-export function verifyUiCatalogs(absTarget, userLocale) {
+export function verifyUiCatalogs(absTarget, localeConfig) {
+  const { base, supported } = toLocaleSpec(localeConfig);
   const errors = [];
   const candidates = [];
   const walk = (d) => {
@@ -262,36 +289,37 @@ export function verifyUiCatalogs(absTarget, userLocale) {
         if (CATALOG_NON_LOCALE_FILES.has(entry.name)) continue;
         const ext = path.extname(entry.name);
         if (!CATALOG_SOURCE_EXTENSIONS.has(ext)) continue;
-        const base = path.basename(entry.name, ext);
-        localeFiles.set(base, path.join(i18nDir, entry.name));
+        const loc = path.basename(entry.name, ext);
+        localeFiles.set(loc.toLowerCase(), { locale: loc, filePath: path.join(i18nDir, entry.name) });
       }
       if (localeFiles.size === 0) continue;
 
-      if (userLocale && userLocale !== "en" && !localeFiles.has(userLocale)) {
-        const relDir = path.relative(absTarget, i18nDir).replace(/\\/g, "/");
-        errors.push(`[Missing UI Catalog] ${relDir}: missing catalog for user locale '${userLocale}'`);
+      const relDir = path.relative(absTarget, i18nDir).replace(/\\/g, "/");
+      for (const loc of supported) {
+        if (loc && loc.toLowerCase() !== base.toLowerCase() && !localeFiles.has(loc.toLowerCase())) {
+          errors.push(`[Missing UI Catalog] ${relDir}: missing catalog for supported locale '${loc}'`);
+        }
       }
 
-      const enFile = localeFiles.get("en");
-      if (!enFile) {
-        const relDir = path.relative(absTarget, i18nDir).replace(/\\/g, "/");
-        errors.push(`[Missing UI Catalog] ${relDir}: master 'en' catalog is required`);
+      const baseEntry = localeFiles.get(base.toLowerCase());
+      if (!baseEntry) {
+        errors.push(`[Missing UI Catalog] ${relDir}: base '${base}' catalog is required`);
         continue;
       }
-      const enKeys = extractCatalogKeys(fs.readFileSync(enFile, "utf8"));
+      const baseKeys = extractCatalogKeys(fs.readFileSync(baseEntry.filePath, "utf8"));
 
-      for (const [loc, filePath] of localeFiles.entries()) {
-        if (loc === "en") continue;
+      for (const [locKey, { filePath }] of localeFiles.entries()) {
+        if (locKey === base.toLowerCase()) continue;
         const locKeys = extractCatalogKeys(fs.readFileSync(filePath, "utf8"));
         const relFile = path.relative(absTarget, filePath).replace(/\\/g, "/");
-        for (const k of enKeys) {
+        for (const k of baseKeys) {
           if (!locKeys.has(k)) {
-            errors.push(`[I18n Catalog Mismatch] ${relFile}: missing key '${k}' present in 'en' catalog`);
+            errors.push(`[I18n Catalog Mismatch] ${relFile}: missing key '${k}' present in '${base}' catalog`);
           }
         }
         for (const k of locKeys) {
-          if (!enKeys.has(k)) {
-            errors.push(`[I18n Catalog Mismatch] ${relFile}: extra key '${k}' not present in 'en' catalog`);
+          if (!baseKeys.has(k)) {
+            errors.push(`[I18n Catalog Mismatch] ${relFile}: extra key '${k}' not present in '${base}' catalog`);
           }
         }
       }
