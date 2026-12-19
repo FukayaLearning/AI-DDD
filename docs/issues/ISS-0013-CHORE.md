@@ -9,43 +9,43 @@ title: Support required base language and optional supported languages in ai-ddd
 title_ja: ai-ddd init と localization で基調言語（必須）・サポート言語（任意・複数）を指定できるようにする
 ---
 
-# ISS-0013-CHORE: ai-ddd init と localization で基調言語（必須）・サポート言語（任意・複数）を指定できるようにする
+# ISS-0013-CHORE: Support required base language and optional supported languages in ai-ddd init and localization
 
-## 要求
+## Request
 
-`ai-ddd init` で作成するプロジェクトについて、基調言語（必須・英語表記 `base`）とサポート言語（オプション・複数指定可・英語表記 `supported`）を指定し、基調言語の文書（`<name>.md`）を基点として、サポート言語を `~.<lang>.md`（変更内は `i18n/<lang>/...`）の派生文書および Web UI カタログとして生成・検証できるようにしたい。あわせて既存の分かりにくい `master` / マスター表記を `base` / 基調表記へ見直す。
+For projects created with `ai-ddd init`, allow specifying a required base language (`base`) and optional multiple supported languages (`supported`), and generate and verify derived documents (`~.<lang>.md`, or `i18n/<lang>/...` inside changes) and Web UI catalogs from the base-language documents (`<name>.md`). Also replace the existing confusing `master` wording with `base` wording.
 
-## 課題
+## Problem
 
-- 現行の `openspec/specs/localization/spec.md` と `src/config.js` は基調言語を `en` に固定し、設定キー・仕様文言でも紛らわしい `locale.master` / 「マスター」表記を使っている。また派生言語も単一の `--locale <bcp47>` のみしか扱えない。
-- `ai-ddd init` の対話プロンプト（`src/cli.js`）では言語設定をヒアリングしておらず、非対話フラグでも複数サポート言語を指定できない。
-- `src/i18n.js`（`verifyTranslations` / `verifyUiCatalogs`）・`src/installer.js`・`src/skeletons/*`（共通文書および TypeScript/Python/Go/Rust スケルトン）・`schemas/ddd-driven/`・`skills/ddd-workflow/SKILL.md` が「`en` 固定 + 最大 1 つの派生言語」かつ `master` 表記前提になっている。
+- The current `openspec/specs/localization/spec.md` and `src/config.js` hardcode the base language to `en` and use the confusing `locale.master` / "master" wording in config keys and spec text. In addition, derived languages can only handle a single `--locale <bcp47>`.
+- The interactive prompt of `ai-ddd init` (`src/cli.js`) does not ask for language settings, and non-interactive flags cannot specify multiple supported languages.
+- `src/i18n.js` (`verifyTranslations` / `verifyUiCatalogs`), `src/installer.js`, `src/skeletons/*` (common docs and TypeScript/Python/Go/Rust skeletons), `schemas/ddd-driven/`, and `skills/ddd-workflow/SKILL.md` all assume "`en` fixed + at most one derived language" and `master` wording.
 
-## 期待する姿
+## Expected Outcome
 
-- `ai-ddd init`（対話・非対話の双方）で、基調言語（必須）とサポート言語（オプション・0 個以上）を指定してプロジェクト設定（`ai-ddd.config.json` の `locale: { base, supported }`）、`openspec/config.yaml`、`AGENTS.md`、初期ドキュメント群、4 言語スケルトンを生成できる。
-- `ai-ddd verify` と `ai-ddd i18n stamp` が、基調言語の文書を基点として全サポート言語の派生文書（欠落・陳腐化・孤立）および Web UI メッセージカタログのキー整合を検証できる。
-- `openspec/specs/localization/spec.md`、`openspec/specs/cli-installer/spec.md`、`schemas/ddd-driven/`、`skills/ddd-workflow/SKILL.md`、4 言語サンプル（`examples/*`）、およびテストが新仕様と `base` / 基調表記に同期している。
+- `ai-ddd init` (both interactive and non-interactive) can specify the base language (required) and supported languages (optional, 0 or more) to generate the project config (`locale: { base, supported }` in `ai-ddd.config.json`), `openspec/config.yaml`, `AGENTS.md`, initial documentation, and the 4-language skeletons.
+- `ai-ddd verify` and `ai-ddd i18n stamp` can verify derived documents (missing, stale, orphaned) and Web UI message catalog key parity for all supported languages relative to the base-language documents.
+- `openspec/specs/localization/spec.md`, `openspec/specs/cli-installer/spec.md`, `schemas/ddd-driven/`, `skills/ddd-workflow/SKILL.md`, the 4-language examples (`examples/*`), and tests are synchronized with the new specification and `base` wording.
 
-## パラメーター
+## Parameters
 
-* [x] 1. 基調言語（必須）に許容する言語範囲と既定値: 任意 BCP 47 を許容、対話必須（既定 `en`）・`--yes` 省略時 `en`（選択肢A）
-  * [x] 選択肢A: 任意の有効な BCP 47 言語タグを許容する。対話モードでは基調言語を必須項目として質問し（既定値 `en`）、非対話（`--yes`）省略時は `en` とする。`en` 以外（例: `ja`）を基調言語に選んだ場合、`.md` の基調文書はその言語となり、サポート言語（例: `en`）が `.en.md` 派生になる(推奨:「基調言語（必須）」の要求に素直に合致し、英語以外のチームにも英語中心チームにも自然に適用できるため)
-  * [ ] 選択肢B: 任意の有効な BCP 47 言語タグを許容するが、`--yes` 非対話モードでも基調言語フラグの明示指定を必須にする（未指定時はエラー）(備考:既存の `--yes` 自動化・テスト・CI 呼び出しが破壊的変更になる)
-  * [ ] 選択肢C: 基調言語は常に `en` 固定とし、サポート言語のみ 0 個以上指定可能にする(備考:基調言語を選ぶ自由度がなくなる)
-* [x] 2. CLI フラグ名と既存 `--locale` の後方互換: `--base-locale` / `--supported-locales` 新設 + `--locale` 互換維持（併用エラー）（選択肢A）
-  * [x] 選択肢A: `--base-locale <bcp47>`（基調言語）と `--supported-locales <csv>`（サポート言語、任意・カンマ区切り、例: `ja,zh`）を新設し、既存の `--locale <bcp47>` は後方互換エイリアス（`base=en`, `supported=[<bcp47>]`、`en` 指定時は `supported=[]`）として維持する。併用時はエラーにする(推奨:「基調言語（base）・サポート言語（supported）」の用語と一致し、既存利用者とテストを壊さず移行でき、既存のプログラミング言語用 `--lang` とも名前衝突しないため)
-  * [ ] 選択肢B: `--locale` を廃止し、`--base-locale` / `--supported-locales` のみにする(備考:既存の CLI 呼び出しに対する破壊的変更となる)
-  * [ ] 選択肢C: `--base-lang` / `--supported-langs` というフラグ名にする(備考:既存のプログラミング言語指定 `--lang typescript|python|go|rust` と名称が近く紛らわしい)
-* [x] 3. `ai-ddd.config.json` の新形式 `locale: { base, supported }` と旧形式 `{ master, user }` の互換方針: `loadProjectConfig` で旧形式も自動変換して互換維持（選択肢A）
-  * [x] 選択肢A: `loadProjectConfig` で旧形式 `{ master, user }` も自動変換して読み込む（`master` → `base`、`user !== master` なら `supported: [user]`、一致すれば `[]`）(推奨:既存の生成プロジェクトやサンプルを壊さずに移行できるため)
-  * [ ] 選択肢B: 新形式 `{ base, supported }` のみを受け付け、旧形式はエラーにして移行を促す(備考:既存生成プロジェクトに対する破壊的変更となる)
-* [x] 4. サポート言語が複数指定された場合の Web UI メッセージカタログとデフォルト表示言語: 基調言語＋全サポート言語のカタログを生成・検査し、既定表示は常に基調言語とする（選択肢B）
-  * [ ] 選択肢A: 基調言語カタログを常に必須とし、サポート言語ごとに `<lang>.<ext>` カタログを生成・キー整合検査する（`APP_LOCALE` で任意言語に切替可能。既定表示はサポート言語が指定されていれば先頭サポート言語、未指定時は基調言語とし、既知の `en`/`ja` は実文言・その他 BCP 47 はプレースホルダ雛形を生成する）(推奨:既存の `examples/*`（英語基調 + 日本語表示）との互換を保ちつつ、複数サポート言語にも一貫対応できるため)
-  * [x] 選択肢B: 基調言語＋全サポート言語のカタログを生成するが、`APP_LOCALE` 未指定時の既定表示は常に基調言語にする(備考:既存の `examples/*`（英語基調で `ja` を既定表示）の振る舞いが変わる)
-  * [ ] 選択肢C: 複数サポート言語はドキュメント（`*.<lang>.md` / `i18n/<lang>/`）のみ対応し、Web UI カタログは基調言語＋先頭 1 言語までとする(備考:ドキュメントと UI でサポート言語の扱いに差が生じる)
+* [x] 1. Allowed language range and default value for the base language (required): Allow any BCP 47, required in interactive mode (default `en`), `en` when omitted with `--yes` (Option A)
+  * [x] Option A: Allow any valid BCP 47 language tag. Prompt for the base language as a required item in interactive mode (default `en`), and use `en` when omitted in non-interactive (`--yes`) mode. If a language other than `en` (e.g., `ja`) is chosen as the base language, `.md` base documents use that language and supported languages (e.g., `en`) become `.en.md` derivatives (Recommended: directly matches the "base language (required)" request and works naturally for both non-English and English-first teams)
+  * [ ] Option B: Allow any valid BCP 47 language tag, but require explicit specification of the base language flag even in `--yes` non-interactive mode (error when omitted) (Note: breaking change for existing `--yes` automation, tests, and CI calls)
+  * [ ] Option C: Always fix the base language to `en` and allow specifying 0 or more supported languages only (Note: removes flexibility to choose the base language)
+* [x] 2. CLI flag names and backward compatibility for existing `--locale`: Add `--base-locale` / `--supported-locales` + keep `--locale` compatible (error if combined) (Option A)
+  * [x] Option A: Add `--base-locale <bcp47>` (base language) and `--supported-locales <csv>` (supported languages, optional, comma-separated, e.g., `ja,zh`), and keep the existing `--locale <bcp47>` as a backward-compatible alias (`base=en`, `supported=[<bcp47>]`, or `supported=[]` when `en` is specified). Error if combined (Recommended: matches the "base / supported" terminology, migrates without breaking existing users or tests, and avoids name collision with the programming-language `--lang` flag)
+  * [ ] Option B: Remove `--locale` and keep only `--base-locale` / `--supported-locales` (Note: breaking change for existing CLI invocations)
+  * [ ] Option C: Use `--base-lang` / `--supported-langs` flag names (Note: too similar to the existing programming-language flag `--lang typescript|python|go|rust` and confusing)
+* [x] 3. Compatibility policy for new `ai-ddd.config.json` format `locale: { base, supported }` vs. old `{ master, user }`: Automatically convert old format in `loadProjectConfig` for backward compatibility (Option A)
+  * [x] Option A: Automatically convert and load the old `{ master, user }` format in `loadProjectConfig` (`master` → `base`; `supported: [user]` if `user !== master`, else `[]`) (Recommended: allows migrating without breaking existing generated projects or examples)
+  * [ ] Option B: Accept only the new `{ base, supported }` format and error on the old format to prompt migration (Note: breaking change for existing generated projects)
+* [x] 4. Web UI message catalogs and default display language when multiple supported languages are specified: Generate and check catalogs for base language + all supported languages, and always default display to the base language (Option B)
+  * [ ] Option A: Always require the base-language catalog, and generate and key-parity-check `<lang>.<ext>` catalogs for each supported language (switchable to any language via `APP_LOCALE`. Default display is the first supported language if any is specified, otherwise the base language; generate real text for known `en`/`ja` and placeholder templates for other BCP 47 tags) (Recommended: maintains compatibility with existing `examples/*` — English base + Japanese display — while consistently supporting multiple supported languages)
+  * [x] Option B: Generate catalogs for the base language + all supported languages, but always default display to the base language when `APP_LOCALE` is unset (Note: changes the behavior of existing `examples/*`, which use English base with `ja` as the default display)
+  * [ ] Option C: Support multiple supported languages only for documents (`*.<lang>.md` / `i18n/<lang>/`), and limit Web UI catalogs to base language + the first 1 language (Note: creates an inconsistency in supported-language handling between docs and UI)
 
-## 出典
+## Source
 
 - Issue: https://github.com/FukayaLearning/AI-DDD/issues/13
-- 合意日: 2026-12-19（旧 `ISS-0013-CHORE` の per-issue 英語基調化は `ISS-0011-CHORE` に統合し、ID 凍結ルールに従い `ISS-0013-CHORE` のまま本要求へ内容を改訂）
+- Agreed: 2026-12-19 (the former per-issue English-base conversion in `ISS-0013-CHORE` was merged into `ISS-0011-CHORE`; following the frozen-ID rule, the content was revised to this request under the same `ISS-0013-CHORE` ID)

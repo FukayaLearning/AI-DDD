@@ -11,30 +11,30 @@ title_ja: レビュー前に base ブランチを取り込み、生成 roadmap �
 
 # ISS-0015-FEATURE: Pre-review base sync and generated roadmap check
 
-## 要求
+## Request
 
-レビュー依頼を出す前に、base ブランチの最新変更を取り込み、生成 roadmap の競合を解消・再生成・再検査する仕組みがほしい。一過性の手作業ではなく、機械的に落ちる形で担保したい。
+Before requesting review, pull in the latest changes from the base branch, resolve conflicts in the generated roadmap, regenerate it, and re-check it. Ensure this mechanically fails rather than relying on one-off manual work.
 
-## 課題
+## Problem
 
-- PR #14 のレビューで、base ブランチの取り込みと生成 roadmap の競合解消を手作業で依頼した。
-- `docs/roadmap.md` / `docs/roadmap.ja.md` は `docs/issues/` から生成されるため、base 側の更新で競合しうる。
-- CI / 自動検査がなく、レビュー前の同期が AI や人間の判断に依存している。
+- During the review of PR #14, pulling in the base branch and resolving conflicts in the generated roadmap had to be requested manually.
+- Because `docs/roadmap.md` / `docs/roadmap.ja.md` are generated from `docs/issues/`, they can conflict when the base branch is updated.
+- There is no CI or automated check, so pre-review synchronization depends on AI or human judgment.
 
-## 期待する姿
+## Expected Outcome
 
-- `ai-ddd roadmap --check --base <ref>` を追加する。
-- PR 時に base の取り込みと roadmap 再生成・検査を自動実行する GitHub Actions ワークフローを追加する。
-- 同期漏れ・生成物の陳腐化がある PR は機械的に失敗させる。
-- ワークフロー/スキルに「レビュー前に base を取り込む」手順を組み込む。
+- Add `ai-ddd roadmap --check --base <ref>`.
+- Add a GitHub Actions workflow that automatically runs base sync and roadmap regeneration/checking on PRs.
+- Mechanically fail PRs with missing synchronization or stale generated artifacts.
+- Incorporate the "pull in base before review" step into workflows/skills.
 
-## パラメーター
+## Parameters
 
-- [x] 1. base の取り込み: CI は失敗させ、人間が取り込む（自動 merge/push はしない）
-- [x] 2. `--base` は `roadmap --check` に追加する
-- [x] 3. 組み込み先: リポジトリ文書 + GitHub Actions の CI ゲート（`ship` はハーネス側）
+- [x] 1. Base sync: CI fails and a human pulls it in (no automatic merge/push)
+- [x] 2. Add `--base` to `roadmap --check`
+- [x] 3. Integration point: repository documentation + GitHub Actions CI gate (`ship` is on the harness side)
 
-## 出典
+## Source
 
 - Issue: https://github.com/FukayaLearning/AI-DDD/issues/15
-- 合意日: 2026-12-01
+- Agreed: 2026-12-01
