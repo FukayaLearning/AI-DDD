@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=order-management.md sha256=e1a67ac5a5b3783f9acb8e50f9db71bc0b2c5390b79232f01bc080e1b549556c locale=ja -->
+<!-- ai-ddd-translation: source=order-management.md sha256=595c6339a693e1ae269e1a0ad843edcc5d8806c1229f598a06dbe83fef769302 locale=ja -->
 
 # 結合試験仕様書 — ordering/order-management
 
@@ -15,7 +15,7 @@
 | `IT-ORD-007` | 外部サービス利用不可時に確定が失敗する | `SCN-ORD-002-03` | エラー推測 | `Draft` 注文が永続化済み、在庫 URL が閉じたポートを指す | POST `/orders/{id}/confirm` | HTTP 422 で `EXTERNAL_TIMEOUT`、永続化された注文は `Draft` のまま | P2 | `scripts/test-integration.sh` |
 | `IT-ORD-008` | 永続化障害時に注文作成が失敗する | `SCN-ORD-001-03` | 障害注入 | 読み取り専用のデータディレクトリでサーバーを構成 | 有効なペイロードで POST `/orders` | HTTP 422 で `REPOSITORY_ERROR` を返し、注文ファイルは作成されない | P1 | `scripts/test-integration.sh` |
 | `IT-ORD-009` | 未存在注文の取得は 404 を返す | `SCN-ORD-002-02`, `SCN-ORD-004-01` | 同値分割 | 実サーバーを起動 | GET `/orders/NO-SUCH` | HTTP 404 で `ORDER_NOT_FOUND` | P2 | `scripts/test-integration.sh` |
-| `IT-ORD-010` | ロケール別 Web UI 表示（`ja` と `en`） | `SCN-ORD-004-01` | 同値分割 | 既定の `ja` と `APP_LOCALE=en` でサーバーを起動 | 各サーバーで GET `/` | `<html lang="ja">` と日本語ラベル、対して `<html lang="en">` と英語ラベル | P2 | `scripts/test-integration.sh` |
+| `IT-ORD-010` | ロケール別 Web UI 表示（`en` と `ja`） | `SCN-ORD-004-01` | 同値分割 | 既定（`en`）と `APP_LOCALE=ja` でサーバーを起動 | 各サーバーで GET `/` | `<html lang="en">` と英語ラベル、対して `<html lang="ja">` と日本語ラベル | P2 | `scripts/test-integration.sh` |
 | `IT-ORD-011` | 複数明細（1..5） | `SCN-ORD-001-01` | 境界値 | 書き込み可能なデータディレクトリで実サーバーを起動 | 2 商品明細で POST `/orders` | HTTP 200、合計金額の描画、両明細の永続化 | P1 | `scripts/test-integration.sh` |
 
 ## 異常系導出チェックリスト

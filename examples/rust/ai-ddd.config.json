@@ -5,8 +5,8 @@
     "code": "ORD"
   },
   "locale": {
-    "master": "en",
-    "user": "ja"
+    "base": "en",
+    "supported": ["ja"]
   },
   "structure": {
     "maxFilesPerDirectory": 15
