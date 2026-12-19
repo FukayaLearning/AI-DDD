@@ -290,6 +290,8 @@ function runShell(cmd, args, cwd) {
     const d = makeTempDir(`ai-ddd-ja-${lang}-`);
     try {
       runNodeCli(["init", "--target", d, "--name", `ja-${lang}`, "--context", "billing", "--lang", lang, "--dist", dist, "--locale", "ja", "--yes"]);
+      const lockRel = lang === "go" ? "internal/presentation/i18n/translations.lock.json" : "src/presentation/i18n/translations.lock.json";
+      assert.ok(fs.existsSync(path.join(d, lockRel)), `Expected ${lockRel} for ${lang}`);
       assert.match(runNodeCli(["verify", "--target", d]), /PASS:/);
       assert.match(runNodeCli(["trace", "--target", d, "--check"]), /Generated/);
       if (cmd) runShell(cmd, args, d);
@@ -313,6 +315,12 @@ function runShell(cmd, args, cwd) {
     const cfg = JSON.parse(fs.readFileSync(path.join(enDir, "ai-ddd.config.json"), "utf8"));
     assert.equal(cfg.context.code, "ORD");
     assert.deepEqual(cfg.locale, { base: "en", supported: [] });
+    assert.equal(
+      fs.existsSync(path.join(enDir, "src", "presentation", "i18n", "translations.lock.json")),
+      false,
+      "Expected no translations.lock.json when supported locales is empty"
+    );
+    assert.match(runNodeCli(["verify", "--target", enDir]), /PASS:/);
   } finally {
     fs.rmSync(enDir, { recursive: true, force: true });
   }
@@ -345,11 +353,30 @@ function runShell(cmd, args, cwd) {
     assert.ok(fs.existsSync(path.join(multiDir, "docs", "domain", "ubiquitous-language.pt-BR.md")));
     const i18nDir = path.join(multiDir, "src", "presentation", "i18n");
     const files = fs.readdirSync(i18nDir);
-    for (const f of ["en.ts", "ja.ts", "pt-BR.ts"]) assert.ok(files.includes(f), `missing catalog ${f}`);
+    for (const f of ["en.ts", "ja.ts", "pt-BR.ts", "translations.lock.json"]) {
+      assert.ok(files.includes(f), `missing ${f}`);
+    }
+    const lock = JSON.parse(fs.readFileSync(path.join(i18nDir, "translations.lock.json"), "utf8"));
+    assert.equal(lock.ja?.source, "en.ts");
+    assert.equal(lock["pt-BR"]?.source, "en.ts");
     assert.match(runNodeCli(["verify", "--target", multiDir]), /PASS:/);
     assert.match(runNodeCli(["trace", "--target", multiDir, "--check"]), /Generated/);
     runShell("npm", ["run", "test:unit"], multiDir);
     runShell("npm", ["run", "test:integration"], multiDir);
+
+    // Editing base catalog triggers [Stale Catalog Translation] until re-stamped via CLI
+    const enCatalogPath = path.join(i18nDir, "en.ts");
+    fs.appendFileSync(enCatalogPath, "// updated\n", "utf8");
+    let staleOutput = "";
+    try {
+      runNodeCli(["verify", "--target", multiDir]);
+    } catch (e) {
+      staleOutput = `${e.stdout || ""}\n${e.stderr || ""}`;
+    }
+    assert.match(staleOutput, /\[Stale Catalog Translation\]/);
+    runNodeCli(["i18n", "stamp", "--target", multiDir, "src/presentation/i18n/ja.ts"]);
+    runNodeCli(["i18n", "stamp", "--target", multiDir, "src/presentation/i18n/pt-BR.ts"]);
+    assert.match(runNodeCli(["verify", "--target", multiDir]), /PASS:/);
   } finally {
     fs.rmSync(multiDir, { recursive: true, force: true });
   }
