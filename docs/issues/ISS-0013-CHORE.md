@@ -2,35 +2,50 @@
 id: ISS-0013-CHORE
 status: ready
 category: LOC
-agreed: 2026-12-02
+agreed: 2026-12-19
 change:
 source: https://github.com/FukayaLearning/AI-DDD/issues/13
-title: English master for per-issue files with Japanese siblings
-title_ja: per-issue ファイルの英語マスター化と ja 兄弟の追加
+title: Support required primary language and optional supported languages in ai-ddd init and localization
+title_ja: ai-ddd init と localization で主要言語（必須）・サポート言語（任意・複数）を指定できるようにする
 ---
 
-# ISS-0013-CHORE: per-issue ファイルの英語マスター化と ja 兄弟の追加
+# ISS-0013-CHORE: ai-ddd init と localization で主要言語（必須）・サポート言語（任意・複数）を指定できるようにする
 
 ## 要求
-per-issue ファイル（`docs/issues/ISS-*.md`）を英語マスターにし、日本語版を ja 兄弟として併置したい。
+
+`ai-ddd init` で作成するプロジェクトについて、主要言語（必須）とサポート言語（オプション・複数指定可）を指定し、主要言語をマスター文書、サポート言語を `~.<lang>.md`（変更内は `i18n/<lang>/...`）の派生文書および Web UI カタログとして生成・検証できるようにしたい。
 
 ## 課題
-- 現在は英語名のファイルに日本語本文が入っている。
-- `loadIssueFiles` が `docs/issues/*.md` をすべて読むため、`ISS-*.ja.md` を置くと `roadmap --check` が失敗する。
-- localization の SHA-256 刻印が未適用。
+
+- 現行の `openspec/specs/localization/spec.md` と `src/config.js` はマスター言語を `en` に固定しており、ユーザー指定言語も単一の `--locale <bcp47>` のみしか扱えない。
+- `ai-ddd init` の対話プロンプト（`src/cli.js`）では言語設定をヒアリングしておらず、非対話フラグでも複数サポート言語を指定できない。
+- `src/i18n.js`（`verifyTranslations` / `verifyUiCatalogs`）・`src/installer.js`・`src/skeletons/*`（共通文書および TypeScript/Python/Go/Rust スケルトン）・`schemas/ddd-driven/`・`skills/ddd-workflow/SKILL.md` が「`en` マスター固定 + 最大 1 つの派生言語」前提になっている。
 
 ## 期待する姿
-- `ISS-<NNNN>-<TYPE>.md`（英語）と `ISS-<NNNN>-<TYPE>.ja.md`（日本語）を併置する。
-- `roadmap --check` が `.ja.md` を除外する。
-- `issue-roadmap` spec に言語・兄弟規則を追加する。
+
+- `ai-ddd init`（対話・非対話の双方）で、主要言語（必須）とサポート言語（オプション・0 個以上）を指定してプロジェクト設定（`ai-ddd.config.json`）、`openspec/config.yaml`、`AGENTS.md`、初期ドキュメント群、4 言語スケルトンを生成できる。
+- `ai-ddd verify` と `ai-ddd i18n stamp` が、主要言語を基準マスターとして全サポート言語の派生文書（欠落・陳腐化・孤立）および Web UI メッセージカタログのキー整合を検証できる。
+- `openspec/specs/localization/spec.md`、`openspec/specs/cli-installer/spec.md`、`schemas/ddd-driven/`、`skills/ddd-workflow/SKILL.md`、4 言語サンプル（`examples/*`）、およびテストが新仕様と同期している。
 
 ## パラメーター
 
-* [ ] 1. 既存 8 件を英語化するか、日本語のまま祖父条項にするか
-  * [ ] 選択肢A: 既存 8 件をすべて英語化し、ja 兄弟を追加する(備考:一括変換の chore PR が大きくなり、一時的にレビュー負荷が上がる)
-  * [ ] 選択肢B: 既存 8 件は日本語のまま祖父条項とし、新規は英語マスター＋ja、変更時に英語化する(推奨:低 churn で進められ、新規の一貫性を保てるため。`loadIssueFiles`/`roadmap --check` は `.ja.md` を除外し、ja 兄弟は front-matter を持たずハッシュを刻印する)
-  * [ ] 選択肢C: すべて日本語のままにする(備考:英語マスターの方針と矛盾する)
+* [ ] 1. 主要言語（必須）に許容する言語範囲と既定値
+  * [ ] 選択肢A: 任意の有効な BCP 47 言語タグを許容する。対話モードでは主要言語を必須項目として質問し（既定値 `en`）、非対話（`--yes`）省略時は `en` とする。`en` 以外（例: `ja`）を主要言語に選んだ場合、`.md` マスターはその言語となり、サポート言語（例: `en`）が `.en.md` 派生になる(推奨:「主要言語（必須）」の要求に素直に合致し、英語以外のチームにも英語中心チームにも自然に適用できるため)
+  * [ ] 選択肢B: 任意の有効な BCP 47 言語タグを許容するが、`--yes` 非対話モードでも主要言語フラグの明示指定を必須にする（未指定時はエラー）(備考:既存の `--yes` 自動化・テスト・CI 呼び出しが破壊的変更になる)
+  * [ ] 選択肢C: 主要言語は常に `en` 固定とし、サポート言語のみ 0 個以上指定可能にする(備考:主要言語を選ぶ自由度がなくなる)
+* [ ] 2. CLI フラグ名と既存 `--locale` の後方互換
+  * [ ] 選択肢A: `--primary-locale <bcp47>`（主要言語）と `--supported-locales <csv>`（サポート言語、任意・カンマ区切り、例: `ja,zh`）を新設し、既存の `--locale <bcp47>` は後方互換エイリアス（`primary=en`, `supported=[<bcp47>]`、`en` 指定時は `supported=[]`）として維持する。併用時はエラーにする(推奨:既存利用者とテストを壊さず移行でき、既存のプログラミング言語用 `--lang` とも名前衝突しないため)
+  * [ ] 選択肢B: `--locale` を廃止し、`--primary-locale` / `--supported-locales` のみにする(備考:既存の CLI 呼び出しに対する破壊的変更となる)
+  * [ ] 選択肢C: `--primary-lang` / `--supported-langs` というフラグ名にする(備考:既存のプログラミング言語指定 `--lang typescript|python|go|rust` と名称が近く紛らわしい)
+* [ ] 3. `ai-ddd.config.json` の `locale` 構造と後方互換
+  * [ ] 選択肢A: `locale: { primary: "<bcp47>", supported: ["<bcp47>", ...] }` を正とし、`loadProjectConfig` では旧形式 `{ master, user }` も自動変換して読み込む（`master` → `primary`、`user !== master` なら `supported: [user]`、一致すれば `[]`）(推奨:用語が「主要言語・サポート言語」と一致し、既存生成プロジェクトとも後方互換を保てるため)
+  * [ ] 選択肢B: `locale: { master: "<bcp47>", supported: ["<bcp47>", ...] }` とし、`master` キーを維持しつつ `user` を `supported` 配列へ置き換える（旧 `user` は読み込み互換）(備考:既存キー `master` を流用できるが、`primary` という呼び名と少しずれる)
+* [ ] 4. サポート言語が複数指定された場合の Web UI メッセージカタログとデフォルト表示言語
+  * [ ] 選択肢A: 主要言語カタログを常に必須とし、サポート言語ごとに `<lang>.<ext>` カタログを生成・キー整合検査する（`APP_LOCALE` で任意言語に切替可能。既定表示はサポート言語が指定されていれば先頭サポート言語、未指定時は主要言語とし、既知の `en`/`ja` は実文言・その他 BCP 47 はプレースホルダ雛形を生成する）(推奨:既存の `examples/*`（`en` マスター + `ja` 表示）との互換を保ちつつ、複数サポート言語にも一貫対応できるため)
+  * [ ] 選択肢B: 主要言語＋全サポート言語のカタログを生成するが、`APP_LOCALE` 未指定時の既定表示は常に主要言語にする(備考:既存の `examples/*`（`en` マスターで `ja` を既定表示）の振る舞いが変わる)
+  * [ ] 選択肢C: 複数サポート言語はドキュメント（`*.<lang>.md` / `i18n/<lang>/`）のみ対応し、Web UI カタログは主要言語＋先頭 1 言語までとする(備考:ドキュメントと UI でサポート言語の扱いに差が生じる)
 
 ## 出典
-- 起票元: `ISS-0010-FEATURE` のパラメーター（per-issue ファイルの言語）
-- 合意日: 2026-12-02
+
+- Issue: https://github.com/FukayaLearning/AI-DDD/issues/13
+- 合意日: 2026-12-19（旧 `ISS-0013-CHORE` の per-issue 英語マスター化は `ISS-0011-CHORE` に統合し、ID 凍結ルールに従い `ISS-0013-CHORE` のまま本要求へ内容を改訂）
