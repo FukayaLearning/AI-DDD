@@ -2,7 +2,12 @@ import path from "node:path";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import { initProject, installSchema } from "./installer.js";
-import { deriveContextCode, normalizeLocaleConfig } from "./config.js";
+import {
+  deriveContextCode,
+  normalizeLocale,
+  normalizeLocaleConfig,
+  parseSupportedLocales,
+} from "./config.js";
 import { stampTranslationFile } from "./i18n.js";
 import { analyzeTraceability, writeTraceabilityMatrix } from "./tracer.js";
 import { verifyProject } from "./verifier.js";
@@ -115,6 +120,66 @@ function toKebabCase(str) {
     .replace(/^-+|-+$/g, "") || "core-domain";
 }
 
+export async function promptLocaleOptions(
+  question,
+  { baseLocale, supportedLocales, legacyLocale, warn = (msg) => console.error(msg) } = {}
+) {
+  if (
+    legacyLocale !== undefined &&
+    (baseLocale !== undefined || supportedLocales !== undefined)
+  ) {
+    throw new Error("Cannot combine --locale with --base-locale or --supported-locales");
+  }
+  if (legacyLocale !== undefined) {
+    const resolved = normalizeLocaleConfig({ legacyLocale });
+    return { baseLocale: resolved.base, supportedLocales: resolved.supported };
+  }
+
+  let resolvedBase;
+  if (baseLocale !== undefined) {
+    resolvedBase = normalizeLocale(baseLocale.trim() === "" ? "" : baseLocale.trim());
+  } else {
+    while (true) {
+      const ans = await question("Base locale (BCP 47, required) (en): ");
+      if (ans === null || ans === undefined) {
+        throw new Error("Aborted reading base locale (EOF)");
+      }
+      const trimmed = String(ans).trim();
+      const candidate = trimmed === "" ? "en" : trimmed;
+      try {
+        resolvedBase = normalizeLocale(candidate);
+        break;
+      } catch (err) {
+        warn(`Invalid input: ${err.message}. Please try again.`);
+      }
+    }
+  }
+
+  let resolvedSupported;
+  if (supportedLocales !== undefined) {
+    resolvedSupported = parseSupportedLocales(supportedLocales, resolvedBase);
+  } else {
+    while (true) {
+      const ans = await question(
+        "Supported locales (optional, comma-separated, e.g. ja,fr) (none): "
+      );
+      if (ans === null || ans === undefined) {
+        throw new Error("Aborted reading supported locales (EOF)");
+      }
+      const trimmed = String(ans).trim();
+      const candidate = trimmed === "" || trimmed.toLowerCase() === "none" ? "" : trimmed;
+      try {
+        resolvedSupported = parseSupportedLocales(candidate, resolvedBase);
+        break;
+      } catch (err) {
+        warn(`Invalid input: ${err.message}. Please try again.`);
+      }
+    }
+  }
+
+  return { baseLocale: resolvedBase, supportedLocales: resolvedSupported };
+}
+
 async function promptMissingInitOptions(flags) {
   const targetDir = flags.target || ".";
   const defaultName = path.basename(path.resolve(targetDir)) || "ddd-service";
@@ -136,7 +201,13 @@ async function promptMissingInitOptions(flags) {
   ) {
     throw new Error("Cannot combine --locale with --base-locale or --supported-locales");
   }
+  if (legacyLocale !== undefined) {
+    normalizeLocaleConfig({ legacyLocale });
+  } else if (baseLocale !== undefined) {
+    normalizeLocale(baseLocale.trim() === "" ? "" : baseLocale.trim());
+  }
 
+  let resolvedLocale;
   if (canPrompt) {
     const rl = readline.createInterface({ input, output });
     try {
@@ -157,17 +228,12 @@ async function promptMissingInitOptions(flags) {
         const ans = await rl.question("Distribution mode [docker|binary|library] (docker): ");
         dist = (ans.trim() || "docker").toLowerCase();
       }
-      if (baseLocale === undefined && legacyLocale === undefined) {
-        const ans = await rl.question("Base locale (BCP 47, required) (en): ");
-        baseLocale = ans.trim() || "en";
-      }
-      if (supportedLocales === undefined && legacyLocale === undefined) {
-        const ans = await rl.question(
-          "Supported locales (optional, comma-separated, e.g. ja,fr) (none): "
-        );
-        const trimmed = ans.trim();
-        supportedLocales = trimmed.toLowerCase() === "none" ? "" : trimmed;
-      }
+      const prompted = await promptLocaleOptions((q) => rl.question(q), {
+        baseLocale,
+        supportedLocales,
+        legacyLocale,
+      });
+      resolvedLocale = { base: prompted.baseLocale, supported: prompted.supportedLocales };
       if (!flags.globalSchema) {
         const ans = await rl.question("Also install ddd-driven schema globally? [y/N]: ");
         globalSchema = ans.trim().toLowerCase() === "y";
@@ -175,16 +241,17 @@ async function promptMissingInitOptions(flags) {
     } finally {
       rl.close();
     }
+  } else {
+    resolvedLocale = normalizeLocaleConfig({
+      baseLocale,
+      supportedLocales,
+      legacyLocale,
+    });
   }
 
   projectName = projectName || defaultName;
   contextName = toKebabCase(contextName || projectName);
   contextCode = deriveContextCode(contextName, contextCode);
-  const resolvedLocale = normalizeLocaleConfig({
-    baseLocale,
-    supportedLocales,
-    legacyLocale,
-  });
   lang = (lang || "typescript").toLowerCase();
   dist = (dist || "docker").toLowerCase();
 

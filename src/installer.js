@@ -67,21 +67,25 @@ function yamlList(values, indent) {
   return values.map((v) => `${pad}- ${yamlString(v)}`).join("\n");
 }
 
+export function resolveInitLocale({ baseLocale, supportedLocales, locale } = {}) {
+  return normalizeLocaleConfig({
+    baseLocale,
+    supportedLocales,
+    legacyLocale: locale,
+  });
+}
+
 export function buildOpenSpecConfig({
   projectName,
   contextName,
   contextCode,
   lang,
   dist,
-  baseLocale = "en",
-  supportedLocales = [],
+  baseLocale,
+  supportedLocales,
   locale,
 }) {
-  const resolved = normalizeLocaleConfig(
-    baseLocale !== "en" || (Array.isArray(supportedLocales) && supportedLocales.length > 0) || locale === undefined
-      ? { baseLocale, supportedLocales }
-      : { legacyLocale: locale }
-  );
+  const resolved = resolveInitLocale({ baseLocale, supportedLocales, locale });
   const i18nNote =
     resolved.supported.length === 0
       ? `Base=${resolved.base}, Supported=none (author all artifacts and Web UI in ${resolved.base})`
@@ -161,15 +165,11 @@ ${yamlList(
 export function buildAgentsMd({
   projectName,
   contextName,
-  baseLocale = "en",
-  supportedLocales = [],
+  baseLocale,
+  supportedLocales,
   locale,
 }) {
-  const resolved = normalizeLocaleConfig(
-    baseLocale !== "en" || (Array.isArray(supportedLocales) && supportedLocales.length > 0) || locale === undefined
-      ? { baseLocale, supportedLocales }
-      : { legacyLocale: locale }
-  );
+  const resolved = resolveInitLocale({ baseLocale, supportedLocales, locale });
   const localeRule =
     resolved.supported.length === 0
       ? `- **Localization**: Base locale is \`${resolved.base}\` with no additional supported locales. Author all artifacts and Web UI text in \`${resolved.base}\`.`
@@ -247,16 +247,16 @@ export function initProject(options) {
     globalSchema = false,
   } = options;
 
+  const resolvedLocale = resolveInitLocale({ baseLocale, supportedLocales, locale });
   const projectConfig = buildProjectConfig({
     contextName,
     contextCode,
-    ...(baseLocale !== undefined || supportedLocales !== undefined
-      ? { baseLocale, supportedLocales }
-      : { userLocale: locale ?? "en" }),
+    baseLocale: resolvedLocale.base,
+    supportedLocales: resolvedLocale.supported,
   });
 
-  const resolvedBase = projectConfig.locale.base;
-  const resolvedSupported = projectConfig.locale.supported;
+  const resolvedBase = resolvedLocale.base;
+  const resolvedSupported = resolvedLocale.supported;
 
   const absTarget = path.resolve(targetDir);
   fs.mkdirSync(absTarget, { recursive: true });
