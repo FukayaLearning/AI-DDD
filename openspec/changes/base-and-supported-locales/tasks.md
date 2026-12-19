@@ -16,7 +16,7 @@
 
 ## 3. Schema, Skill, and Documentation
 
-- [ ] 3.1 Update `schemas/ddd-driven/schema.yaml`, `schemas/ddd-driven/templates/design.md`, `schemas/ddd-driven/templates/tasks.md`, and `skills/ddd-workflow/SKILL.md` to reference `locale.base` / `locale.supported`, use `base` / 基調 terminology, and document default Web UI rendering in `locale.base`
+- [x] 3.1 Update `schemas/ddd-driven/schema.yaml`, `schemas/ddd-driven/templates/design.md`, `schemas/ddd-driven/templates/tasks.md`, and `skills/ddd-workflow/SKILL.md` to reference `locale.base` / `locale.supported`, use `base` / 基調 terminology, and document default Web UI rendering in `locale.base`
 - [ ] 3.2 Update `README.md` to document `--base-locale`, `--supported-locales`, backward-compatible `--locale`, `locale: { base, supported }`, and `base` terminology (leaving root docs translation to `ISS-0011-CHORE`)
 - [ ] 3.3 [verify] Validate schema via `openspec schema validate ddd-driven` and perform a wording audit ensuring no stale `master` / マスター localization prose remains in `schemas/ddd-driven/`, `skills/ddd-workflow/SKILL.md`, `src/`, or `README.md` (excluding legacy config read fallback and git branch refs); record evidence in `openspec/changes/base-and-supported-locales/evidence/3.3/` (`README.md`, `check.sh`, `result.txt`, `review.md`)
 
