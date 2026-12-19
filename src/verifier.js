@@ -706,8 +706,8 @@ export function verifyProject(targetDir) {
   }
 
   // 4. Translations & UI message catalogs
-  v2Sink.push(...verifyTranslations(absTarget, localeConfig));
-  v2Sink.push(...verifyUiCatalogs(absTarget, localeConfig));
+  v2Sink.push(...verifyTranslations(absTarget, localeConfig, warnings));
+  v2Sink.push(...verifyUiCatalogs(absTarget, localeConfig, warnings));
 
   // 5. Traceability check
   const traceReport = analyzeTraceability(absTarget);

@@ -23,7 +23,7 @@ Usage:
   ai-ddd roadmap [options]          Generate or verify the issue roadmap from docs/issues/
   ai-ddd glossary [options]         Verify glossary term IDs, translation freshness, and relative links
   ai-ddd evidence [options]         Verify evidence for completed [verify] tasks in active OpenSpec changes
-  ai-ddd i18n stamp [options] <file> Stamp a translation file with its base document SHA-256 hash
+  ai-ddd i18n stamp [options] <file> Stamp a translation doc or Web UI catalog with its base SHA-256 hash
   ai-ddd install-schema [options]   Deploy or update the ddd-driven OpenSpec schema
 
 Options for 'init':
@@ -401,7 +401,13 @@ export async function runCli(argv) {
     }
     try {
       const res = stampTranslationFile(flags.target || ".", fileArg);
-      console.log(`Stamped ${res.translation} (sha256=${res.sha256.slice(0, 12)}...)`);
+      if (res.kind === "catalog") {
+        console.log(
+          `Stamped ${res.lock} for ${res.locale} (source=${path.basename(res.base)}, sha256=${res.sha256.slice(0, 12)}...)`
+        );
+      } else {
+        console.log(`Stamped ${res.translation} (sha256=${res.sha256.slice(0, 12)}...)`);
+      }
       return 0;
     } catch (err) {
       console.error(`i18n stamp failed: ${err.message}`);
