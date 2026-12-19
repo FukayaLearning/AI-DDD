@@ -16,4 +16,4 @@
 #### Scenario: Templates and skill document base and supported locale rules
 - **GIVEN** `ddd-driven` のテンプレート、`schema.yaml`、および `skills/ddd-workflow/SKILL.md`
 - **WHEN** ローカライズ規約を参照する
-- **THEN** `locale.base`（基調言語）の文書を先に作成し、`locale.supported` の各言語について `i18n/<locale>/` および `<basename>.<locale>.md` の派生翻訳と `presentation/i18n/` カタログ（既定表示は `locale.base`）を整備する旨が記載される
+- **THEN** `locale.base`（基調言語）の文書を先に作成し、`locale.supported` の各言語について `i18n/<locale>/` および `<basename>.<locale>.md` の派生翻訳と `presentation/i18n/` カタログ（既定表示は `locale.base`）、および Web UI カタログ向けの `presentation/i18n/translations.lock.json` と `ai-ddd i18n stamp` によるハッシュ更新規約が記載される

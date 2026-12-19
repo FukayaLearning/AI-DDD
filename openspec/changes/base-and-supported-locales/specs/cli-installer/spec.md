@@ -41,4 +41,4 @@ The CLI SHALL provide an `ai-ddd init` command supporting interactive prompts an
 #### Scenario: Interactive initialization prompts for base and supported locales
 - **GIVEN** an interactive TTY session running `ai-ddd init` without language flags
 - **WHEN** initialization prompts for project options
-- **THEN** the user is prompted for the required base locale (default `en`) and optional comma-separated supported locales (default empty)
+- **THEN** the user is prompted for the required base locale (default `en`) and optional comma-separated supported locales (default empty); invalid BCP 47 tags, malformed CSV (such as empty entries), or supported locales colliding with the base locale print an error and re-prompt immediately until valid input is entered (`none` or empty input accepts no supported locales)

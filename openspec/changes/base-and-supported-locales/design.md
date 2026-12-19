@@ -53,30 +53,41 @@ See `proposal.md` (Why) for motivation. Currently, localization assumes a single
 - Add `--base-locale <bcp47>` and `--supported-locales <csv>` (empty string allowed for `--supported-locales ""` -> `[]`).
 - Keep `--locale <bcp47>` as a backward-compatible alias; reject combining `--locale` with `--base-locale` or `--supported-locales` before writing any files.
 - In interactive TTY mode (when `--yes` is not passed):
-  - If neither `--base-locale` nor `--locale` is passed, prompt: `Base locale (BCP 47, required) (en): ` and validate immediately (re-prompt or fail cleanly).
-  - If neither `--supported-locales` nor `--locale` is passed, prompt: `Supported locales (optional, comma-separated, e.g. ja,fr) (none): ` and validate against `baseLocale`.
+  - If neither `--base-locale` nor `--locale` is passed, prompt: `Base locale (BCP 47, required) (en): ` in a validation + re-prompt loop (`while (true)`), validating via `normalizeLocale`; on error print the error message to stderr and re-prompt (EOF aborts cleanly).
+  - If neither `--supported-locales` nor `--locale` is passed, prompt: `Supported locales (optional, comma-separated, e.g. ja,fr) (none): ` in a validation + re-prompt loop (`while (true)`), treating `none` or blank input as `[]` and validating via `parseSupportedLocales` against `baseLocale`; on error (invalid BCP 47, malformed CSV such as empty entries, or base collision) print the error message to stderr and re-prompt (EOF aborts cleanly).
+  - Extract an injectable prompt helper (accepting a `question` callback) so `tests/governance.test.mjs` can test re-prompting deterministically without a live TTY.
 - In non-interactive mode (`--yes`), omitting `--base-locale` and `--locale` yields `{ base: "en", supported: [] }`.
 - Update `printHelp()` wording from `master` to `base` / `supported`.
 - **Alternative rejected**: Requiring `--base-locale` explicitly even under `--yes`. Rejected because it breaks existing CI/test invocations using `--yes`.
 
 ### 3. Translation and UI catalog verification (`src/i18n.js`, `src/verifier.js`)
 
-- Update `verifyTranslations(absTarget, localeConfig)` to accept `{ base = "en", supported = [] }` (accepting a legacy string only if needed? No — update internal callers and `tests/governance.test.mjs` directly to keep the API unambiguous and clean).
+- Update `verifyTranslations(absTarget, localeConfig, warnings = [])` to accept `{ base = "en", supported = [] }` and an optional `warnings` array (passed from `verifyProject`'s existing `warnings` array, which `src/cli.js` prints without changing exit code):
   - For every derived translation file found (sibling `<name>.<loc>.md` in `docs/domain`, `docs/testing`, `openspec/specs`, or `openspec/changes/<change>/i18n/<loc>/...`):
     - Verify `ai-ddd-translation` header presence, path-vs-header locale match, base-file existence, and SHA-256 freshness against the base document.
     - **New check**: If `expectedLocale.toLowerCase() === base.toLowerCase()`, emit `[Redundant Base Translation] <rel>: derived translation locale '${expectedLocale}' matches base locale '${base}'`.
+    - **Non-blocking unsupported-locale warning**: If `expectedLocale` is neither `base` nor listed in `supported` (case-insensitive), push `[Unsupported Translation Locale] <rel>: locale '${expectedLocale}' is not listed in locale.supported` into `warnings` while continuing freshness checks.
   - For every `loc` in `supported`, assert every persistent base document has `<name>.<loc>.md` and every active change base document has `i18n/<loc>/<relFromChange>`.
-- Update `verifyUiCatalogs(absTarget, localeConfig)` to accept `{ base = "en", supported = [] }`:
+- Update `verifyUiCatalogs(absTarget, localeConfig, warnings = [])` to accept `{ base = "en", supported = [] }` and an optional `warnings` array:
   - Require `<base>.<ext>` in every detected `presentation/i18n/` catalog directory (error: `[Missing UI Catalog] <dir>: base '<base>' catalog is required`).
   - Require `<loc>.<ext>` for every `loc` in `supported`.
   - Compare key sets of every non-`base` catalog file in the directory against `<base>` (not hardcoded `en`).
-- Update `resolveMasterForTranslation` callers / diagnostics (export `resolveBaseForTranslation` or keep alias for internal clarity) and use `base` terminology in error messages (`[Orphan Translation] ...: base '${header.source}' does not exist`, `[Stale Translation] ...: base '${header.source}' changed ...`). Keep the `ai-ddd-translation` header format intact.
-- Update `src/verifier.js` line 557 to pass `loadedCfg.config?.locale ?? { base: "en", supported: [] }`.
+  - For any non-`base` catalog whose locale is not listed in `supported` (case-insensitive), push `[Unsupported Translation Locale] <relFile>: locale '${locale}' is not listed in locale.supported` into `warnings` (non-blocking).
+  - Track base catalog hashes via `CATALOG_LOCK_FILENAME = "translations.lock.json"` inside each `presentation/i18n/` (or `<resource>/`) catalog directory with schema `{ "<locale>": { "source": "<base-filename>", "sha256": "<hex>" } }` (sorted keys; `.json` is already excluded from catalog key extraction via `CATALOG_SOURCE_EXTENSIONS` and `translations.lock.json` is listed in `CATALOG_NON_LOCALE_FILES`).
+  - Whenever `supported.length > 0` or any non-`base` catalog file exists, verify `translations.lock.json`:
+    - Emit `[Invalid Catalog Lock]` on invalid JSON or non-object root.
+    - Emit `[Missing Catalog Hash]` when `translations.lock.json` or an entry for a non-`base` catalog locale is missing.
+    - Emit `[Catalog Hash Source Mismatch]` when `entry.source` does not match `<base>.<ext>`.
+    - Emit `[Stale Catalog Translation]` when `entry.sha256` differs from the SHA-256 of `<base>.<ext>`.
+- Extend `stampTranslationFile(targetDir, filePath)` (`ai-ddd i18n stamp`) to detect Web UI catalog files under `(src|internal)/presentation/i18n/`:
+  - Load `locale.base` from `ai-ddd.config.json` (default `en`), reject stamping the base catalog itself, compute the SHA-256 of `<base>.<ext>` in the same directory, and create/update `translations.lock.json` (sorted keys) for that locale.
+- Export `resolveBaseForTranslation` only and remove the unused `resolveMasterForTranslation` alias; use `base` terminology in error messages (`[Orphan Translation] ...: base '${header.source}' does not exist`, `[Stale Translation] ...: base '${header.source}' changed ...`). Keep the `ai-ddd-translation` header format intact.
+- Update `src/verifier.js` to pass `loadedCfg.config?.locale ?? { base: "en", supported: [] }` and `warnings` to both `verifyTranslations` and `verifyUiCatalogs`.
 
 ### 4. Installer, common docs, and 4-language skeletons
 
 - `src/installer.js`:
-  - `initProject` accepts `{ baseLocale, supportedLocales, locale }` (passing through `normalizeLocaleConfig` / `buildProjectConfig`).
+  - Extract a single `resolveInitLocale({ baseLocale, supportedLocales, locale })` helper used by `initProject`, `buildOpenSpecConfig`, and `buildAgentsMd` (removing default `baseLocale = "en"` / `supportedLocales = []` values on `buildOpenSpecConfig` and `buildAgentsMd` so `undefined` distinguishes omitted vs explicit flags and prevents silent conflicts).
   - `buildOpenSpecConfig` and `buildAgentsMd` emit:
     - When `supported.length === 0`: `Localization: Base=${base}, Supported=none (author all artifacts and Web UI in ${base})`
     - When `supported.length > 0`: `Localization: Base=${base}, Supported=${supported.join(",")} (author ${base} base documents first; place change translations under i18n/<locale>/ and sibling <basename>.<locale>.md for persistent docs; Web UI defaults to ${base} and supports ${supported.join(", ")})`
@@ -87,7 +98,7 @@ See `proposal.md` (Why) for motivation. Currently, localization assumes a single
 - `src/skeletons/{typescript,python,go,rust}.js`:
   - Accept `{ baseLocale = "en", supportedLocales = [] }`.
   - Helper `toSafeIdent(locale)`: converts BCP 47 tags to safe identifiers (e.g., `pt-BR` -> `pt_BR`, `zh-Hant` -> `zh_Hant`) so hyphenated tags compile in TypeScript, Python, Go, and Rust.
-  - Emit `<baseLocale>.<ext>` and one `<loc>.<ext>` per supported locale under `presentation/i18n/` (`en` / `ja` get natural wording; other tags get `[<loc>] ...` placeholders with identical keys).
+  - Emit `<baseLocale>.<ext>` and one `<loc>.<ext>` per supported locale under `presentation/i18n/` (`en` / `ja` get natural wording; other tags get `[<loc>] ...` placeholders with identical keys), and generate a pre-stamped `presentation/i18n/translations.lock.json` whenever `supportedLocales.length > 0`.
   - Language-specific wiring in `main` (always defaulting to `baseLocale`, switching via `APP_LOCALE` to any configured supported locale, falling back to `baseLocale`):
     - **TypeScript**: Export `HealthMessages` interface and base catalog from `./presentation/i18n/<base>.ts` (keeping `enMessages` alias when `base === "en"` if tests expect it, or importing base via `baseMessages`); export `messages_<safe>` from each `<loc>.ts`; build `const catalogs: Record<string, HealthMessages> = { ... }` in `src/main.ts` and select `catalogs[process.env.APP_LOCALE ?? base] ?? baseMessages`.
     - **Python**: `src/presentation/i18n/<loc>.py` defines `MESSAGES`; `src/main.py` loads `<base>.py` and any supported `<loc>.py` via `importlib.util.spec_from_file_location` (handles hyphenated filenames safely without illegal module identifiers).
@@ -97,12 +108,13 @@ See `proposal.md` (Why) for motivation. Currently, localization assumes a single
 
 ### 5. Schema, skill, README, and 4 reference examples sync
 
-- Update `schemas/ddd-driven/schema.yaml`, `schemas/ddd-driven/templates/design.md`, `schemas/ddd-driven/templates/tasks.md`, and `skills/ddd-workflow/SKILL.md` to reference `locale.base` / `locale.supported`, `Base` / 基調 terminology, and default UI rendering in `locale.base`.
-- Update `README.md` to document `--base-locale`, `--supported-locales`, legacy `--locale`, `locale: { base, supported }`, and `base` terminology (noting that `docs/roadmap.md` and `docs/glossary.md` phrasing cleanup belongs to `ISS-0011-CHORE` unless directly describing CLI flags).
+- Update `schemas/ddd-driven/schema.yaml`, `schemas/ddd-driven/templates/design.md`, `schemas/ddd-driven/templates/tasks.md`, and `skills/ddd-workflow/SKILL.md` to reference `locale.base` / `locale.supported`, `Base` / 基調 terminology, default UI rendering in `locale.base`, and `presentation/i18n/translations.lock.json` / `ai-ddd i18n stamp` for Web UI catalogs.
+- Update `README.md` to document `--base-locale`, `--supported-locales`, legacy `--locale`, `locale: { base, supported }`, `presentation/i18n/translations.lock.json` / catalog stamping, and `base` terminology (noting that `docs/roadmap.md` and `docs/glossary.md` phrasing cleanup belongs to `ISS-0011-CHORE` unless directly describing CLI flags).
 - Synchronize all 4 reference examples (`examples/{typescript,python,go,rust}/`):
   - Copy updated `schemas/ddd-driven/*` and `skills/ddd-workflow/SKILL.md` into every tool directory so `scripts/check-drift.mjs` reports zero drift.
   - Update `ai-ddd.config.json` to `locale: { base: "en", supported: ["ja"] }`.
   - Update `openspec/config.yaml` Localization line (keeping all `rules.*` scalars quoted) and `AGENTS.md` Localization bullet.
+  - Stamp `presentation/i18n/translations.lock.json` for `ja` against the `en` catalog in each example via `ai-ddd i18n stamp`.
   - Update `src/main.{ts,py,rs}` and `cmd/server/main.go` to default to `enMessages` / `EN_MESSAGES` / `i18n.EnMessages` and switch to `ja` when `APP_LOCALE=ja`.
   - Update `IT-ORD-010` in each example's `scripts/test-integration.sh` to assert default `<html lang="en">` + English label (`Place Order`) and `APP_LOCALE=ja` -> `<html lang="ja">` + Japanese label (`注文作成`).
   - Update `docs/testing/integration/order-management.md` and `order-management.ja.md` in each example to match `IT-ORD-010` and re-stamp `.ja.md` via `ai-ddd i18n stamp`.

@@ -81,3 +81,28 @@ Presentation 層の Web UI は、すべての表示文言をロケール別メ�
 - **GIVEN** 基調言語カタログに存在するキーがサポート言語カタログに欠落している、またはサポート言語のカタログファイル自体が存在しない
 - **WHEN** `ai-ddd verify --target <dir>` を実行する
 - **THEN** コマンドは終了コード 1 で失敗し、欠落キーまたは不足カタログを報告する
+
+## ADDED Requirements
+
+### Requirement: Web UI catalogs track base catalog hashes
+各 `presentation/i18n/` は `translations.lock.json` で派生カタログが追従する基調カタログの SHA-256 ハッシュを記録 SHALL する。`ai-ddd verify` は欠落・参照元不一致・ハッシュ不一致を違反として報告 MUST し、`ai-ddd i18n stamp` は同ファイルを更新 SHALL する。`locale.supported` 外の派生翻訳・カタログは警告（`[Unsupported Translation Locale]`）のみ出力 SHALL する。
+
+#### Scenario: Base catalog change without re-stamping lock is rejected
+- **GIVEN** `presentation/i18n/translations.lock.json` に記録済みの基調カタログが後から変更され、再 stamp されていない
+- **WHEN** `ai-ddd verify --target <dir>` を実行する
+- **THEN** コマンドは終了コード 1 で失敗し、`[Stale Catalog Translation]` を報告する
+
+#### Scenario: Missing catalog hash entry is rejected
+- **GIVEN** `locale.supported` にサポート言語がある（または派生カタログが存在する）状態で `translations.lock.json` または対象ロケールのエントリが存在しない
+- **WHEN** `ai-ddd verify --target <dir>` を実行する
+- **THEN** コマンドは終了コード 1 で失敗し、`[Missing Catalog Hash]` を報告する
+
+#### Scenario: Stamping a Web UI catalog updates translations.lock.json
+- **GIVEN** `presentation/i18n/` 配下に基調カタログと派生カタログが存在する
+- **WHEN** `ai-ddd i18n stamp --target <dir> <catalog-file>` を実行する
+- **THEN** 同じディレクトリの `translations.lock.json` に対象 `<locale>` の `source`（基調カタログファイル名）と最新 `sha256` が書き込まれ、後続の `ai-ddd verify` が成功する（文言変更が不要な場合の意図的な追従確認・エラー回避手段としても機能する）
+
+#### Scenario: Unsupported locale translation or catalog emits warning without failing
+- **GIVEN** `locale.supported` が `["ja"]` のプロジェクトに、最新のハッシュを持つ `docs/domain/ubiquitous-language.fr.md` またはキー整合かつハッシュ記録済みの `fr.ts` カタログが存在する
+- **WHEN** `ai-ddd verify --target <dir>` を実行する
+- **THEN** コマンドは終了コード 0 で成功し、警告として `[Unsupported Translation Locale]` を出力する
