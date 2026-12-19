@@ -1,0 +1,5 @@
+== Check LICENSE canonical MIT structure ==
+LICENSE line count: 21
+== Check package.json valid JSON and license field ==
+package.json license: MIT
+EXIT_CODE=0

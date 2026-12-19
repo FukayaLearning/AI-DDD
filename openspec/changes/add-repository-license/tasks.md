@@ -4,7 +4,7 @@
 
 - [x] 1.1 リポジトリルートに標準の MIT License 本文を収めた `LICENSE` を新規作成する（著作権表記: `Copyright (c) 2026 Takashi Fukaya`、独自注釈・見出しを追加しない）。ファイルが存在し著作権行が含まれることを確認する
 - [x] 1.2 ルートの `package.json` に SPDX 識別子 `"license": "MIT"` を追加し、`node -e "const p = JSON.parse(require('fs').readFileSync('package.json','utf8')); if (p.license !== 'MIT') process.exit(1)"` が終了コード 0 で通ることを確認する
-- [ ] 1.3 [verify] `LICENSE` が改変なしの標準 MIT License 本文と `Copyright (c) 2026 Takashi Fukaya` を持つこと、および `package.json` が有効な JSON で `"license": "MIT"` を持つことを検証し、`evidence/1.3/` に `README.md`・POSIX `sh` の `check.sh`・`result.txt`（末尾 `EXIT_CODE=<n>`）を作成する
+- [x] 1.3 [verify] `LICENSE` が改変なしの標準 MIT License 本文と `Copyright (c) 2026 Takashi Fukaya` を持つこと、および `package.json` が有効な JSON で `"license": "MIT"` を持つことを検証し、`evidence/1.3/` に `README.md`・POSIX `sh` の `check.sh`・`result.txt`（末尾 `EXIT_CODE=<n>`）を作成する
 
 ## 2. README license section
 
