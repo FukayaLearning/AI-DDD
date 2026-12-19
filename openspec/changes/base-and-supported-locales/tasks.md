@@ -53,5 +53,5 @@
 ## 7. PR #32 Review Follow-up
 
 - [x] 7.1 Restrict legacy `{ master, user }` fallback in `loadProjectConfig` (`src/config.js`) to objects actually containing `master` or `user` (rejecting malformed new configs such as `{ supported: "ja" }`, non-object `locale`, mixed keys, and unknown/empty keys), and switch `isValidLocale` (`src/config.js`) to use `Intl.getCanonicalLocales()` as primary BCP 47 validation so valid extension tags (e.g., `en-US-u-ca-gregory`) are accepted
-- [ ] 7.2 Add tests in `tests/governance.test.mjs` and `tests/cli.test.mjs` covering malformed new `locale` config rejection and valid BCP 47 extension tags (including CLI `init` + `verify`)
+- [x] 7.2 Add tests in `tests/governance.test.mjs` and `tests/cli.test.mjs` covering malformed new `locale` config rejection and valid BCP 47 extension tags (including CLI `init` + `verify`)
 - [ ] 7.3 [verify] Run full verification (`npm test`, `npm run verify:examples`, `node bin/ai-ddd.js roadmap --check --target . --base origin/master`, `node bin/ai-ddd.js glossary --check --target .`, `openspec validate base-and-supported-locales --strict`, and `node bin/ai-ddd.js evidence --check --change base-and-supported-locales`) and record evidence in `openspec/changes/base-and-supported-locales/evidence/7.3/`

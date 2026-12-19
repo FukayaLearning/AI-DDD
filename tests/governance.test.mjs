@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { verifyProject } from "../src/verifier.js";
+import { isValidLocale, normalizeLocale, loadProjectConfig } from "../src/config.js";
 import * as i18n from "../src/i18n.js";
 import { stampTranslationFile, verifyUiCatalogs } from "../src/i18n.js";
 import { resolveInitLocale, buildOpenSpecConfig, buildAgentsMd } from "../src/installer.js";
@@ -647,6 +648,79 @@ console.log("PASS: governance multi-supported, non-English base, redundant base,
 }
 
 console.log("PASS: governance catalog hash lock, unsupported warnings, installer helper, and prompt re-prompt tests");
+
+// 8d. PR #32 review follow-up: BCP 47 extension tags via Intl.getCanonicalLocales and strict malformed locale config rejection
+{
+  for (const tag of [
+    "en-US-u-ca-gregory",
+    "en-us-u-ca-gregory",
+    "de-DE-u-co-phonebk",
+    "ja-JP-u-ca-japanese",
+    "en-t-ja",
+    "en-x-private",
+  ]) {
+    assert.equal(isValidLocale(tag), true, `Expected valid BCP 47 tag: ${tag}`);
+  }
+  assert.equal(normalizeLocale("en-us-u-ca-gregory"), "en-US-u-ca-gregory");
+  for (const bad of ["invalid_locale!", "en_US", "en--US", "x-private", "", " en "]) {
+    assert.equal(isValidLocale(bad), false, `Expected invalid BCP 47 tag: ${bad}`);
+  }
+
+  for (const badLocale of [
+    { supported: "ja" },
+    { base: "en", supported: "ja" },
+    { base: "en", supported: [123] },
+    {},
+    { unknown: "ja" },
+    { base: "en", master: "en" },
+    "ja",
+    { master: "", user: "ja" },
+  ]) {
+    const dir = makeFixture({ rawLocale: badLocale });
+    try {
+      const loaded = loadProjectConfig(dir);
+      assert.ok(loaded.error, `Expected loadProjectConfig error for ${JSON.stringify(badLocale)}`);
+      const report = verifyProject(dir);
+      assert.equal(report.ok, false, `Expected verifyProject failure for ${JSON.stringify(badLocale)}`);
+      assert.ok(
+        report.errors.some((e) => e.includes("Invalid ai-ddd.config.json")),
+        `Expected invalid config error for ${JSON.stringify(badLocale)}: ${JSON.stringify(report.errors)}`
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  for (const [rawLocale, expected] of [
+    [{ master: "en", user: "ja" }, { base: "en", supported: ["ja"] }],
+    [{ user: "ja" }, { base: "en", supported: ["ja"] }],
+  ]) {
+    const dir = makeFixture({ rawLocale });
+    try {
+      const loaded = loadProjectConfig(dir);
+      assert.equal(loaded.error, null, loaded.error);
+      assert.deepEqual(loaded.config.locale, expected);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // Omitted locale (v1 config without locale property) defaults cleanly
+  const noLocaleDir = makeFixture({ schemaVersion: 1 });
+  try {
+    const cfgPath = path.join(noLocaleDir, "ai-ddd.config.json");
+    const raw = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+    delete raw.locale;
+    fs.writeFileSync(cfgPath, JSON.stringify(raw));
+    const loaded = loadProjectConfig(noLocaleDir);
+    assert.equal(loaded.error, null, loaded.error);
+    assert.deepEqual(loaded.config.locale, { base: "en", supported: [] });
+  } finally {
+    fs.rmSync(noLocaleDir, { recursive: true, force: true });
+  }
+}
+
+console.log("PASS: governance BCP 47 extension tag and strict locale config validation tests");
 
 // 9. Traceability: requirement context code and scenario parent prefix are enforced
 {

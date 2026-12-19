@@ -428,6 +428,20 @@ function runShell(cmd, args, cwd) {
   } finally {
     fs.rmSync(emptySupDir, { recursive: true, force: true });
   }
+
+  const extDir = makeTempDir("ai-ddd-ext-locale-");
+  try {
+    runNodeCli(["init", "--target", extDir, "--name", "ext-locale", "--context", "billing", "--lang", "typescript", "--dist", "library", "--base-locale", "en", "--supported-locales", "ja,en-US-u-ca-gregory", "--yes"]);
+    const cfg = JSON.parse(fs.readFileSync(path.join(extDir, "ai-ddd.config.json"), "utf8"));
+    assert.deepEqual(cfg.locale, { base: "en", supported: ["ja", "en-US-u-ca-gregory"] });
+    assert.ok(fs.existsSync(path.join(extDir, "docs", "domain", "ubiquitous-language.en-US-u-ca-gregory.md")));
+    assert.ok(fs.existsSync(path.join(extDir, "src", "presentation", "i18n", "en-US-u-ca-gregory.ts")));
+    assert.ok(fs.existsSync(path.join(extDir, "src", "presentation", "i18n", "translations.lock.json")));
+    assert.match(runNodeCli(["verify", "--target", extDir]), /PASS:/);
+    runShell("npm", ["run", "test:unit"], extDir);
+  } finally {
+    fs.rmSync(extDir, { recursive: true, force: true });
+  }
   console.log("PASS: init base/supported locales, legacy --locale, non-English base, and invalid/empty flag rejection");
 }
 
