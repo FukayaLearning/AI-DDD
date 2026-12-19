@@ -214,6 +214,39 @@ export function loadProjectConfig(targetDir) {
         );
       }
     }
+    let verification = { profile: "ddd", docs: [] };
+    if (raw.verification !== undefined) {
+      if (
+        typeof raw.verification !== "object" ||
+        raw.verification === null ||
+        Array.isArray(raw.verification)
+      ) {
+        throw new Error("Invalid 'verification' configuration: expected an object");
+      }
+      const profile = raw.verification.profile ?? "ddd";
+      if (profile !== "ddd" && profile !== "docs") {
+        throw new Error(
+          `Invalid 'verification.profile': '${profile}' (expected 'ddd' or 'docs')`
+        );
+      }
+      let docs = [];
+      if (raw.verification.docs !== undefined) {
+        if (!Array.isArray(raw.verification.docs)) {
+          throw new Error(
+            "Invalid 'verification.docs': expected an array of repository-relative paths"
+          );
+        }
+        for (const item of raw.verification.docs) {
+          if (typeof item !== "string" || item.trim() === "") {
+            throw new Error(
+              `Invalid 'verification.docs' entry '${item}': expected a non-empty string`
+            );
+          }
+          docs.push(item.trim());
+        }
+      }
+      verification = { profile, docs };
+    }
     return {
       exists: true,
       path: cfgPath,
@@ -224,6 +257,7 @@ export function loadProjectConfig(targetDir) {
           code: raw.context?.code || "",
         },
         locale,
+        verification,
         structure: {
           maxFilesPerDirectory: Number(
             raw.structure?.maxFilesPerDirectory ?? DEFAULT_MAX_FILES_PER_DIR

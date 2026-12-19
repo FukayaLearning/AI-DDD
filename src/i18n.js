@@ -249,13 +249,18 @@ function toLocaleSpec(localeConfig) {
   return { base: "en", supported: [] };
 }
 
-export function verifyTranslations(absTarget, localeConfig, warnings = []) {
+export function verifyTranslations(absTarget, localeConfig, warnings = [], options = {}) {
   const { base, supported } = toLocaleSpec(localeConfig);
   const supportedSet = new Set(supported.map((l) => l.toLowerCase()));
+  const extraPaths = Array.isArray(options.extraPaths) ? options.extraPaths : [];
   const errors = [];
+
+  const isGeneratedRoadmap = (rel) =>
+    /^docs\/roadmap(?:\.[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]+)*)?\.md$/.test(rel);
 
   const checkTranslation = (transAbs, expectedLocale) => {
     const rel = path.relative(absTarget, transAbs).replace(/\\/g, "/");
+    if (isGeneratedRoadmap(rel)) return;
     if (expectedLocale && expectedLocale.toLowerCase() === base.toLowerCase()) {
       errors.push(
         `[Redundant Base Translation] ${rel}: derived translation locale '${expectedLocale}' matches base locale '${base}'`
@@ -291,16 +296,54 @@ export function verifyTranslations(absTarget, localeConfig, warnings = []) {
     }
   };
 
-  // Persistent docs: docs/domain, docs/testing, openspec/specs
+  // Persistent docs: docs/domain, docs/testing, openspec/specs, plus optional extraPaths
   const persistentBaseDocs = [];
+  const seenFiles = new Set();
+  const seenTranslations = new Set();
+  const classifyPersistentFile = (file) => {
+    const resolved = path.resolve(file);
+    if (!resolved.endsWith(".md")) return;
+    const rel = path.relative(absTarget, resolved).replace(/\\/g, "/");
+    if (isGeneratedRoadmap(rel) || rel.startsWith("openspec/changes/archive/")) return;
+    const m = rel.match(/\.([a-zA-Z]{2,3}(?:-[a-zA-Z0-9]+)*)\.md$/);
+    if (m) {
+      if (seenTranslations.has(resolved)) return;
+      seenTranslations.add(resolved);
+      checkTranslation(resolved, m[1]);
+    } else {
+      if (seenFiles.has(resolved)) return;
+      seenFiles.add(resolved);
+      persistentBaseDocs.push(resolved);
+    }
+  };
+
   for (const sub of ["docs/domain", "docs/testing", "openspec/specs"]) {
     for (const file of listMarkdownFiles(path.join(absTarget, sub))) {
-      const rel = path.relative(absTarget, file).replace(/\\/g, "/");
-      const m = rel.match(/\.([a-zA-Z]{2,3}(?:-[a-zA-Z0-9]+)*)\.md$/);
-      if (m) {
-        checkTranslation(file, m[1]);
-      } else {
-        persistentBaseDocs.push(file);
+      classifyPersistentFile(file);
+    }
+  }
+  for (const entry of extraPaths) {
+    const target = path.resolve(absTarget, entry);
+    if (!fs.existsSync(target)) {
+      errors.push(`[Missing Verification Doc Path] ${entry}`);
+      continue;
+    }
+    const stat = fs.statSync(target);
+    if (stat.isDirectory()) {
+      for (const file of listMarkdownFiles(target)) {
+        classifyPersistentFile(file);
+      }
+    } else if (stat.isFile()) {
+      classifyPersistentFile(target);
+      // Also check existing sibling translations for explicitly listed base doc files
+      const dir = path.dirname(target);
+      const baseName = path.basename(target, ".md");
+      for (const loc of supported) {
+        if (!loc || loc.toLowerCase() === base.toLowerCase()) continue;
+        const sib = path.join(dir, `${baseName}.${loc}.md`);
+        if (fs.existsSync(sib)) {
+          classifyPersistentFile(sib);
+        }
       }
     }
   }
