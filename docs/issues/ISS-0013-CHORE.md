@@ -1,9 +1,9 @@
 ---
 id: ISS-0013-CHORE
-status: ready
+status: proposed
 category: LOC
 agreed: 2026-12-19
-change:
+change: base-and-supported-locales
 source: https://github.com/FukayaLearning/AI-DDD/issues/13
 title: Support required base language and optional supported languages in ai-ddd init and localization
 title_ja: ai-ddd init と localization で基調言語（必須）・サポート言語（任意・複数）を指定できるようにする
@@ -29,20 +29,20 @@ title_ja: ai-ddd init と localization で基調言語（必須）・サポー�
 
 ## パラメーター
 
-* [ ] 1. 基調言語（必須）に許容する言語範囲と既定値
-  * [ ] 選択肢A: 任意の有効な BCP 47 言語タグを許容する。対話モードでは基調言語を必須項目として質問し（既定値 `en`）、非対話（`--yes`）省略時は `en` とする。`en` 以外（例: `ja`）を基調言語に選んだ場合、`.md` の基調文書はその言語となり、サポート言語（例: `en`）が `.en.md` 派生になる(推奨:「基調言語（必須）」の要求に素直に合致し、英語以外のチームにも英語中心チームにも自然に適用できるため)
+* [x] 1. 基調言語（必須）に許容する言語範囲と既定値: 任意 BCP 47 を許容、対話必須（既定 `en`）・`--yes` 省略時 `en`（選択肢A）
+  * [x] 選択肢A: 任意の有効な BCP 47 言語タグを許容する。対話モードでは基調言語を必須項目として質問し（既定値 `en`）、非対話（`--yes`）省略時は `en` とする。`en` 以外（例: `ja`）を基調言語に選んだ場合、`.md` の基調文書はその言語となり、サポート言語（例: `en`）が `.en.md` 派生になる(推奨:「基調言語（必須）」の要求に素直に合致し、英語以外のチームにも英語中心チームにも自然に適用できるため)
   * [ ] 選択肢B: 任意の有効な BCP 47 言語タグを許容するが、`--yes` 非対話モードでも基調言語フラグの明示指定を必須にする（未指定時はエラー）(備考:既存の `--yes` 自動化・テスト・CI 呼び出しが破壊的変更になる)
   * [ ] 選択肢C: 基調言語は常に `en` 固定とし、サポート言語のみ 0 個以上指定可能にする(備考:基調言語を選ぶ自由度がなくなる)
-* [ ] 2. CLI フラグ名と既存 `--locale` の後方互換
-  * [ ] 選択肢A: `--base-locale <bcp47>`（基調言語）と `--supported-locales <csv>`（サポート言語、任意・カンマ区切り、例: `ja,zh`）を新設し、既存の `--locale <bcp47>` は後方互換エイリアス（`base=en`, `supported=[<bcp47>]`、`en` 指定時は `supported=[]`）として維持する。併用時はエラーにする(推奨:「基調言語（base）・サポート言語（supported）」の用語と一致し、既存利用者とテストを壊さず移行でき、既存のプログラミング言語用 `--lang` とも名前衝突しないため)
+* [x] 2. CLI フラグ名と既存 `--locale` の後方互換: `--base-locale` / `--supported-locales` 新設 + `--locale` 互換維持（併用エラー）（選択肢A）
+  * [x] 選択肢A: `--base-locale <bcp47>`（基調言語）と `--supported-locales <csv>`（サポート言語、任意・カンマ区切り、例: `ja,zh`）を新設し、既存の `--locale <bcp47>` は後方互換エイリアス（`base=en`, `supported=[<bcp47>]`、`en` 指定時は `supported=[]`）として維持する。併用時はエラーにする(推奨:「基調言語（base）・サポート言語（supported）」の用語と一致し、既存利用者とテストを壊さず移行でき、既存のプログラミング言語用 `--lang` とも名前衝突しないため)
   * [ ] 選択肢B: `--locale` を廃止し、`--base-locale` / `--supported-locales` のみにする(備考:既存の CLI 呼び出しに対する破壊的変更となる)
   * [ ] 選択肢C: `--base-lang` / `--supported-langs` というフラグ名にする(備考:既存のプログラミング言語指定 `--lang typescript|python|go|rust` と名称が近く紛らわしい)
-* [ ] 3. `ai-ddd.config.json` の新形式 `locale: { base, supported }` と旧形式 `{ master, user }` の互換方針
-  * [ ] 選択肢A: `loadProjectConfig` で旧形式 `{ master, user }` も自動変換して読み込む（`master` → `base`、`user !== master` なら `supported: [user]`、一致すれば `[]`）(推奨:既存の生成プロジェクトやサンプルを壊さずに移行できるため)
+* [x] 3. `ai-ddd.config.json` の新形式 `locale: { base, supported }` と旧形式 `{ master, user }` の互換方針: `loadProjectConfig` で旧形式も自動変換して互換維持（選択肢A）
+  * [x] 選択肢A: `loadProjectConfig` で旧形式 `{ master, user }` も自動変換して読み込む（`master` → `base`、`user !== master` なら `supported: [user]`、一致すれば `[]`）(推奨:既存の生成プロジェクトやサンプルを壊さずに移行できるため)
   * [ ] 選択肢B: 新形式 `{ base, supported }` のみを受け付け、旧形式はエラーにして移行を促す(備考:既存生成プロジェクトに対する破壊的変更となる)
-* [ ] 4. サポート言語が複数指定された場合の Web UI メッセージカタログとデフォルト表示言語
+* [x] 4. サポート言語が複数指定された場合の Web UI メッセージカタログとデフォルト表示言語: 基調言語＋全サポート言語のカタログを生成・検査し、既定表示は常に基調言語とする（選択肢B）
   * [ ] 選択肢A: 基調言語カタログを常に必須とし、サポート言語ごとに `<lang>.<ext>` カタログを生成・キー整合検査する（`APP_LOCALE` で任意言語に切替可能。既定表示はサポート言語が指定されていれば先頭サポート言語、未指定時は基調言語とし、既知の `en`/`ja` は実文言・その他 BCP 47 はプレースホルダ雛形を生成する）(推奨:既存の `examples/*`（英語基調 + 日本語表示）との互換を保ちつつ、複数サポート言語にも一貫対応できるため)
-  * [ ] 選択肢B: 基調言語＋全サポート言語のカタログを生成するが、`APP_LOCALE` 未指定時の既定表示は常に基調言語にする(備考:既存の `examples/*`（英語基調で `ja` を既定表示）の振る舞いが変わる)
+  * [x] 選択肢B: 基調言語＋全サポート言語のカタログを生成するが、`APP_LOCALE` 未指定時の既定表示は常に基調言語にする(備考:既存の `examples/*`（英語基調で `ja` を既定表示）の振る舞いが変わる)
   * [ ] 選択肢C: 複数サポート言語はドキュメント（`*.<lang>.md` / `i18n/<lang>/`）のみ対応し、Web UI カタログは基調言語＋先頭 1 言語までとする(備考:ドキュメントと UI でサポート言語の扱いに差が生じる)
 
 ## 出典
