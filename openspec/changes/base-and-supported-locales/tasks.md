@@ -37,3 +37,8 @@
 
 - Archive `base-and-supported-locales` via `openspec-archive-change` (syncing delta specs into `openspec/specs/` while preserving `evidence/`) after all tasks pass.
 - Update `docs/issues/ISS-0013-CHORE.md` to `status: done`, regenerate `docs/roadmap.md` / `docs/roadmap.ja.md`, open the PR to `master`, and close GitHub Issue #13 after merge.
+
+## 6. Review Follow-up: Reject Empty Base Locale
+
+- [ ] 6.1 Reject an explicitly empty `--base-locale` / `--locale` value in `src/config.js` and `src/cli.js` (exit 1 without writing files) instead of defaulting to `en`; only an omitted flag defaults
+- [ ] 6.2 [verify] Add `tests/cli.test.mjs` coverage for `--base-locale ""` and `--locale ""` rejection, re-run `node tests/cli.test.mjs`, and record evidence in `openspec/changes/base-and-supported-locales/evidence/6.2/`

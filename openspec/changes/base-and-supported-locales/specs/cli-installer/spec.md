@@ -34,7 +34,7 @@ The CLI SHALL provide an `ai-ddd init` command supporting interactive prompts an
 - **THEN** the command exits with code 1 without writing files and reports the conflicting flags
 
 #### Scenario: Invalid locale code is rejected
-- **GIVEN** `--base-locale`, `--supported-locales`, or `--locale` contains an invalid BCP 47 tag, or `--supported-locales` includes the base locale
+- **GIVEN** `--base-locale`, `--supported-locales`, or `--locale` contains an invalid BCP 47 tag (including an explicitly empty value such as `--base-locale ""`), or `--supported-locales` includes the base locale
 - **WHEN** `ai-ddd init` runs
 - **THEN** the command exits with code 1 without writing files and reports the invalid or colliding locale
 

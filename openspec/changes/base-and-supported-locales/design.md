@@ -31,7 +31,7 @@ See `proposal.md` (Why) for motivation. Currently, localization assumes a single
 
 - Add `parseSupportedLocales(input, baseLocale)`:
   - Accepts a CSV string or array of strings, trims entries, drops empty entries, canonicalizes each tag via `normalizeLocale`, deduplicates case-insensitively while preserving order.
-  - Rejects any invalid BCP 47 tag and rejects any tag matching canonical `baseLocale` (case-insensitive) with a clear error message.
+  - Rejects any invalid BCP 47 tag and rejects any tag matching canonical `baseLocale` (case-insensitive) with a clear error message. Rejects an explicitly empty `--base-locale` / `--locale` value instead of silently defaulting to `en` (only an omitted flag defaults).
 - Add `normalizeLocaleConfig({ baseLocale, supportedLocales, legacyLocale })`:
   - Rejects specifying `legacyLocale` alongside `baseLocale` or `supportedLocales`.
   - When `legacyLocale` is given, maps it to `{ base: "en", supported: canonical === "en" ? [] : [canonical] }`.
