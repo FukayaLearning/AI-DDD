@@ -52,6 +52,8 @@ Use this skill whenever designing, implementing, testing, or verifying changes i
    - **Translation Sync at Archive**: When archiving a change via `openspec-archive-change`, sync `i18n/<locale>/specs/**` into the corresponding `openspec/specs/**/<basename>.<locale>.md` and re-stamp.
 3. **Web UI Localization**:
    - Store all UI text and `DomainError` display messages in `presentation/i18n/` (`locale.base` + every `locale.supported` catalog directly under it or in `<resource>/` subfolders), inject the active catalog from `main` (default `locale.base`, switchable to any supported locale via `APP_LOCALE`), and set `<html lang="<locale>">`.
+   - Maintain base catalog SHA-256 hashes in `presentation/i18n/translations.lock.json` (`{ "<locale>": { "source": "<base-filename>", "sha256": "<hex>" } }`); after updating a base or derived catalog, run `ai-ddd i18n stamp --target <dir> <catalog-file>` to update the lock (also serves as explicit hash acknowledgement when derived text does not need changes).
+   - Derived docs or catalogs for locales not listed in `locale.supported` (and not equal to `locale.base`) emit a non-blocking `[Unsupported Translation Locale]` warning during `ai-ddd verify`.
 
 ## 3. Traceability & ID Numbering
 

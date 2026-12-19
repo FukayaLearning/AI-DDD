@@ -29,7 +29,7 @@ Verification tasks MUST be tagged `[verify]` and MUST produce `openspec/changes/
 
 - [ ] 5.1 [verify] Run `ai-ddd trace --check` and generate `docs/traceability/matrix.md`; evidence: `evidence/5.1/`
 - [ ] 5.2 [verify] Execute distribution integration tests (`docker` / `binary` / `library`) covering all `IT-` normal and abnormal cases verifying `infrastructure/drivers/` and `main`; evidence: `evidence/5.2/`
-- [ ] 5.3 [verify] Sync translations (`i18n/<locale>/` for change artifacts, `<basename>.<locale>.md` + `ai-ddd i18n stamp` for persistent docs) when `locale.supported` is not empty, then run `ai-ddd verify`; evidence: `evidence/5.3/`
+- [ ] 5.3 [verify] Sync translations (`i18n/<locale>/` for change artifacts, `<basename>.<locale>.md` for persistent docs, and `presentation/i18n/translations.lock.json` for Web UI catalogs via `ai-ddd i18n stamp`) when `locale.supported` is not empty, then run `ai-ddd verify`; evidence: `evidence/5.3/`
 - [ ] 5.4 [verify] Run each `[verify]` task's `check.sh`, capture `result.txt`, and commit `evidence/<task-id>/` with `README.md`; use `review.md` for context checks; evidence: `evidence/5.4/`
 
 ## 6. Multi-Agent Verification & Zero-Context Review
