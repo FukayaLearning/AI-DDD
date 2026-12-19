@@ -9,43 +9,43 @@ title: Add license information to the repository
 title_ja: リポジトリにライセンス情報を追加する
 ---
 
-# ISS-0030-CHORE: リポジトリにライセンス情報を追加する
+# ISS-0030-CHORE: Add license information to the repository
 
-## 要求
+## Request
 
-AI-DDD リポジトリにライセンス情報を明記し、利用者が再利用・改変・再配布の条件を明確に判断できるようにしたい。
+Explicitly state license information in the AI-DDD repository so users can clearly determine the terms for reuse, modification, and redistribution.
 
-## 課題
+## Problem
 
-- リポジトリは GitHub 上で公開（`PUBLIC`）されているが、ルートに `LICENSE` ファイルが存在しない（GitHub の `licenseInfo` も未設定）。
-- ルートの `package.json` に `license` フィールドがない。
-- `README.md` にライセンスに関する記載がない。
-- `examples/*` の各マニフェスト（`package.json` / `pyproject.toml` / `Cargo.toml`）にもライセンス情報がなく、利用条件が不明確である。
+- The repository is public (`PUBLIC`) on GitHub, but there is no `LICENSE` file at the root (and GitHub's `licenseInfo` is unset).
+- The root `package.json` has no `license` field.
+- `README.md` contains no license information.
+- The manifests under `examples/*` (`package.json` / `pyproject.toml` / `Cargo.toml`) also lack license information, leaving usage terms unclear.
 
-## 期待する姿
+## Expected State
 
-- リポジトリルートに `LICENSE` ファイルを配置し、GitHub 上でライセンスが自動認識される。
-- ルートの `package.json` に適切な SPDX 識別子の `license` フィールドを追加する。
-- `README.md` に License セクションを追加し、採用ライセンスと `LICENSE` ファイルへの参照を明記する。
+- Place a `LICENSE` file at the repository root so GitHub automatically recognizes the license.
+- Add a `license` field with the appropriate SPDX identifier to the root `package.json`.
+- Add a License section to `README.md` stating the adopted license and referencing the `LICENSE` file.
 
-## パラメーター
+## Parameters
 
-* [x] 1. 採用するライセンス種別: MIT License（選択肢A）
-  * [x] 選択肢A: MIT License(推奨:OSS ツール・テンプレートとして導入障壁が最も低く、企業・個人ともに利用しやすいため)
-  * [ ] 選択肢B: Apache License 2.0(備考:特許条項の明示や NOTICE 管理が必要になり、MIT より手続きがやや増える)
-  * [ ] 選択肢C: その他のライセンス（BSD-3-Clause / MPL-2.0 / GPL 等）(備考:コピーレフト系の場合は生成物や参考実装の再利用条件に制約が生じる)
-* [x] 2. `LICENSE` ファイルに記載する著作権表記（Copyright holder / Year）: `Copyright (c) 2026 Takashi Fukaya`（選択肢A）
-  * [x] 選択肢A: GitHub オーナー名義（例: `2026 FukayaLearning` または `2026 Takashi Fukaya`）を記載する(推奨:リポジトリの所有実態と一致し、帰属先が明確になるため)
-  * [ ] 選択肢B: プロジェクト名義（例: `2026 AI-DDD Contributors`）を記載する(備考:法的帰属先が曖昧になる場合がある)
-* [x] 3. リポジトリ内でライセンス情報を記載する範囲: ルートの `LICENSE`・`package.json`・`README.md` の License セクションに限定する（選択肢A）
-  * [x] 選択肢A: ルートの `LICENSE`、`package.json` の `license` フィールド、`README.md` の License セクションを追加する(推奨:GitHub の自動認識、npm パッケージ規約、閲覧者への明示を最小変更で網羅できるため)
-  * [ ] 選択肢B: 選択肢A に加え、`examples/*` のマニフェスト（`package.json` / `pyproject.toml` / `Cargo.toml`）にもライセンスを明記する(備考:4 言語の参考実装にも一貫して明示できるが、変更対象が増える)
-  * [ ] 選択肢C: ルートの `LICENSE` ファイルのみ追加する(備考:`package.json` や `README.md` からライセンス種別が読み取りにくい)
-* [x] 4. `ai-ddd init` で生成するプロジェクトへのライセンス生成を含めるか: 本課題は AI-DDD リポジトリ自体の整備に限定し、`ai-ddd init` 対応は不要（別課題の起票もしない）（選択肢A）
-  * [x] 選択肢A: 本課題は AI-DDD リポジトリ自体のライセンス整備に限定し、`ai-ddd init` の対応は別課題（`FEATURE`）に分離する(推奨:「1 課題 = 1 要求 = 1 変更」の原則を守り、CLI 仕様変更とドキュメント整備を分離できるため)
-  * [ ] 選択肢B: 本課題内で `ai-ddd init` のライセンス生成（`--license` オプション等）も同時に実装する(備考:CLI 仕様・テスト・4 言語スケルトンの変更が混ざり、レビュー負荷が大きくなる)
+* [x] 1. License type to adopt: MIT License (Option A)
+  * [x] Option A: MIT License (Recommended: lowest barrier to adoption as an OSS tool/template and easy for both companies and individuals to use)
+  * [ ] Option B: Apache License 2.0 (Note: requires explicit patent clauses and NOTICE management, slightly more overhead than MIT)
+  * [ ] Option C: Other license (BSD-3-Clause / MPL-2.0 / GPL, etc.) (Note: copyleft licenses restrict reuse conditions for generated artifacts and reference implementations)
+* [x] 2. Copyright notice in the `LICENSE` file (Copyright holder / Year): `Copyright (c) 2026 Takashi Fukaya` (Option A)
+  * [x] Option A: Use the GitHub owner name (e.g., `2026 FukayaLearning` or `2026 Takashi Fukaya`) (Recommended: matches actual repository ownership and keeps attribution clear)
+  * [ ] Option B: Use the project name (e.g., `2026 AI-DDD Contributors`) (Note: can make legal attribution ambiguous)
+* [x] 3. Scope of license information in the repository: limited to root `LICENSE`, `package.json`, and the License section of `README.md` (Option A)
+  * [x] Option A: Add the root `LICENSE`, the `license` field in `package.json`, and the License section in `README.md` (Recommended: covers GitHub auto-detection, npm package conventions, and visibility to readers with minimal changes)
+  * [ ] Option B: In addition to Option A, also specify the license in the `examples/*` manifests (`package.json` / `pyproject.toml` / `Cargo.toml`) (Note: provides consistent attribution across all 4 language reference implementations, but expands the change scope)
+  * [ ] Option C: Add only the root `LICENSE` file (Note: makes the license type less visible from `package.json` and `README.md`)
+* [x] 4. Whether to include license generation for projects created by `ai-ddd init`: limit this issue to maintaining the AI-DDD repository itself; `ai-ddd init` support is not needed (and no separate issue will be filed) (Option A)
+  * [x] Option A: Limit this issue to licensing the AI-DDD repository itself and split `ai-ddd init` support into a separate issue (`FEATURE`) (Recommended: preserves the "1 issue = 1 requirement = 1 change" principle and separates CLI spec changes from documentation maintenance)
+  * [ ] Option B: Also implement license generation in `ai-ddd init` (e.g., `--license` option) within this issue (Note: mixes CLI specs, tests, and 4-language skeleton changes, increasing review load)
 
-## 出典
+## Source
 
 - Issue: https://github.com/FukayaLearning/AI-DDD/issues/30
-- 合意日: 2026-12-18
+- Agreed date: 2026-12-18

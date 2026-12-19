@@ -9,37 +9,37 @@ title: Mechanically detect implementation leakage in specifications
 title_ja: 仕様の実装漏洩を機械検査する
 ---
 
-# ISS-0021-FEATURE: 仕様の実装漏洩を機械検査する
+# ISS-0021-FEATURE: Mechanically detect implementation leakage in specifications
 
-## 要求
-仕様がドメイン語彙だけで書かれ、内部クラス名・エラーコード・フレームワーク名・SQL/HTTP 詳細を含まないことを、レビュー前に機械で確認したい。
+## Request
+Verify mechanically before review that specifications are written strictly in domain vocabulary and do not contain internal class names, error codes, framework names, or SQL/HTTP details.
 
-## 課題
-- `ddd-schema` 仕様とテンプレートは漏洩禁止を要求するが、`ai-ddd verify` に検査がない。
-- レビュー担当が全仕様を読んで漏洩を探している。
-- 漏洩はドメイン語彙の一貫性を壊し、UL とコードの対応を曖昧にする。
+## Problem
+- The `ddd-schema` specification and templates forbid implementation leakage, but `ai-ddd verify` has no check for it.
+- Reviewers have to read every specification to look for leakage.
+- Leakage breaks consistency of domain vocabulary and blurs the mapping between the UL and code.
 
-## 期待する姿
-- `ai-ddd verify` に leakage 検査を追加する。
-- 検出対象の例: CamelCase の内部クラス名、`ERR_*` / `E_*` エラーコード、`Controller` / `Repository` / `Mapper` / `Gateway` / `DTO`、`SELECT` / `INSERT` / `HTTP` / `JSON` / `Playwright` / `React` などの技術名。
-- プロジェクト設定で allowlist / denylist / 誤検出除外を設定できる。
-- 仕様ファイル（`openspec/specs/**/spec.md`、変更内 `specs/**`）のみを対象にし、design.md は対象外。
-- 失敗時はファイル・行・検出語を報告する。
+## Expected State
+- Add a leakage check to `ai-ddd verify`.
+- Examples of detection targets: internal CamelCase class names, `ERR_*` / `E_*` error codes, `Controller` / `Repository` / `Mapper` / `Gateway` / `DTO`, and technology names such as `SELECT` / `INSERT` / `HTTP` / `JSON` / `Playwright` / `React`.
+- Allow configuring allowlists, denylists, and false-positive exclusions in project settings.
+- Target only specification files (`openspec/specs/**/spec.md`, `specs/**` within changes); exclude `design.md`.
+- On failure, report the file, line, and matched term.
 
-## パラメーター
+## Parameters
 
-* [ ] 1. 検出パターンの初期セットと、ドメイン語彙（例: `Order`）を誤検出しないための除外規則
-  * [ ] 選択肢A: 固定パターンのみ(備考:プロジェクト固有のドメイン語を誤検出する)
-  * [ ] 選択肢B: 固定パターン＋設定の allowlist/denylist(推奨:誤検出をプロジェクト側で除外でき、段階導入しやすいため)
-  * [ ] 選択肢C: LLM で判定する(備考:非決定的で再現性を損なう)
-* [ ] 2. 日本語訳（`spec.ja.md`）も検査対象にするか
-  * [ ] 選択肢A: 英語マスターのみを対象にする(推奨:訳語の揺れを避け、検査を決定論的に保てるため)
-  * [ ] 選択肢B: 翻訳も検査する(備考:訳語の揺れで誤検出が増える)
-* [ ] 3. 既存 specs の漏洩をどう扱うか（段階適用 / 一括修正）
-  * [ ] 選択肢A: 一括修正する(備考:大きな chore PR になり、レビュー負荷が一時的に上がる)
-  * [ ] 選択肢B: 変更時に段階適用する(推奨:変更のレビューと同時に修正でき、負荷を分散できるため)
-  * [ ] 選択肢C: 検査を導入しない(備考:漏洩が残る)
+* [ ] 1. Initial set of detection patterns and exclusion rules to avoid false positives on domain terms (e.g., `Order`)
+  * [ ] Option A: Fixed patterns only (Note: causes false positives on project-specific domain terms)
+  * [ ] Option B: Fixed patterns plus configurable allowlist/denylist (Recommended: lets projects exclude false positives and adopt the check incrementally)
+  * [ ] Option C: Judge with an LLM (Note: non-deterministic and harms reproducibility)
+* [ ] 2. Whether to also check Japanese translations (`spec.ja.md`)
+  * [ ] Option A: Check the English base only (Recommended: avoids translation variance and keeps the check deterministic)
+  * [ ] Option B: Check translations as well (Note: translation variance increases false positives)
+* [ ] 3. How to handle leakage in existing specs (incremental adoption / bulk fix)
+  * [ ] Option A: Fix all in bulk (Note: creates a large chore PR and temporarily increases review load)
+  * [ ] Option B: Apply incrementally when specs are changed (Recommended: allows fixing during change review and spreads out the load)
+  * [ ] Option C: Do not introduce the check (Note: leakage remains)
 
-## 出典
-- 起票元: 2026-12-02 のレビュー負荷レビュー
-- 合意日: 2026-12-02
+## Source
+- Origin: 2026-12-02 review-load review
+- Agreed date: 2026-12-02

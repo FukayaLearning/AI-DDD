@@ -9,37 +9,37 @@ title: Detect local verification toolchain gaps before CI
 title_ja: ローカル検証のツールチェーン差を検出する
 ---
 
-# ISS-0024-CHORE: ローカル検証のツールチェーン差を検出する
+# ISS-0024-CHORE: Detect local verification toolchain gaps before CI
 
-## 要求
-ローカルで通った検証が CI で初めて落ちる往復をなくしたい。
+## Request
+Eliminate the round-trip where verification passes locally and fails for the first time in CI.
 
-## 課題
-- ISS-0017 で、ローカルに Go がないため `npm test` の `run-all.sh` が Go テストをスキップし、CI（Go 入り）で初めて失敗が露呈した。
-- `npm test` はスキップを警告せず、成功扱いにする。
-- CI とローカルで実行される検証の範囲が異なることが、レビュー前の手戻りを生む。
+## Problem
+- In ISS-0017, because Go was not installed locally, `run-all.sh` invoked by `npm test` skipped the Go tests, and the failure only surfaced in CI (which has Go).
+- `npm test` does not warn on skips and treats them as passing.
+- Differences between the verification scope executed locally and in CI cause rework before review.
 
-## 期待する姿
-- `tests/run-all.mjs` が言語ツールチェーン（node / go / python / rust / docker / playwright）の欠落を検出し、警告または失敗する。
-- `--require-all` フラグで「すべてのツールチェーンが揃っていること」を必須にできる。
-- `ai-ddd doctor`（または `npm run doctor`）で前提ツールとバージョンを一覧表示する。
-- AGENTS.md / README に「CI と同じツールチェーンでローカル検証する」手順を記載する。
+## Expected State
+- Have `tests/run-all.mjs` detect missing language toolchains (node / go / python / rust / docker / playwright) and warn or fail.
+- Support a `--require-all` flag to require that all toolchains are present.
+- Provide `ai-ddd doctor` (or `npm run doctor`) to list prerequisite tools and their versions.
+- Document in AGENTS.md / README how to run local verification with the same toolchain as CI.
 
-## パラメーター
+## Parameters
 
-* [ ] 1. 欠落を警告にするか失敗にするか（既定は警告、CI は `--require-all`）
-  * [ ] 選択肢A: 常に失敗させる(備考:ローカル環境によっては実行できず、開発が止まる)
-  * [ ] 選択肢B: 既定は警告、CI では `--require-all` で失敗させる(推奨:ローカルの柔軟性と CI の完全性を両立できるため)
-  * [ ] 選択肢C: 常に警告に留める(備考:CI でスキップを見逃す)
-* [ ] 2. Docker 必須か任意か（distribution によって異なる）
-  * [ ] 選択肢A: 常に必須(備考:library 配布では不要な場合がある)
-  * [ ] 選択肢B: distribution が docker の場合のみ必須(推奨:配布形態に応じて必要な前提だけを要求できるため)
-  * [ ] 選択肢C: 任意(備考:docker 配布の検証が不完全になる)
-* [ ] 3. `doctor` を CLI サブコマンドにするか npm script にするか
-  * [ ] 選択肢A: CLI サブコマンド `ai-ddd doctor`(推奨:init/verify と同じ入口で一貫して使えるため)
-  * [ ] 選択肢B: npm script のみ(備考:CLI 利用者と npm 利用者で入口が分かれる)
-  * [ ] 選択肢C: 実装しない(備考:前提ツールの確認手段がない)
+* [ ] 1. Whether to warn or fail on missing toolchains (warn by default, `--require-all` in CI)
+  * [ ] Option A: Always fail (Note: cannot run in some local environments and blocks development)
+  * [ ] Option B: Warn by default and fail with `--require-all` in CI (Recommended: balances local flexibility with CI completeness)
+  * [ ] Option C: Always warn only (Note: skips can be missed in CI)
+* [ ] 2. Whether Docker is required or optional (varies by distribution)
+  * [ ] Option A: Always required (Note: may not be needed for library distributions)
+  * [ ] Option B: Required only when distribution is `docker` (Recommended: requires only the prerequisites needed for the distribution form)
+  * [ ] Option C: Optional (Note: leaves docker distribution verification incomplete)
+* [ ] 3. Whether to provide `doctor` as a CLI subcommand or an npm script
+  * [ ] Option A: CLI subcommand `ai-ddd doctor` (Recommended: consistent entry point alongside `init`/`verify`)
+  * [ ] Option B: npm script only (Note: splits entry points between CLI users and npm users)
+  * [ ] Option C: Do not implement (Note: leaves no way to check prerequisite tools)
 
-## 出典
-- 起票元: 2026-12-02 のレビュー負荷レビュー
-- 合意日: 2026-12-02
+## Source
+- Origin: 2026-12-02 review-load review
+- Agreed date: 2026-12-02

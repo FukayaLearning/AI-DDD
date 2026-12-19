@@ -9,32 +9,32 @@ title: Reduce generated-artifact diff noise in pull requests
 title_ja: 生成物の差分ノイズを削減する
 ---
 
-# ISS-0023-CHORE: 生成物の差分ノイズを削減する
+# ISS-0023-CHORE: Reduce generated-artifact diff noise in pull requests
 
-## 要求
-レビュー担当が生成物の差分に埋もれず、本質的な変更に集中したい。
+## Request
+Keep reviewers from being buried in generated-artifact diffs so they can focus on substantive changes.
 
-## 課題
-- `docs/roadmap.md`、`docs/roadmap.ja.md`、`docs/traceability/matrix.md`、翻訳ファイルが PR 差分に大量に出る。
-- GitHub は生成物を折りたたむ設定がないため、人間が全行をスクロールする必要がある。
-- CI は roadmap の再生成 diff を検査済みだが、PR 画面上のノイズは残る。
+## Problem
+- `docs/roadmap.md`, `docs/roadmap.ja.md`, `docs/traceability/matrix.md`, and translation files produce large diffs in PRs.
+- Without configuration to collapse generated files on GitHub, humans have to scroll through every line.
+- CI already checks roadmap regeneration diffs, but the noise remains in the PR UI.
 
-## 期待する姿
-- `.gitattributes` を追加し、生成物に `linguist-generated=true` を設定する。
-- 対象: `docs/roadmap.md`、`docs/roadmap.ja.md`、`docs/traceability/matrix.md`、`openspec/specs/**/spec.*.md` の翻訳、`**/*.ja.md` の翻訳（必要に応じて）。
-- 生成物の先頭に「do not edit」コメントがあることを確認する（roadmap と matrix は既にある）。
-- PR テンプレート（N1）で「生成物は折りたたまれている。差分レビューは元ファイルと CI の再生成検査に委ねる」と明記する。
+## Expected State
+- Add `.gitattributes` and set `linguist-generated=true` on generated files.
+- Targets: `docs/roadmap.md`, `docs/roadmap.ja.md`, `docs/traceability/matrix.md`, translations under `openspec/specs/**/spec.*.md`, and `**/*.ja.md` translations (as needed).
+- Verify that generated files have a "do not edit" comment at the top (roadmap and matrix already do).
+- State clearly in the PR template (N1) that generated files are collapsed and diff review is delegated to source files and CI regeneration checks.
 
-## パラメーター
+## Parameters
 
-* [ ] 1. 翻訳ファイルを生成物扱いにするか（人間が翻訳をレビューする場合は折りたたむと見落とす）
-  * [ ] 選択肢A: 折りたたむ(備考:人間が翻訳の意味をレビューする場合に見落とす)
-  * [ ] 選択肢B: 折りたたまない(推奨:翻訳は人間の意味レビュー対象であり、差分を確認できるため)
-* [ ] 2. `linguist-generated` の対象をリポジトリ全体の `.gitattributes` に置くか、`docs/.gitattributes` に置くか
-  * [ ] 選択肢A: リポジトリ直下の `.gitattributes`(推奨:対象が複数ディレクトリにまたがるため、一括で管理できる)
-  * [ ] 選択肢B: `docs/.gitattributes`(備考:`openspec/specs` の翻訳を対象にしづらい)
-  * [ ] 選択肢C: 設定しない(備考:差分ノイズが残る)
+* [ ] 1. Whether to treat translation files as generated artifacts (collapsing them risks missing issues when humans review translations)
+  * [ ] Option A: Collapse them (Note: risks being overlooked when humans review translation meaning)
+  * [ ] Option B: Do not collapse them (Recommended: translations are subject to human semantic review and their diffs should remain visible)
+* [ ] 2. Whether to place `linguist-generated` targets in a repository-wide `.gitattributes` or `docs/.gitattributes`
+  * [ ] Option A: `.gitattributes` at the repository root (Recommended: targets span multiple directories and can be managed in one place)
+  * [ ] Option B: `docs/.gitattributes` (Note: makes it harder to cover translations under `openspec/specs`)
+  * [ ] Option C: Do not configure (Note: diff noise remains)
 
-## 出典
-- 起票元: 2026-12-02 のレビュー負荷レビュー
-- 合意日: 2026-12-02
+## Source
+- Origin: 2026-12-02 review-load review
+- Agreed date: 2026-12-02

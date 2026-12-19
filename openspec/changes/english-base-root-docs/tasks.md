@@ -24,7 +24,7 @@
 
 - [x] 4.1 Convert `ISS-0005` through `ISS-0012` (`ISS-0005-CHORE`, `ISS-0006-CHORE`, `ISS-0007-CHORE`, `ISS-0008-CHORE`, `ISS-0009-FEATURE`, `ISS-0010-FEATURE`, `ISS-0011-CHORE`, `ISS-0012-CHORE`) to English base (preserving front-matter, IDs, dates, options, and checkboxes) and create stamped `.ja.md` siblings (no front-matter).
 - [x] 4.2 Convert `ISS-0013` through `ISS-0020` (`ISS-0013-CHORE`, `ISS-0015-FEATURE`, `ISS-0017-HOTFIX`, `ISS-0018-FEATURE`, `ISS-0019-FEATURE`, `ISS-0020-FEATURE`) to English base and create stamped `.ja.md` siblings.
-- [ ] 4.3 Convert `ISS-0021` through `ISS-0030` (`ISS-0021-FEATURE`, `ISS-0022-FEATURE`, `ISS-0023-CHORE`, `ISS-0024-CHORE`, `ISS-0025-FEATURE`, `ISS-0027-CHORE`, `ISS-0030-CHORE`) to English base and create stamped `.ja.md` siblings.
+- [x] 4.3 Convert `ISS-0021` through `ISS-0030` (`ISS-0021-FEATURE`, `ISS-0022-FEATURE`, `ISS-0023-CHORE`, `ISS-0024-CHORE`, `ISS-0025-FEATURE`, `ISS-0027-CHORE`, `ISS-0030-CHORE`) to English base and create stamped `.ja.md` siblings.
 
 ## 5. Verification & Evidence
 
