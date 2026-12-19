@@ -371,11 +371,14 @@ function runShell(cmd, args, cwd) {
     fs.rmSync(jaBaseDir, { recursive: true, force: true });
   }
 
-  // Flag conflicts and invalid / colliding locales exit 1 without writing files
+  // Flag conflicts and invalid / colliding / empty locales exit 1 without writing files
   for (const extra of [
     ["--locale", "ja", "--base-locale", "en"],
     ["--locale", "ja", "--supported-locales", "fr"],
     ["--base-locale", "invalid_locale!"],
+    ["--base-locale", ""],
+    ["--base-locale", "   "],
+    ["--locale", ""],
     ["--supported-locales", "ja,invalid!"],
     ["--base-locale", "en", "--supported-locales", "en,ja"],
   ]) {
@@ -389,7 +392,16 @@ function runShell(cmd, args, cwd) {
     assert.ok(bad, `Expected failure for ${extra.join(" ")}`);
     assert.equal(fs.existsSync(d), false, `Expected no files for ${extra.join(" ")}`);
   }
-  console.log("PASS: init base/supported locales, legacy --locale, non-English base, and invalid flag rejection");
+
+  const emptySupDir = makeTempDir("ai-ddd-empty-sup-");
+  try {
+    runNodeCli(["init", "--target", emptySupDir, "--name", "empty-sup", "--context", "billing", "--lang", "typescript", "--dist", "library", "--base-locale", "en", "--supported-locales", "", "--yes"]);
+    const cfg = JSON.parse(fs.readFileSync(path.join(emptySupDir, "ai-ddd.config.json"), "utf8"));
+    assert.deepEqual(cfg.locale, { base: "en", supported: [] });
+  } finally {
+    fs.rmSync(emptySupDir, { recursive: true, force: true });
+  }
+  console.log("PASS: init base/supported locales, legacy --locale, non-English base, and invalid/empty flag rejection");
 }
 
 // Generated config.yaml: rules scalars must be quoted so openspec parses them as
