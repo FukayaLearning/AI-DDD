@@ -1,0 +1,492 @@
+== verify:examples ==
+npm notice run ai-ddd@0.1.0 verify:examples
+npm notice run node scripts/check-drift.mjs && node bin/ai-ddd.js verify --target examples/typescript && node bin/ai-ddd.js verify --target examples/python && node bin/ai-ddd.js verify --target examples/go && node bin/ai-ddd.js verify --target examples/rust
+PASS: Zero drift across 4 examples (schemas/ddd-driven & ddd-workflow skills).
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/typescript (24 source files, 2 driver files checked)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/python (61 source files, 5 driver files checked)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/go (24 source files, 2 driver files checked)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/rust (61 source files, 5 driver files checked)
+== examples/typescript run-all ==
+Note: Schema commands are experimental and may change.
+✓ Schema 'ddd-driven' is valid
+✓ spec/ordering/order-management
+Totals: 1 passed, 0 failed (1 items)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/typescript (24 source files, 2 driver files checked)
+npm notice run ordering-ts@0.1.0 test:unit
+npm notice run node --experimental-strip-types scripts/run-c1-coverage.mjs
+PASS: 100% C1 branch coverage verified across 21 non-excluded TypeScript files.
+npm notice run ordering-ts@0.1.0 test:integration
+npm notice run bash scripts/test-integration.sh
+PASS: TypeScript Ordering integration tests (IT-ORD-001..010) verified drivers/ and main.ts
+== examples/python run-all ==
+Note: Schema commands are experimental and may change.
+✓ Schema 'ddd-driven' is valid
+✓ spec/ordering/order-management
+Totals: 1 passed, 0 failed (1 items)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/python (61 source files, 5 driver files checked)
+test_ut_ord_001_order_id (test_ordering.TestPythonOrderingDDD.test_ut_ord_001_order_id)
+UT-ORD-001 ... ok
+test_ut_ord_002_customer_id (test_ordering.TestPythonOrderingDDD.test_ut_ord_002_customer_id)
+UT-ORD-002 ... ok
+test_ut_ord_003_product_id (test_ordering.TestPythonOrderingDDD.test_ut_ord_003_product_id)
+UT-ORD-003 ... ok
+test_ut_ord_004_quantity (test_ordering.TestPythonOrderingDDD.test_ut_ord_004_quantity)
+UT-ORD-004 ... ok
+test_ut_ord_005_money (test_ordering.TestPythonOrderingDDD.test_ut_ord_005_money)
+UT-ORD-005 ... ok
+test_ut_ord_006_money_arithmetic (test_ordering.TestPythonOrderingDDD.test_ut_ord_006_money_arithmetic)
+UT-ORD-006 ... ok
+test_ut_ord_007_empty_lines (test_ordering.TestPythonOrderingDDD.test_ut_ord_007_empty_lines)
+UT-ORD-007 ... ok
+test_ut_ord_008_too_many_lines (test_ordering.TestPythonOrderingDDD.test_ut_ord_008_too_many_lines)
+UT-ORD-008 ... ok
+test_ut_ord_009_duplicate_product (test_ordering.TestPythonOrderingDDD.test_ut_ord_009_duplicate_product)
+UT-ORD-009 ... ok
+test_ut_ord_010_currency_mismatch (test_ordering.TestPythonOrderingDDD.test_ut_ord_010_currency_mismatch)
+UT-ORD-010 ... ok
+test_ut_ord_011_valid_order_total (test_ordering.TestPythonOrderingDDD.test_ut_ord_011_valid_order_total)
+UT-ORD-011 ... ok
+test_ut_ord_012_confirm_transition (test_ordering.TestPythonOrderingDDD.test_ut_ord_012_confirm_transition)
+UT-ORD-012 ... ok
+test_ut_ord_013_cancel_transition (test_ordering.TestPythonOrderingDDD.test_ut_ord_013_cancel_transition)
+UT-ORD-013 ... ok
+test_ut_ord_014_mapper (test_ordering.TestPythonOrderingDDD.test_ut_ord_014_mapper)
+UT-ORD-014 ... ok
+test_ut_ord_015_repository_save_find (test_ordering.TestPythonOrderingDDD.test_ut_ord_015_repository_save_find)
+UT-ORD-015 ... ok
+test_ut_ord_016_repository_failures (test_ordering.TestPythonOrderingDDD.test_ut_ord_016_repository_failures)
+UT-ORD-016 ... ok
+test_ut_ord_017_inventory_reserve_response (test_ordering.TestPythonOrderingDDD.test_ut_ord_017_inventory_reserve_response)
+UT-ORD-017 ... ok
+test_ut_ord_018_inventory_reserve_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_018_inventory_reserve_failure)
+UT-ORD-018 ... ok
+test_ut_ord_019_payment_charge_response (test_ordering.TestPythonOrderingDDD.test_ut_ord_019_payment_charge_response)
+UT-ORD-019 ... ok
+test_ut_ord_020_payment_charge_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_020_payment_charge_failure)
+UT-ORD-020 ... ok
+test_ut_ord_021_place_valid (test_ordering.TestPythonOrderingDDD.test_ut_ord_021_place_valid)
+UT-ORD-021 ... ok
+test_ut_ord_022_place_invalid (test_ordering.TestPythonOrderingDDD.test_ut_ord_022_place_invalid)
+UT-ORD-022 ... ok
+test_ut_ord_023_place_repo_error (test_ordering.TestPythonOrderingDDD.test_ut_ord_023_place_repo_error)
+UT-ORD-023 ... ok
+test_ut_ord_024_get_order (test_ordering.TestPythonOrderingDDD.test_ut_ord_024_get_order)
+UT-ORD-024 ... ok
+test_ut_ord_025_confirm_success (test_ordering.TestPythonOrderingDDD.test_ut_ord_025_confirm_success)
+UT-ORD-025 ... ok
+test_ut_ord_026_confirm_invalid (test_ordering.TestPythonOrderingDDD.test_ut_ord_026_confirm_invalid)
+UT-ORD-026 ... ok
+test_ut_ord_027_place_form (test_ordering.TestPythonOrderingDDD.test_ut_ord_027_place_form)
+UT-ORD-027 ... ok
+test_ut_ord_028_confirm_action (test_ordering.TestPythonOrderingDDD.test_ut_ord_028_confirm_action)
+UT-ORD-028 ... ok
+test_ut_ord_029_cancel_action (test_ordering.TestPythonOrderingDDD.test_ut_ord_029_cancel_action)
+UT-ORD-029 ... ok
+test_ut_ord_030_detail_and_404_routes (test_ordering.TestPythonOrderingDDD.test_ut_ord_030_detail_and_404_routes)
+UT-ORD-030 ... ok
+test_ut_ord_031_localization (test_ordering.TestPythonOrderingDDD.test_ut_ord_031_localization)
+UT-ORD-031 ... ok
+test_ut_ord_032_direct_invalid_construction (test_ordering.TestPythonOrderingDDD.test_ut_ord_032_direct_invalid_construction)
+UT-ORD-032 ... ok
+test_ut_ord_033_create_reconstitute (test_ordering.TestPythonOrderingDDD.test_ut_ord_033_create_reconstitute)
+UT-ORD-033 ... ok
+test_ut_ord_034_entity_identity (test_ordering.TestPythonOrderingDDD.test_ut_ord_034_entity_identity)
+UT-ORD-034 ... ok
+test_ut_ord_035_event_lifecycle (test_ordering.TestPythonOrderingDDD.test_ut_ord_035_event_lifecycle)
+UT-ORD-035 ... ok
+test_ut_ord_036_transition_predicates (test_ordering.TestPythonOrderingDDD.test_ut_ord_036_transition_predicates)
+UT-ORD-036 ... ok
+test_ut_ord_037_forged_product (test_ordering.TestPythonOrderingDDD.test_ut_ord_037_forged_product)
+UT-ORD-037 ... ok
+test_ut_ord_038_money_overflow (test_ordering.TestPythonOrderingDDD.test_ut_ord_038_money_overflow)
+UT-ORD-038 ... ok
+test_ut_ord_039_forged_quantity_money (test_ordering.TestPythonOrderingDDD.test_ut_ord_039_forged_quantity_money)
+UT-ORD-039 ... ok
+test_ut_ord_040_confirm_compensates_payment (test_ordering.TestPythonOrderingDDD.test_ut_ord_040_confirm_compensates_payment)
+UT-ORD-040 ... ok
+test_ut_ord_041_confirm_refunds_on_save_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_041_confirm_refunds_on_save_failure)
+UT-ORD-041 ... ok
+test_ut_ord_042_confirm_publish_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_042_confirm_publish_failure)
+UT-ORD-042 ... ok
+test_ut_ord_043_cancel_draft_and_confirmed (test_ordering.TestPythonOrderingDDD.test_ut_ord_043_cancel_draft_and_confirmed)
+UT-ORD-043 ... ok
+test_ut_ord_044_cancel_invalid (test_ordering.TestPythonOrderingDDD.test_ut_ord_044_cancel_invalid)
+UT-ORD-044 ... ok
+test_ut_ord_045_cancel_compensation_failures (test_ordering.TestPythonOrderingDDD.test_ut_ord_045_cancel_compensation_failures)
+UT-ORD-045 ... ok
+test_ut_ord_046_confirm_release_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_046_confirm_release_failure)
+UT-ORD-046 ... ok
+test_ut_ord_047_place_publish_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_047_place_publish_failure)
+UT-ORD-047 ... ok
+test_ut_ord_048_confirm_refund_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_048_confirm_refund_failure)
+UT-ORD-048 ... ok
+test_ut_ord_049_cancel_save_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_049_cancel_save_failure)
+UT-ORD-049 ... ok
+test_ut_ord_050_cancel_publish_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_050_cancel_publish_failure)
+UT-ORD-050 ... ok
+test_ut_ord_051_multi_line_form (test_ordering.TestPythonOrderingDDD.test_ut_ord_051_multi_line_form)
+UT-ORD-051 ... ok
+test_ut_ord_052_total_add_overflow (test_ordering.TestPythonOrderingDDD.test_ut_ord_052_total_add_overflow)
+UT-ORD-052 ... ok
+test_ut_ord_053_value_object_equality (test_ordering.TestPythonOrderingDDD.test_ut_ord_053_value_object_equality)
+UT-ORD-053 ... ok
+test_ut_ord_054_create_money (test_ordering.TestPythonOrderingDDD.test_ut_ord_054_create_money)
+UT-ORD-054 ... ok
+test_ut_ord_055_confirm_stock_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_055_confirm_stock_failure)
+UT-ORD-055 ... ok
+test_ut_ord_056_cancel_overflow (test_ordering.TestPythonOrderingDDD.test_ut_ord_056_cancel_overflow)
+UT-ORD-056 ... ok
+test_ut_ord_057_get_repo_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_057_get_repo_failure)
+UT-ORD-057 ... ok
+test_ut_ord_058_confirm_repo_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_058_confirm_repo_failure)
+UT-ORD-058 ... ok
+test_ut_ord_059_cancel_repo_failure (test_ordering.TestPythonOrderingDDD.test_ut_ord_059_cancel_repo_failure)
+UT-ORD-059 ... ok
+test_ut_ord_061_inventory_release (test_ordering.TestPythonOrderingDDD.test_ut_ord_061_inventory_release)
+UT-ORD-061 ... ok
+test_ut_ord_062_payment_refund (test_ordering.TestPythonOrderingDDD.test_ut_ord_062_payment_refund)
+UT-ORD-062 ... ok
+test_ut_ord_063_confirm_overflow (test_ordering.TestPythonOrderingDDD.test_ut_ord_063_confirm_overflow)
+UT-ORD-063 ... ok
+test_ut_ord_064_confirm_overflow (test_ordering.TestPythonOrderingDDD.test_ut_ord_064_confirm_overflow)
+UT-ORD-064 ... ok
+test_ut_ord_065_logging_event_publisher (test_ordering.TestPythonOrderingDDD.test_ut_ord_065_logging_event_publisher)
+UT-ORD-065 ... ok
+test_ut_ord_066_version_conflict (test_ordering.TestPythonOrderingDDD.test_ut_ord_066_version_conflict)
+UT-ORD-066 ... ok
+test_ut_ord_067_legacy_version (test_ordering.TestPythonOrderingDDD.test_ut_ord_067_legacy_version)
+UT-ORD-067 ... ok
+test_ut_ord_068_put_failure_after_new_key (test_ordering.TestPythonOrderingDDD.test_ut_ord_068_put_failure_after_new_key)
+UT-ORD-068 ... ok
+test_ut_ord_069_total_multiply_overflow (test_ordering.TestPythonOrderingDDD.test_ut_ord_069_total_multiply_overflow)
+UT-ORD-069 ... ok
+
+----------------------------------------------------------------------
+Ran 68 tests in 4.550s
+
+OK
+PASS: 100% C1 branch coverage verified across 21 non-excluded Python files.
+PASS: Python Ordering integration tests (IT-ORD-001..011) verified drivers/ and main.py
+== examples/go run-all ==
+Note: Schema commands are experimental and may change.
+✓ Schema 'ddd-driven' is valid
+✓ spec/ordering/order-management
+Totals: 1 passed, 0 failed (1 items)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/go (24 source files, 2 driver files checked)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/go (24 source files, 2 driver files checked)
+=== RUN   TestUT_ORD_001_OrderIdValidation
+--- PASS: TestUT_ORD_001_OrderIdValidation (0.00s)
+=== RUN   TestUT_ORD_002_CustomerIdValidation
+--- PASS: TestUT_ORD_002_CustomerIdValidation (0.00s)
+=== RUN   TestUT_ORD_003_ProductIdValidation
+--- PASS: TestUT_ORD_003_ProductIdValidation (0.00s)
+=== RUN   TestUT_ORD_004_QuantityBoundaries
+--- PASS: TestUT_ORD_004_QuantityBoundaries (0.00s)
+=== RUN   TestUT_ORD_005_MoneyValidation
+--- PASS: TestUT_ORD_005_MoneyValidation (0.00s)
+=== RUN   TestUT_ORD_006_MoneyArithmeticCurrency
+--- PASS: TestUT_ORD_006_MoneyArithmeticCurrency (0.00s)
+=== RUN   TestUT_ORD_007_NewOrderRejectsEmptyLines
+--- PASS: TestUT_ORD_007_NewOrderRejectsEmptyLines (0.00s)
+=== RUN   TestUT_ORD_008_NewOrderRejectsTooManyLines
+--- PASS: TestUT_ORD_008_NewOrderRejectsTooManyLines (0.00s)
+=== RUN   TestUT_ORD_009_NewOrderRejectsDuplicateProduct
+--- PASS: TestUT_ORD_009_NewOrderRejectsDuplicateProduct (0.00s)
+=== RUN   TestUT_ORD_010_NewOrderRejectsCurrencyMismatch
+--- PASS: TestUT_ORD_010_NewOrderRejectsCurrencyMismatch (0.00s)
+=== RUN   TestUT_ORD_011_NewOrderComputesTotal
+--- PASS: TestUT_ORD_011_NewOrderComputesTotal (0.00s)
+=== RUN   TestUT_ORD_012_ConfirmTransition
+--- PASS: TestUT_ORD_012_ConfirmTransition (0.00s)
+=== RUN   TestUT_ORD_013_CancelTransition
+--- PASS: TestUT_ORD_013_CancelTransition (0.00s)
+=== RUN   TestUT_ORD_032_ValueObjectsRejectExternalConstruction
+--- PASS: TestUT_ORD_032_ValueObjectsRejectExternalConstruction (0.00s)
+=== RUN   TestUT_ORD_033_CreateAndReconstituteAreSeparate
+--- PASS: TestUT_ORD_033_CreateAndReconstituteAreSeparate (0.00s)
+=== RUN   TestUT_ORD_034_EntityEqualityUsesIdentity
+--- PASS: TestUT_ORD_034_EntityEqualityUsesIdentity (0.00s)
+=== RUN   TestUT_ORD_035_DomainEventLifecycle
+--- PASS: TestUT_ORD_035_DomainEventLifecycle (0.00s)
+=== RUN   TestUT_ORD_036_TransitionPredicates
+--- PASS: TestUT_ORD_036_TransitionPredicates (0.00s)
+=== RUN   TestUT_ORD_037_ForgedOrderLineIsRejected
+--- PASS: TestUT_ORD_037_ForgedOrderLineIsRejected (0.00s)
+=== RUN   TestUT_ORD_038_MoneyArithmeticOverflow
+--- PASS: TestUT_ORD_038_MoneyArithmeticOverflow (0.00s)
+=== RUN   TestUT_ORD_039_ForgedQuantityOrMoneyIsRejected
+--- PASS: TestUT_ORD_039_ForgedQuantityOrMoneyIsRejected (0.00s)
+=== RUN   TestUT_ORD_052_TotalAmountOverflow
+--- PASS: TestUT_ORD_052_TotalAmountOverflow (0.00s)
+=== RUN   TestUT_ORD_053_ValueObjectEquality
+--- PASS: TestUT_ORD_053_ValueObjectEquality (0.00s)
+=== RUN   TestUT_ORD_054_NewMoneyFactory
+--- PASS: TestUT_ORD_054_NewMoneyFactory (0.00s)
+=== RUN   TestUT_ORD_063_ConfirmOverflow
+--- PASS: TestUT_ORD_063_ConfirmOverflow (0.00s)
+PASS
+coverage: 24.9% of statements in ./internal/domain/..., ./internal/application/..., ./internal/infrastructure/mappers/..., ./internal/infrastructure/repositories/..., ./internal/infrastructure/gateways/..., ./internal/presentation/...
+ok  	example.com/ordering-go/internal/domain/entities/order	0.007s	coverage: 24.9% of statements in ./internal/domain/..., ./internal/application/..., ./internal/infrastructure/mappers/..., ./internal/infrastructure/repositories/..., ./internal/infrastructure/gateways/..., ./internal/presentation/...
+?   	example.com/ordering-go/internal/domain/repositories/order	[no test files]
+	example.com/ordering-go/internal/domain/shared		coverage: 0.0% of statements
+	example.com/ordering-go/internal/domain/value_objects/order		coverage: 0.0% of statements
+	example.com/ordering-go/internal/domain/value_objects/shared		coverage: 0.0% of statements
+?   	example.com/ordering-go/internal/application/dtos/order	[no test files]
+?   	example.com/ordering-go/internal/application/ports/events	[no test files]
+?   	example.com/ordering-go/internal/application/ports/inventory	[no test files]
+?   	example.com/ordering-go/internal/application/ports/payment	[no test files]
+=== RUN   TestUT_ORD_021_PlaceOrderPersistsDraft
+--- PASS: TestUT_ORD_021_PlaceOrderPersistsDraft (0.00s)
+=== RUN   TestUT_ORD_022_PlaceOrderRejectsInvalidInput
+--- PASS: TestUT_ORD_022_PlaceOrderRejectsInvalidInput (0.00s)
+=== RUN   TestUT_ORD_023_PlaceOrderSurfacesRepositoryError
+--- PASS: TestUT_ORD_023_PlaceOrderSurfacesRepositoryError (0.00s)
+=== RUN   TestUT_ORD_024_GetOrderBranches
+--- PASS: TestUT_ORD_024_GetOrderBranches (0.00s)
+=== RUN   TestUT_ORD_025_ConfirmOrderPublishesEvent
+--- PASS: TestUT_ORD_025_ConfirmOrderPublishesEvent (0.00s)
+=== RUN   TestUT_ORD_026_ConfirmOrderRejectsInvalidOrNonDraft
+--- PASS: TestUT_ORD_026_ConfirmOrderRejectsInvalidOrNonDraft (0.00s)
+=== RUN   TestUT_ORD_040_ConfirmOrderCompensatesInventory
+--- PASS: TestUT_ORD_040_ConfirmOrderCompensatesInventory (0.00s)
+=== RUN   TestUT_ORD_041_ConfirmOrderRefundsOnSaveFailure
+--- PASS: TestUT_ORD_041_ConfirmOrderRefundsOnSaveFailure (0.00s)
+=== RUN   TestUT_ORD_042_ConfirmOrderSurfacesPublishFailure
+--- PASS: TestUT_ORD_042_ConfirmOrderSurfacesPublishFailure (0.00s)
+=== RUN   TestUT_ORD_043_CancelOrderCompensatesConfirmedOrder
+--- PASS: TestUT_ORD_043_CancelOrderCompensatesConfirmedOrder (0.00s)
+=== RUN   TestUT_ORD_044_CancelOrderRejectsInvalidOrCancelled
+--- PASS: TestUT_ORD_044_CancelOrderRejectsInvalidOrCancelled (0.00s)
+=== RUN   TestUT_ORD_045_CancelOrderSurfacesCompensationFailures
+--- PASS: TestUT_ORD_045_CancelOrderSurfacesCompensationFailures (0.00s)
+=== RUN   TestUT_ORD_046_ConfirmOrderSurfacesReleaseCompensationFailure
+--- PASS: TestUT_ORD_046_ConfirmOrderSurfacesReleaseCompensationFailure (0.00s)
+=== RUN   TestUT_ORD_047_PlaceOrderSurfacesPublishFailure
+--- PASS: TestUT_ORD_047_PlaceOrderSurfacesPublishFailure (0.00s)
+=== RUN   TestUT_ORD_048_ConfirmOrderSurfacesRefundCompensationFailure
+--- PASS: TestUT_ORD_048_ConfirmOrderSurfacesRefundCompensationFailure (0.00s)
+=== RUN   TestUT_ORD_049_CancelOrderSurfacesSaveFailure
+--- PASS: TestUT_ORD_049_CancelOrderSurfacesSaveFailure (0.00s)
+=== RUN   TestUT_ORD_050_CancelOrderSurfacesPublishFailure
+--- PASS: TestUT_ORD_050_CancelOrderSurfacesPublishFailure (0.00s)
+=== RUN   TestUT_ORD_055_ConfirmOrderSurfacesInventoryShortage
+--- PASS: TestUT_ORD_055_ConfirmOrderSurfacesInventoryShortage (0.00s)
+=== RUN   TestUT_ORD_056_CancelConfirmedOrderWithOverflow
+--- PASS: TestUT_ORD_056_CancelConfirmedOrderWithOverflow (0.00s)
+=== RUN   TestUT_ORD_057_GetOrderSurfacesReadFailure
+--- PASS: TestUT_ORD_057_GetOrderSurfacesReadFailure (0.00s)
+=== RUN   TestUT_ORD_058_ConfirmOrderSurfacesReadFailure
+--- PASS: TestUT_ORD_058_ConfirmOrderSurfacesReadFailure (0.00s)
+=== RUN   TestUT_ORD_059_CancelOrderSurfacesReadFailure
+--- PASS: TestUT_ORD_059_CancelOrderSurfacesReadFailure (0.00s)
+=== RUN   TestUT_ORD_060_DtoContract
+--- PASS: TestUT_ORD_060_DtoContract (0.00s)
+=== RUN   TestUT_ORD_064_ConfirmOrderRejectsOverflowTotal
+--- PASS: TestUT_ORD_064_ConfirmOrderRejectsOverflowTotal (0.00s)
+PASS
+coverage: 43.8% of statements in ./internal/domain/..., ./internal/application/..., ./internal/infrastructure/mappers/..., ./internal/infrastructure/repositories/..., ./internal/infrastructure/gateways/..., ./internal/presentation/...
+ok  	example.com/ordering-go/internal/application/services/order	0.013s	coverage: 43.8% of statements in ./internal/domain/..., ./internal/application/..., ./internal/infrastructure/mappers/..., ./internal/infrastructure/repositories/..., ./internal/infrastructure/gateways/..., ./internal/presentation/...
+	example.com/ordering-go/internal/infrastructure/mappers/order		coverage: 0.0% of statements
+=== RUN   TestUT_ORD_014_MapperRoundtripAndValidation
+--- PASS: TestUT_ORD_014_MapperRoundtripAndValidation (0.00s)
+=== RUN   TestUT_ORD_015_RepositorySavesAndFinds
+--- PASS: TestUT_ORD_015_RepositorySavesAndFinds (0.00s)
+=== RUN   TestUT_ORD_016_RepositoryDriverFailures
+--- PASS: TestUT_ORD_016_RepositoryDriverFailures (0.00s)
+=== RUN   TestUT_ORD_066_RepositoryRejectsStaleVersion
+--- PASS: TestUT_ORD_066_RepositoryRejectsStaleVersion (0.00s)
+=== RUN   TestUT_ORD_067_RepositoryTreatsLegacyRecordsAsVersionZero
+--- PASS: TestUT_ORD_067_RepositoryTreatsLegacyRecordsAsVersionZero (0.00s)
+=== RUN   TestUT_ORD_068_RepositoryReportsPutFailureAfterNewKeyLookup
+--- PASS: TestUT_ORD_068_RepositoryReportsPutFailureAfterNewKeyLookup (0.00s)
+PASS
+coverage: 26.5% of statements in ./internal/domain/..., ./internal/application/..., ./internal/infrastructure/mappers/..., ./internal/infrastructure/repositories/..., ./internal/infrastructure/gateways/..., ./internal/presentation/...
+ok  	example.com/ordering-go/internal/infrastructure/repositories/order	0.007s	coverage: 26.5% of statements in ./internal/domain/..., ./internal/application/..., ./internal/infrastructure/mappers/..., ./internal/infrastructure/repositories/..., ./internal/infrastructure/gateways/..., ./internal/presentation/...
+=== RUN   TestUT_ORD_065_LoggingEventPublisher
+--- PASS: TestUT_ORD_065_LoggingEventPublisher (0.00s)
+PASS
+coverage: 14.5% of statements in ./internal/domain/..., ./internal/application/..., ./internal/infrastructure/mappers/..., ./internal/infrastructure/repositories/..., ./internal/infrastructure/gateways/..., ./internal/presentation/...
+ok  	example.com/ordering-go/internal/infrastructure/gateways/events	0.010s	coverage: 14.5% of statements in ./internal/domain/..., ./internal/application/..., ./internal/infrastructure/mappers/..., ./internal/infrastructure/repositories/..., ./internal/infrastructure/gateways/..., ./internal/presentation/...
+=== RUN   TestUT_ORD_017_InventoryReserveResponses
+--- PASS: TestUT_ORD_017_InventoryReserveResponses (0.00s)
+=== RUN   TestUT_ORD_018_InventoryReserveFailures
+--- PASS: TestUT_ORD_018_InventoryReserveFailures (0.00s)
+=== RUN   TestUT_ORD_061_InventoryReleaseResponses
+--- PASS: TestUT_ORD_061_InventoryReleaseResponses (0.00s)
+PASS
+coverage: 7.8% of statements in ./internal/domain/..., ./internal/application/..., ./internal/infrastructure/mappers/..., ./internal/infrastructure/repositories/..., ./internal/infrastructure/gateways/..., ./internal/presentation/...
+ok  	example.com/ordering-go/internal/infrastructure/gateways/inventory	0.014s	coverage: 7.8% of statements in ./internal/domain/..., ./internal/application/..., ./internal/infrastructure/mappers/..., ./internal/infrastructure/repositories/..., ./internal/infrastructure/gateways/..., ./internal/presentation/...
+=== RUN   TestUT_ORD_019_PaymentChargeResponses
+--- PASS: TestUT_ORD_019_PaymentChargeResponses (0.00s)
+=== RUN   TestUT_ORD_020_PaymentChargeFailures
+--- PASS: TestUT_ORD_020_PaymentChargeFailures (0.00s)
+=== RUN   TestUT_ORD_062_PaymentRefundResponses
+--- PASS: TestUT_ORD_062_PaymentRefundResponses (0.00s)
+PASS
+coverage: 8.2% of statements in ./internal/domain/..., ./internal/application/..., ./internal/infrastructure/mappers/..., ./internal/infrastructure/repositories/..., ./internal/infrastructure/gateways/..., ./internal/presentation/...
+ok  	example.com/ordering-go/internal/infrastructure/gateways/payment	0.009s	coverage: 8.2% of statements in ./internal/domain/..., ./internal/application/..., ./internal/infrastructure/mappers/..., ./internal/infrastructure/repositories/..., ./internal/infrastructure/gateways/..., ./internal/presentation/...
+=== RUN   TestUT_ORD_027_CreateOrderFormBranches
+--- PASS: TestUT_ORD_027_CreateOrderFormBranches (2.56s)
+=== RUN   TestUT_ORD_028_ConfirmActionBranches
+--- PASS: TestUT_ORD_028_ConfirmActionBranches (1.37s)
+=== RUN   TestUT_ORD_029_CancelActionBranches
+--- PASS: TestUT_ORD_029_CancelActionBranches (1.52s)
+=== RUN   TestUT_ORD_030_DetailAndRouteBranches
+--- PASS: TestUT_ORD_030_DetailAndRouteBranches (2.20s)
+=== RUN   TestUT_ORD_031_LocalizedCatalogs
+--- PASS: TestUT_ORD_031_LocalizedCatalogs (2.42s)
+=== RUN   TestUT_ORD_051_MultiLineForm
+--- PASS: TestUT_ORD_051_MultiLineForm (1.56s)
+PASS
+coverage: 28.4% of statements in ./internal/domain/..., ./internal/application/..., ./internal/infrastructure/mappers/..., ./internal/infrastructure/repositories/..., ./internal/infrastructure/gateways/..., ./internal/presentation/...
+ok  	example.com/ordering-go/internal/presentation/controllers/order	11.651s	coverage: 28.4% of statements in ./internal/domain/..., ./internal/application/..., ./internal/infrastructure/mappers/..., ./internal/infrastructure/repositories/..., ./internal/infrastructure/gateways/..., ./internal/presentation/...
+?   	example.com/ordering-go/internal/presentation/i18n	[no test files]
+	example.com/ordering-go/internal/presentation/views/order		coverage: 0.0% of statements
+example.com/ordering-go/internal/application/services/order/order_service.go:22:			NewOrderApplicationService	100.0%
+example.com/ordering-go/internal/application/services/order/order_service.go:31:			domainFailure			100.0%
+example.com/ordering-go/internal/application/services/order/order_service.go:35:			infrastructureFailure		100.0%
+example.com/ordering-go/internal/application/services/order/order_service.go:39:			toDto				100.0%
+example.com/ordering-go/internal/application/services/order/order_service.go:64:			toReserveItems			100.0%
+example.com/ordering-go/internal/application/services/order/order_service.go:76:			PlaceOrder			100.0%
+example.com/ordering-go/internal/application/services/order/order_service.go:116:			ConfirmOrder			100.0%
+example.com/ordering-go/internal/application/services/order/order_service.go:155:			CancelOrder			100.0%
+example.com/ordering-go/internal/application/services/order/order_service.go:193:			GetOrder			100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:24:					NewOrderLine			100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:28:					ProductID			100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:32:					Quantity			100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:36:					UnitPrice			100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:40:					Equals				100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:72:					ID				100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:76:					CustomerID			100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:80:					Lines				100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:84:					Status				100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:88:					Version				100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:92:					validateLines			100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:122:					isValidStatus			100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:133:					NewOrder			100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:154:					RehydrateOrder			100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:183:					Equals				100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:187:					CanConfirm			100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:191:					CanCancel			100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:195:					TotalAmount			100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:214:					Confirm				100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:239:					Cancel				100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:260:					PullEvents			100.0%
+example.com/ordering-go/internal/domain/entities/order/order.go:267:					ClearEvents			100.0%
+example.com/ordering-go/internal/domain/shared/errors.go:31:						NewDomainError			100.0%
+example.com/ordering-go/internal/domain/shared/errors.go:35:						NewInfrastructureError		100.0%
+example.com/ordering-go/internal/domain/shared/errors.go:39:						NewOrderErrorFromDomain		100.0%
+example.com/ordering-go/internal/domain/shared/errors.go:43:						NewOrderErrorFromInfrastructure	100.0%
+example.com/ordering-go/internal/domain/shared/errors.go:47:						IsDomain			100.0%
+example.com/ordering-go/internal/domain/shared/errors.go:51:						IsInfrastructure		100.0%
+example.com/ordering-go/internal/domain/shared/result.go:9:						Success				100.0%
+example.com/ordering-go/internal/domain/shared/result.go:13:						Failure				100.0%
+example.com/ordering-go/internal/domain/value_objects/order/quantity.go:10:				Value				100.0%
+example.com/ordering-go/internal/domain/value_objects/order/quantity.go:14:				Equals				100.0%
+example.com/ordering-go/internal/domain/value_objects/order/quantity.go:18:				NewQuantity			100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/identifiers.go:14:				Value				100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/identifiers.go:18:				Equals				100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/identifiers.go:22:				NewOrderId			100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/identifiers.go:35:				Value				100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/identifiers.go:39:				Equals				100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/identifiers.go:43:				NewCustomerId			100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/identifiers.go:56:				Value				100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/identifiers.go:60:				Equals				100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/identifiers.go:64:				NewProductId			100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/money.go:28:				Amount				100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/money.go:32:				Currency			100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/money.go:36:				Equals				100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/money.go:40:				ZeroMoney			100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/money.go:44:				NewMoney			100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/money.go:54:				AddMoney			100.0%
+example.com/ordering-go/internal/domain/value_objects/shared/money.go:64:				MultiplyMoney			100.0%
+example.com/ordering-go/internal/infrastructure/gateways/events/logging_event_publisher.go:21:		NewLoggingEventPublisher	100.0%
+example.com/ordering-go/internal/infrastructure/gateways/events/logging_event_publisher.go:25:		Publish				100.0%
+example.com/ordering-go/internal/infrastructure/gateways/inventory/inventory_gateway.go:15:		MapInventoryHttpStatus		100.0%
+example.com/ordering-go/internal/infrastructure/gateways/inventory/inventory_gateway.go:29:		MapInventoryReleaseStatus	100.0%
+example.com/ordering-go/internal/infrastructure/gateways/inventory/inventory_gateway.go:44:		deriveReleaseURL		100.0%
+example.com/ordering-go/internal/infrastructure/gateways/inventory/inventory_gateway.go:51:		NewInventoryGateway		100.0%
+example.com/ordering-go/internal/infrastructure/gateways/inventory/inventory_gateway.go:60:		post				100.0%
+example.com/ordering-go/internal/infrastructure/gateways/inventory/inventory_gateway.go:69:		ReserveStock			100.0%
+example.com/ordering-go/internal/infrastructure/gateways/inventory/inventory_gateway.go:81:		ReleaseStock			100.0%
+example.com/ordering-go/internal/infrastructure/gateways/payment/payment_gateway.go:14:			MapPaymentHttpStatus		100.0%
+example.com/ordering-go/internal/infrastructure/gateways/payment/payment_gateway.go:28:			MapPaymentRefundStatus		100.0%
+example.com/ordering-go/internal/infrastructure/gateways/payment/payment_gateway.go:43:			deriveRefundURL			100.0%
+example.com/ordering-go/internal/infrastructure/gateways/payment/payment_gateway.go:50:			NewPaymentGateway		100.0%
+example.com/ordering-go/internal/infrastructure/gateways/payment/payment_gateway.go:54:			post				100.0%
+example.com/ordering-go/internal/infrastructure/gateways/payment/payment_gateway.go:63:			Charge				100.0%
+example.com/ordering-go/internal/infrastructure/gateways/payment/payment_gateway.go:75:			Refund				100.0%
+example.com/ordering-go/internal/infrastructure/mappers/order/order_mapper.go:26:			ToOrderRecord			100.0%
+example.com/ordering-go/internal/infrastructure/mappers/order/order_mapper.go:45:			repositoryFailure		100.0%
+example.com/ordering-go/internal/infrastructure/mappers/order/order_mapper.go:51:			FromOrderRecord			100.0%
+example.com/ordering-go/internal/infrastructure/repositories/order/driver_order_repository.go:20:	NewDriverOrderRepository	100.0%
+example.com/ordering-go/internal/infrastructure/repositories/order/driver_order_repository.go:24:	repositoryError			100.0%
+example.com/ordering-go/internal/infrastructure/repositories/order/driver_order_repository.go:30:	Save				100.0%
+example.com/ordering-go/internal/infrastructure/repositories/order/driver_order_repository.go:60:	FindById			100.0%
+example.com/ordering-go/internal/presentation/controllers/order/order_controller.go:18:			orderErrorPtr			100.0%
+example.com/ordering-go/internal/presentation/controllers/order/order_controller.go:22:			parseLines			100.0%
+example.com/ordering-go/internal/presentation/controllers/order/order_controller.go:65:			renderNotFound			100.0%
+example.com/ordering-go/internal/presentation/controllers/order/order_controller.go:71:			NewOrderWebHandler		100.0%
+example.com/ordering-go/internal/presentation/views/order/order_view.go:13:				LocalizeError			100.0%
+example.com/ordering-go/internal/presentation/views/order/order_view.go:23:				RenderLayout			100.0%
+example.com/ordering-go/internal/presentation/views/order/order_view.go:27:				renderErrorBanner		100.0%
+example.com/ordering-go/internal/presentation/views/order/order_view.go:34:				renderLineRow			100.0%
+example.com/ordering-go/internal/presentation/views/order/order_view.go:43:				RenderCreateOrderPage		100.0%
+example.com/ordering-go/internal/presentation/views/order/order_view.go:66:				RenderOrderDetailPage		100.0%
+total:													(statements)			100.0%
+PASS: Go Ordering integration tests (IT-ORD-001..011) verified drivers/ and cmd/server/main.go
+== examples/rust run-all ==
+Note: Schema commands are experimental and may change.
+✓ Schema 'ddd-driven' is valid
+✓ spec/ordering/order-management
+Totals: 1 passed, 0 failed (1 items)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/rust (61 source files, 5 driver files checked)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/debug/build/ordering_rs/498c82e0a666d836/out/ordering_rs-498c82e0a666d836)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/ordering_rs/15e45101268c6e1e/out/ordering_rs-15e45101268c6e1e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ordering_test.rs (target/debug/build/ordering_rs/c1281874e33f92f2/out/ordering_test-c1281874e33f92f2)
+
+running 20 tests
+test application_cancel ... ok
+test application_confirm_rejects_and_read_failure ... ok
+test application_confirm_compensation ... ok
+test application_confirm_success_and_publish_failure ... ok
+test application_dto_exposes_version_and_transition_predicates ... ok
+test application_get_order ... ok
+test domain_value_objects_validate ... ok
+test application_place_order ... ok
+test infrastructure_inventory_gateway ... ok
+test infrastructure_logging_event_publisher ... ok
+test infrastructure_payment_gateway ... ok
+test infrastructure_mapper_roundtrip_and_validation ... ok
+test order_create_and_reconstitute_are_separate ... ok
+test infrastructure_repository_version_and_failures ... ok
+test order_create_validates_invariants ... ok
+test order_transitions_and_event_lifecycle ... ok
+test presentation_rejects_missing_or_non_numeric_input ... ok
+test presentation_form_supports_multiple_lines ... ok
+test presentation_renders_ja_and_en_catalogs ... ok
+test presentation_browser_all_branches ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.47s
+
+   Doc-tests ordering_rs
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: Rust cargo test --offline verified all unit and headless Chromium browser tests
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+PASS: Rust Ordering integration tests (IT-ORD-001..011) verified drivers/ and main.rs
+EXIT_CODE=0

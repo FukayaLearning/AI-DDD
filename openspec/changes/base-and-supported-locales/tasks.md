@@ -26,7 +26,7 @@
 - [x] 4.2 Synchronize `examples/python/` with updated root schema/skill, `ai-ddd.config.json`, `openspec/config.yaml`, `AGENTS.md`, `src/main.py` (default `en`, `APP_LOCALE=ja`), `IT-ORD-010` in `scripts/test-integration.sh`, and `docs/testing/integration/order-management{,.ja}.md` (re-stamped)
 - [x] 4.3 Synchronize `examples/go/` with updated root schema/skill, `ai-ddd.config.json`, `openspec/config.yaml`, `AGENTS.md`, `cmd/server/main.go` (default `en`, `APP_LOCALE=ja`), `IT-ORD-010` in `scripts/test-integration.sh`, and `docs/testing/integration/order-management{,.ja}.md` (re-stamped)
 - [x] 4.4 Synchronize `examples/rust/` with updated root schema/skill, `ai-ddd.config.json`, `openspec/config.yaml`, `AGENTS.md`, `src/main.rs` (default `en`, `APP_LOCALE=ja`), `IT-ORD-010` in `scripts/test-integration.sh`, and `docs/testing/integration/order-management{,.ja}.md` (re-stamped)
-- [ ] 4.5 [verify] Run `npm run verify:examples` and each example's `scripts/run-all.sh` (confirming `en` default, `APP_LOCALE=ja` switch, C1 100%, traceability, and zero drift); record evidence in `openspec/changes/base-and-supported-locales/evidence/4.5/` (`README.md`, `check.sh`, `result.txt`)
+- [x] 4.5 [verify] Run `npm run verify:examples` and each example's `scripts/run-all.sh` (confirming `en` default, `APP_LOCALE=ja` switch, C1 100%, traceability, and zero drift); record evidence in `openspec/changes/base-and-supported-locales/evidence/4.5/` (`README.md`, `check.sh`, `result.txt`)
 
 ## 5. Final Integration Verification and Review
 
