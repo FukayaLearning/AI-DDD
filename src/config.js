@@ -4,11 +4,10 @@ import path from "node:path";
 export const CONFIG_FILENAME = "ai-ddd.config.json";
 export const DEFAULT_MAX_FILES_PER_DIR = 15;
 
-const BCP47_REGEX =
-  /^[a-zA-Z]{2,3}(?:-[a-zA-Z]{4})?(?:-(?:[a-zA-Z]{2}|\d{3}))?(?:-[a-zA-Z0-9]{5,8}|-\d[a-zA-Z0-9]{3})*$/;
+const LOCALE_SAFE_CHARS_RE = /^[A-Za-z0-9-]+$/;
 
 export function isValidLocale(locale) {
-  if (typeof locale !== "string" || !BCP47_REGEX.test(locale)) {
+  if (typeof locale !== "string" || locale.length === 0 || !LOCALE_SAFE_CHARS_RE.test(locale)) {
     return false;
   }
   try {
@@ -20,11 +19,70 @@ export function isValidLocale(locale) {
 }
 
 export function normalizeLocale(locale) {
-  if (!locale) return "en";
-  if (!isValidLocale(locale)) {
+  if (locale === undefined || locale === null) return "en";
+  if (typeof locale !== "string" || locale.trim() === "") {
     throw new Error(`Invalid BCP 47 locale tag '${locale}'`);
   }
-  return Intl.getCanonicalLocales(locale)[0];
+  const trimmed = locale.trim();
+  if (!isValidLocale(trimmed)) {
+    throw new Error(`Invalid BCP 47 locale tag '${locale}'`);
+  }
+  return Intl.getCanonicalLocales(trimmed)[0];
+}
+
+export function parseSupportedLocales(input, baseLocale = "en") {
+  const base = normalizeLocale(baseLocale === undefined ? "en" : baseLocale);
+  if (input === undefined || input === null || input === "") {
+    return [];
+  }
+  const rawItems = Array.isArray(input) ? input : String(input).split(",");
+  if (rawItems.length === 1 && String(rawItems[0]).trim() === "") {
+    return [];
+  }
+
+  const seen = new Set();
+  const result = [];
+  for (const rawItem of rawItems) {
+    const trimmed = String(rawItem).trim();
+    if (trimmed === "") {
+      throw new Error(`Invalid empty entry in supported locales list '${input}'`);
+    }
+    const loc = normalizeLocale(trimmed);
+    const key = loc.toLowerCase();
+    if (key === base.toLowerCase()) {
+      throw new Error(`Supported locale '${loc}' cannot match base locale '${base}'`);
+    }
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(loc);
+    }
+  }
+  return result;
+}
+
+export function normalizeLocaleConfig({ baseLocale, supportedLocales, legacyLocale } = {}) {
+  if (
+    legacyLocale !== undefined &&
+    (baseLocale !== undefined || supportedLocales !== undefined)
+  ) {
+    throw new Error("Cannot combine --locale with --base-locale or --supported-locales");
+  }
+  if (legacyLocale !== undefined) {
+    if (typeof legacyLocale !== "string" || legacyLocale.trim() === "") {
+      throw new Error(`Invalid BCP 47 locale tag '${legacyLocale}'`);
+    }
+    const norm = normalizeLocale(legacyLocale.trim());
+    return {
+      base: "en",
+      supported: norm.toLowerCase() === "en" ? [] : [norm],
+    };
+  }
+  if (baseLocale !== undefined && (typeof baseLocale !== "string" || baseLocale.trim() === "")) {
+    throw new Error(`Invalid BCP 47 locale tag '${baseLocale}'`);
+  }
+  const base = normalizeLocale(baseLocale === undefined ? "en" : baseLocale.trim());
+  const supported = parseSupportedLocales(supportedLocales, base);
+  return { base, supported };
 }
 
 export function deriveContextCode(contextName, explicitCode) {
@@ -43,20 +101,26 @@ export function deriveContextCode(contextName, explicitCode) {
 export function buildProjectConfig({
   contextName,
   contextCode,
-  userLocale = "en",
+  baseLocale,
+  supportedLocales,
+  userLocale,
   schemaVersion = 2,
   maxFilesPerDirectory = DEFAULT_MAX_FILES_PER_DIR,
 }) {
+  const locale = normalizeLocaleConfig(
+    baseLocale !== undefined || supportedLocales !== undefined
+      ? { baseLocale, supportedLocales }
+      : userLocale !== undefined
+        ? { legacyLocale: userLocale }
+        : {}
+  );
   return {
     schemaVersion,
     context: {
       name: contextName,
       code: deriveContextCode(contextName, contextCode),
     },
-    locale: {
-      master: "en",
-      user: normalizeLocale(userLocale),
-    },
+    locale,
     structure: {
       maxFilesPerDirectory,
     },
@@ -84,6 +148,72 @@ export function loadProjectConfig(targetDir) {
   }
   try {
     const raw = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+    const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+    let locale;
+    if (raw.locale === undefined) {
+      locale = { base: "en", supported: [] };
+    } else if (
+      typeof raw.locale !== "object" ||
+      raw.locale === null ||
+      Array.isArray(raw.locale)
+    ) {
+      throw new Error("Invalid 'locale' configuration: expected an object");
+    } else {
+      const hasNew = hasOwn(raw.locale, "base") || hasOwn(raw.locale, "supported");
+      const hasLegacy = hasOwn(raw.locale, "master") || hasOwn(raw.locale, "user");
+      if (hasNew && hasLegacy) {
+        throw new Error(
+          "Invalid 'locale' configuration: cannot mix base/supported with legacy master/user fields"
+        );
+      }
+      if (hasNew) {
+        for (const key of Object.keys(raw.locale)) {
+          if (key !== "base" && key !== "supported") {
+            throw new Error(`Invalid 'locale' field '${key}'`);
+          }
+        }
+        if (hasOwn(raw.locale, "supported")) {
+          if (!Array.isArray(raw.locale.supported)) {
+            throw new Error(
+              "Invalid 'locale.supported': expected an array of BCP 47 locale tags"
+            );
+          }
+          for (const item of raw.locale.supported) {
+            if (typeof item !== "string") {
+              throw new Error(`Invalid 'locale.supported' entry '${item}': expected a string`);
+            }
+          }
+        }
+        locale = normalizeLocaleConfig({
+          baseLocale: hasOwn(raw.locale, "base") ? raw.locale.base : "en",
+          supportedLocales: raw.locale.supported ?? [],
+        });
+      } else if (hasLegacy) {
+        for (const key of Object.keys(raw.locale)) {
+          if (key !== "master" && key !== "user") {
+            throw new Error(`Invalid 'locale' field '${key}'`);
+          }
+        }
+        const masterVal = hasOwn(raw.locale, "master") ? raw.locale.master : "en";
+        if (typeof masterVal !== "string" || masterVal.trim() === "") {
+          throw new Error(`Invalid BCP 47 locale tag '${masterVal}'`);
+        }
+        const base = normalizeLocale(masterVal);
+        const userVal = hasOwn(raw.locale, "user") ? raw.locale.user : base;
+        if (typeof userVal !== "string" || userVal.trim() === "") {
+          throw new Error(`Invalid BCP 47 locale tag '${userVal}'`);
+        }
+        const user = normalizeLocale(userVal);
+        locale = {
+          base,
+          supported: user.toLowerCase() === base.toLowerCase() ? [] : [user],
+        };
+      } else {
+        throw new Error(
+          "Invalid 'locale' configuration: expected { base, supported } or legacy { master, user }"
+        );
+      }
+    }
     return {
       exists: true,
       path: cfgPath,
@@ -93,10 +223,7 @@ export function loadProjectConfig(targetDir) {
           name: raw.context?.name || "",
           code: raw.context?.code || "",
         },
-        locale: {
-          master: raw.locale?.master || "en",
-          user: raw.locale?.user || "en",
-        },
+        locale,
         structure: {
           maxFilesPerDirectory: Number(
             raw.structure?.maxFilesPerDirectory ?? DEFAULT_MAX_FILES_PER_DIR

@@ -151,17 +151,17 @@ const assert = require("node:assert/strict");
       fs.rmSync(notADir, { force: true });
     }
 
-    // IT-ORD-010: Localized Web UI rendering (ja default & APP_LOCALE=en)
-    const jaPage = await (await fetch(url + "/")).text();
-    assert.match(jaPage, /<html lang=\x27ja\x27>/);
-    assert.match(jaPage, /注文作成/);
-    const eSrv = await startServer({ ORDER_DATA_DIR: dataDir, APP_LOCALE: "en" });
+    // IT-ORD-010: Localized Web UI rendering (en default & APP_LOCALE=ja)
+    const enPage = await (await fetch(url + "/")).text();
+    assert.match(enPage, /<html lang=\x27en\x27>/);
+    assert.match(enPage, /Place Order/);
+    const jSrv = await startServer({ ORDER_DATA_DIR: dataDir, APP_LOCALE: "ja" });
     try {
-      const enPage = await (await fetch(eSrv.url + "/")).text();
-      assert.match(enPage, /<html lang=\x27en\x27>/);
-      assert.match(enPage, /Place Order/);
+      const jaPage = await (await fetch(jSrv.url + "/")).text();
+      assert.match(jaPage, /<html lang=\x27ja\x27>/);
+      assert.match(jaPage, /注文作成/);
     } finally {
-      eSrv.p.kill("SIGTERM");
+      jSrv.p.kill("SIGTERM");
     }
 
     // IT-ORD-011: Multiple order lines (1..5)

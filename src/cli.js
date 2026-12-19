@@ -2,7 +2,12 @@ import path from "node:path";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import { initProject, installSchema } from "./installer.js";
-import { deriveContextCode, normalizeLocale } from "./config.js";
+import {
+  deriveContextCode,
+  normalizeLocale,
+  normalizeLocaleConfig,
+  parseSupportedLocales,
+} from "./config.js";
 import { stampTranslationFile } from "./i18n.js";
 import { analyzeTraceability, writeTraceabilityMatrix } from "./tracer.js";
 import { verifyProject } from "./verifier.js";
@@ -23,7 +28,7 @@ Usage:
   ai-ddd roadmap [options]          Generate or verify the issue roadmap from docs/issues/
   ai-ddd glossary [options]         Verify glossary term IDs, translation freshness, and relative links
   ai-ddd evidence [options]         Verify evidence for completed [verify] tasks in active OpenSpec changes
-  ai-ddd i18n stamp [options] <file> Stamp a translation file with its master SHA-256 hash
+  ai-ddd i18n stamp [options] <file> Stamp a translation doc or Web UI catalog with its base SHA-256 hash
   ai-ddd install-schema [options]   Deploy or update the ddd-driven OpenSpec schema
 
 Options for 'init':
@@ -33,7 +38,9 @@ Options for 'init':
   --context-code <code>     Short 2-5 letter prefix for REQ/SCN/UT/IT IDs
   --lang <language>         typescript | python | go | rust
   --dist <distribution>     docker | binary | library
-  --locale <bcp47>          User-facing locale (default: en)
+  --base-locale <bcp47>     Required base language (BCP 47 tag, default: en)
+  --supported-locales <csv> Optional comma-separated supported languages (e.g. ja,fr)
+  --locale <bcp47>          Legacy alias for --base-locale en --supported-locales <bcp47>
   --tools <list>            AI tools CSV (default: antigravity,claude,hermes,github-copilot)
   --global-schema           Also install ddd-driven schema to XDG user OpenSpec schemas dir
   --yes, -y                 Non-interactive mode (use defaults for omitted flags)
@@ -113,6 +120,66 @@ function toKebabCase(str) {
     .replace(/^-+|-+$/g, "") || "core-domain";
 }
 
+export async function promptLocaleOptions(
+  question,
+  { baseLocale, supportedLocales, legacyLocale, warn = (msg) => console.error(msg) } = {}
+) {
+  if (
+    legacyLocale !== undefined &&
+    (baseLocale !== undefined || supportedLocales !== undefined)
+  ) {
+    throw new Error("Cannot combine --locale with --base-locale or --supported-locales");
+  }
+  if (legacyLocale !== undefined) {
+    const resolved = normalizeLocaleConfig({ legacyLocale });
+    return { baseLocale: resolved.base, supportedLocales: resolved.supported };
+  }
+
+  let resolvedBase;
+  if (baseLocale !== undefined) {
+    resolvedBase = normalizeLocale(baseLocale.trim() === "" ? "" : baseLocale.trim());
+  } else {
+    while (true) {
+      const ans = await question("Base locale (BCP 47, required) (en): ");
+      if (ans === null || ans === undefined) {
+        throw new Error("Aborted reading base locale (EOF)");
+      }
+      const trimmed = String(ans).trim();
+      const candidate = trimmed === "" ? "en" : trimmed;
+      try {
+        resolvedBase = normalizeLocale(candidate);
+        break;
+      } catch (err) {
+        warn(`Invalid input: ${err.message}. Please try again.`);
+      }
+    }
+  }
+
+  let resolvedSupported;
+  if (supportedLocales !== undefined) {
+    resolvedSupported = parseSupportedLocales(supportedLocales, resolvedBase);
+  } else {
+    while (true) {
+      const ans = await question(
+        "Supported locales (optional, comma-separated, e.g. ja,fr) (none): "
+      );
+      if (ans === null || ans === undefined) {
+        throw new Error("Aborted reading supported locales (EOF)");
+      }
+      const trimmed = String(ans).trim();
+      const candidate = trimmed === "" || trimmed.toLowerCase() === "none" ? "" : trimmed;
+      try {
+        resolvedSupported = parseSupportedLocales(candidate, resolvedBase);
+        break;
+      } catch (err) {
+        warn(`Invalid input: ${err.message}. Please try again.`);
+      }
+    }
+  }
+
+  return { baseLocale: resolvedBase, supportedLocales: resolvedSupported };
+}
+
 async function promptMissingInitOptions(flags) {
   const targetDir = flags.target || ".";
   const defaultName = path.basename(path.resolve(targetDir)) || "ddd-service";
@@ -123,9 +190,24 @@ async function promptMissingInitOptions(flags) {
   let contextCode = flags["context-code"];
   let lang = flags.lang;
   let dist = flags.dist;
-  let locale = flags.locale;
+  let baseLocale = flags["base-locale"];
+  let supportedLocales = flags["supported-locales"];
+  const legacyLocale = flags.locale;
   let globalSchema = Boolean(flags.globalSchema);
 
+  if (
+    legacyLocale !== undefined &&
+    (baseLocale !== undefined || supportedLocales !== undefined)
+  ) {
+    throw new Error("Cannot combine --locale with --base-locale or --supported-locales");
+  }
+  if (legacyLocale !== undefined) {
+    normalizeLocaleConfig({ legacyLocale });
+  } else if (baseLocale !== undefined) {
+    normalizeLocale(baseLocale.trim() === "" ? "" : baseLocale.trim());
+  }
+
+  let resolvedLocale;
   if (canPrompt) {
     const rl = readline.createInterface({ input, output });
     try {
@@ -146,6 +228,12 @@ async function promptMissingInitOptions(flags) {
         const ans = await rl.question("Distribution mode [docker|binary|library] (docker): ");
         dist = (ans.trim() || "docker").toLowerCase();
       }
+      const prompted = await promptLocaleOptions((q) => rl.question(q), {
+        baseLocale,
+        supportedLocales,
+        legacyLocale,
+      });
+      resolvedLocale = { base: prompted.baseLocale, supported: prompted.supportedLocales };
       if (!flags.globalSchema) {
         const ans = await rl.question("Also install ddd-driven schema globally? [y/N]: ");
         globalSchema = ans.trim().toLowerCase() === "y";
@@ -153,12 +241,17 @@ async function promptMissingInitOptions(flags) {
     } finally {
       rl.close();
     }
+  } else {
+    resolvedLocale = normalizeLocaleConfig({
+      baseLocale,
+      supportedLocales,
+      legacyLocale,
+    });
   }
 
   projectName = projectName || defaultName;
   contextName = toKebabCase(contextName || projectName);
   contextCode = deriveContextCode(contextName, contextCode);
-  locale = normalizeLocale(locale || "en");
   lang = (lang || "typescript").toLowerCase();
   dist = (dist || "docker").toLowerCase();
 
@@ -181,7 +274,8 @@ async function promptMissingInitOptions(flags) {
     projectName,
     contextName,
     contextCode,
-    locale,
+    baseLocale: resolvedLocale.base,
+    supportedLocales: resolvedLocale.supported,
     lang,
     dist,
     tools,
@@ -211,7 +305,9 @@ export async function runCli(argv) {
       console.log(`Initialized OpenSpec + DDD project at ${result.targetDir}`);
       console.log(`  Language:     ${opts.lang}`);
       console.log(`  Context:      ${opts.contextName} (${opts.contextCode})`);
-      console.log(`  Locale:       master=en, user=${opts.locale}`);
+      console.log(
+        `  Locale:       base=${opts.baseLocale}, supported=${opts.supportedLocales.length > 0 ? opts.supportedLocales.join(",") : "none"}`
+      );
       console.log(`  Distribution: ${opts.dist}`);
       console.log(`  Schemas:      ${result.schemaPaths.join(", ")}`);
       console.log(`  Files:        ${result.filesCreated} skeleton files generated`);
@@ -372,7 +468,13 @@ export async function runCli(argv) {
     }
     try {
       const res = stampTranslationFile(flags.target || ".", fileArg);
-      console.log(`Stamped ${res.translation} (sha256=${res.sha256.slice(0, 12)}...)`);
+      if (res.kind === "catalog") {
+        console.log(
+          `Stamped ${res.lock} for ${res.locale} (source=${path.basename(res.base)}, sha256=${res.sha256.slice(0, 12)}...)`
+        );
+      } else {
+        console.log(`Stamped ${res.translation} (sha256=${res.sha256.slice(0, 12)}...)`);
+      }
       return 0;
     } catch (err) {
       console.error(`i18n stamp failed: ${err.message}`);

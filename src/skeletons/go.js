@@ -1,5 +1,25 @@
-export function generateGoSkeleton({ projectName, contextName, contextCode = "CTX", locale = "en", dist, cliPath }) {
+import { getSkeletonCatalogTexts, toSafeLocaleIdent } from "./i18n_texts.js";
+import { buildCatalogLockContent } from "../i18n.js";
+
+export function generateGoSkeleton({
+  projectName,
+  contextName,
+  contextCode = "CTX",
+  baseLocale = "en",
+  supportedLocales = [],
+  locale,
+  dist,
+  cliPath,
+}) {
   const C = contextCode;
+  const resolvedBase = baseLocale || "en";
+  const resolvedSupported =
+    Array.isArray(supportedLocales) && supportedLocales.length > 0
+      ? supportedLocales
+      : locale && locale.toLowerCase() !== resolvedBase.toLowerCase()
+        ? [locale]
+        : [];
+  const baseTexts = getSkeletonCatalogTexts(resolvedBase);
   const moduleName = `example.com/${projectName.toLowerCase().replace(/[^a-z0-9-]+/g, "-")}`;
   const files = {};
 
@@ -164,7 +184,7 @@ func (a *SystemClockAdapter) CurrentIso() shared.Result[string, domain.DomainErr
 }
 `;
 
-  files["internal/presentation/i18n/en.go"] = `package i18n
+  files[`internal/presentation/i18n/${resolvedBase}.go`] = `package i18n
 
 type HealthMessages struct {
 	Locale           string
@@ -175,33 +195,44 @@ type HealthMessages struct {
 	ErrorMessages    map[string]string
 }
 
-var EnMessages = HealthMessages{
-	Locale:           "en",
-	HealthyTitle:     "Service Healthy",
-	UnavailableTitle: "Service Unavailable",
-	NotFoundTitle:    "Not Found",
-	NotFoundBody:     "Page Not Found",
+var BaseMessages = HealthMessages{
+	Locale:           ${JSON.stringify(resolvedBase)},
+	HealthyTitle:     ${JSON.stringify(baseTexts.healthyTitle)},
+	UnavailableTitle: ${JSON.stringify(baseTexts.unavailableTitle)},
+	NotFoundTitle:    ${JSON.stringify(baseTexts.notFoundTitle)},
+	NotFoundBody:     ${JSON.stringify(baseTexts.notFoundBody)},
 	ErrorMessages: map[string]string{
-		"CLOCK_UNAVAILABLE": "System clock is unavailable",
+		"CLOCK_UNAVAILABLE": ${JSON.stringify(baseTexts.clockUnavailable)},
 	},
 }
 `;
 
-  if (locale !== "en") {
-    const isJa = locale === "ja";
-    files[`internal/presentation/i18n/${locale}.go`] = `package i18n
+  const supportedGoLocales = resolvedSupported.filter(
+    (loc) => loc && loc.toLowerCase() !== resolvedBase.toLowerCase()
+  );
+  for (const loc of supportedGoLocales) {
+    const t = getSkeletonCatalogTexts(loc);
+    const varName = `Messages_${toSafeLocaleIdent(loc)}`;
+    files[`internal/presentation/i18n/${loc}.go`] = `package i18n
 
-var UserMessages = HealthMessages{
-	Locale:           ${JSON.stringify(locale)},
-	HealthyTitle:     ${JSON.stringify(isJa ? "サービス正常" : `[${locale}] Service Healthy`)},
-	UnavailableTitle: ${JSON.stringify(isJa ? "サービス利用不可" : `[${locale}] Service Unavailable`)},
-	NotFoundTitle:    ${JSON.stringify(isJa ? "見つかりません" : `[${locale}] Not Found`)},
-	NotFoundBody:     ${JSON.stringify(isJa ? "ページが見つかりません" : `[${locale}] Page Not Found`)},
+var ${varName} = HealthMessages{
+	Locale:           ${JSON.stringify(loc)},
+	HealthyTitle:     ${JSON.stringify(t.healthyTitle)},
+	UnavailableTitle: ${JSON.stringify(t.unavailableTitle)},
+	NotFoundTitle:    ${JSON.stringify(t.notFoundTitle)},
+	NotFoundBody:     ${JSON.stringify(t.notFoundBody)},
 	ErrorMessages: map[string]string{
-		"CLOCK_UNAVAILABLE": ${JSON.stringify(isJa ? "システム時刻を取得できません" : `[${locale}] System clock is unavailable`)},
+		"CLOCK_UNAVAILABLE": ${JSON.stringify(t.clockUnavailable)},
 	},
 }
 `;
+  }
+  if (supportedGoLocales.length > 0) {
+    files["internal/presentation/i18n/translations.lock.json"] = buildCatalogLockContent(
+      `${resolvedBase}.go`,
+      files[`internal/presentation/i18n/${resolvedBase}.go`],
+      supportedGoLocales
+    );
   }
 
   files["internal/presentation/views/health/health_view.go"] = `package healthview
@@ -256,13 +287,22 @@ func NewWebHandler(useCase healthapp.GetHealthUseCase, msg i18n.HealthMessages) 
 }
 `;
 
+  const goCatalogEntries = [
+    `		${JSON.stringify(resolvedBase)}: i18n.BaseMessages,`,
+    ...supportedGoLocales.map(
+      (loc) => `		${JSON.stringify(loc)}: i18n.Messages_${toSafeLocaleIdent(loc)},`
+    ),
+  ].join("\n");
   const goMainMsg =
-    locale !== "en"
-      ? `	msg := i18n.UserMessages
-	if os.Getenv("APP_LOCALE") == "en" {
-		msg = i18n.EnMessages
+    supportedGoLocales.length > 0
+      ? `	catalogs := map[string]i18n.HealthMessages{
+${goCatalogEntries}
+	}
+	msg := i18n.BaseMessages
+	if selected, ok := catalogs[os.Getenv("APP_LOCALE")]; ok {
+		msg = selected
 	}`
-      : `	msg := i18n.EnMessages`;
+      : `	msg := i18n.BaseMessages`;
 
   files["cmd/server/main.go"] = `package main
 
@@ -400,7 +440,7 @@ func (m *mockUseCase) Execute() shared.Result[domain.HealthStatus, domain.Domain
 // UT-${C}-007
 func TestUT_${C}_007_PresentationWebUIWithBrowser(t *testing.T) {
 	uc := &mockUseCase{res: shared.Success[domain.HealthStatus, domain.DomainError](domain.HealthStatus{Context: "${contextName}", CheckedAtIso: "2026-11-22T00:00:00Z"})}
-	srv := httptest.NewServer(healthcontroller.NewWebHandler(uc, i18n.EnMessages))
+	srv := httptest.NewServer(healthcontroller.NewWebHandler(uc, i18n.BaseMessages))
 	defer srv.Close()
 
 	scenarios, _ := json.Marshal([]map[string]string{
@@ -412,8 +452,8 @@ func TestUT_${C}_007_PresentationWebUIWithBrowser(t *testing.T) {
 
 	uc.res = shared.Failure[domain.HealthStatus, domain.DomainError](domain.DomainError{Code: "CLOCK_UNAVAILABLE", Message: "mock outage"})
 	scenariosErr, _ := json.Marshal([]map[string]string{
-		{"url": srv.URL + "/", "selector": "[data-testid='error-banner']", "expected": "CLOCK_UNAVAILABLE: System clock is unavailable"},
-		{"url": srv.URL + "/missing", "selector": "[data-testid='not-found']", "expected": "Page Not Found"},
+		{"url": srv.URL + "/", "selector": "[data-testid='error-banner']", "expected": ${JSON.stringify(`CLOCK_UNAVAILABLE: ${baseTexts.clockUnavailable}`)}},
+		{"url": srv.URL + "/missing", "selector": "[data-testid='not-found']", "expected": ${JSON.stringify(baseTexts.notFoundBody)}},
 	})
 	if out, err := exec.Command("node", "../../../../scripts/browser_driver.mjs", string(scenariosErr)).CombinedOutput(); err != nil {
 		t.Fatalf("browser error test failed: %v %s", err, string(out))
@@ -426,6 +466,20 @@ func TestUT_${C}_007_PresentationWebUIWithBrowser(t *testing.T) {
 	if out, err := exec.Command("node", "../../../../scripts/browser_driver.mjs", string(scenariosRaw)).CombinedOutput(); err != nil {
 		t.Fatalf("browser fallback test failed: %v %s", err, string(out))
 	}
+${supportedGoLocales
+  .map((loc) => {
+    const varName = `Messages_${toSafeLocaleIdent(loc)}`;
+    const t = getSkeletonCatalogTexts(loc);
+    return `	srv_${toSafeLocaleIdent(loc)} := httptest.NewServer(healthcontroller.NewWebHandler(uc, i18n.${varName}))
+	defer srv_${toSafeLocaleIdent(loc)}.Close()
+	scenarios_${toSafeLocaleIdent(loc)}, _ := json.Marshal([]map[string]string{
+		{"url": srv_${toSafeLocaleIdent(loc)}.URL + "/missing", "selector": "[data-testid='not-found']", "expected": ${JSON.stringify(t.notFoundBody)}},
+	})
+	if out, err := exec.Command("node", "../../../../scripts/browser_driver.mjs", string(scenarios_${toSafeLocaleIdent(loc)})).CombinedOutput(); err != nil {
+		t.Fatalf("browser locale ${loc} test failed: %v %s", err, string(out))
+	}`;
+  })
+  .join("\n")}
 }
 `;
 
@@ -551,7 +605,7 @@ if ! command -v go >/dev/null 2>&1; then
   echo "ERROR: 'go' toolchain not found in PATH." >&2
   exit 1
 fi
-go test -v -covermode=atomic -coverprofile=coverage.out ./internal/domain/... ./internal/application/... ./internal/infrastructure/mappers/... ./internal/infrastructure/repositories/... ./internal/presentation/...
+go test -v -covermode=atomic -coverprofile=coverage.out -coverpkg="./internal/domain/...,./internal/application/...,./internal/infrastructure/mappers/...,./internal/infrastructure/repositories/...,./internal/presentation/..." ./internal/domain/... ./internal/application/... ./internal/infrastructure/mappers/... ./internal/infrastructure/repositories/... ./internal/presentation/...
 go tool cover -func=coverage.out
 total=$(go tool cover -func=coverage.out | awk '/^total:/ {print $3}')
 if [ "$total" != "100.0%" ]; then

@@ -48,9 +48,9 @@ func main() {
 	if v, err := strconv.Atoi(os.Getenv("HTTP_TIMEOUT_MS")); err == nil && v > 0 {
 		timeoutMs = v
 	}
-	msg := i18n.JaMessages
-	if os.Getenv("APP_LOCALE") == "en" {
-		msg = i18n.EnMessages
+	msg := i18n.EnMessages
+	if os.Getenv("APP_LOCALE") == "ja" {
+		msg = i18n.JaMessages
 	}
 
 	ln, err := net.Listen("tcp", "127.0.0.1:"+port)

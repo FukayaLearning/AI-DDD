@@ -554,7 +554,7 @@ export function verifyProject(targetDir) {
   const v2Sink = strictV2 ? errors : warnings;
   const maxFilesPerDir =
     loadedCfg.config?.structure?.maxFilesPerDirectory ?? DEFAULT_MAX_FILES_PER_DIR;
-  const userLocale = loadedCfg.config?.locale?.user ?? "en";
+  const localeConfig = loadedCfg.config?.locale ?? { base: "en", supported: [] };
 
   const currentSchemaVer = readSchemaVersion(PLATFORM_SCHEMA_PATH) ?? 2;
   const targetSchemaVer = readSchemaVersion(
@@ -706,8 +706,8 @@ export function verifyProject(targetDir) {
   }
 
   // 4. Translations & UI message catalogs
-  v2Sink.push(...verifyTranslations(absTarget, userLocale));
-  v2Sink.push(...verifyUiCatalogs(absTarget, userLocale));
+  v2Sink.push(...verifyTranslations(absTarget, localeConfig, warnings));
+  v2Sink.push(...verifyUiCatalogs(absTarget, localeConfig, warnings));
 
   // 5. Traceability check
   const traceReport = analyzeTraceability(absTarget);

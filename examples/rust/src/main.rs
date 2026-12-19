@@ -40,11 +40,11 @@ fn main() {
         .ok()
         .and_then(|value| value.parse().ok())
         .unwrap_or(5000);
-    let app_locale = std::env::var("APP_LOCALE").unwrap_or_else(|_| "ja".to_string());
-    let messages = if app_locale == "en" {
-        &EN_MESSAGES
-    } else {
+    let app_locale = std::env::var("APP_LOCALE").unwrap_or_else(|_| "en".to_string());
+    let messages = if app_locale == "ja" {
         &JA_MESSAGES
+    } else {
+        &EN_MESSAGES
     };
 
     let listener = TcpListener::bind(format!("127.0.0.1:{}", port)).expect("bind failed");

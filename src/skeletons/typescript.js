@@ -1,5 +1,25 @@
-export function generateTypeScriptSkeleton({ projectName, contextName, contextCode = "CTX", locale = "en", dist, cliPath }) {
+import { getSkeletonCatalogTexts, toSafeLocaleIdent } from "./i18n_texts.js";
+import { buildCatalogLockContent } from "../i18n.js";
+
+export function generateTypeScriptSkeleton({
+  projectName,
+  contextName,
+  contextCode = "CTX",
+  baseLocale = "en",
+  supportedLocales = [],
+  locale,
+  dist,
+  cliPath,
+}) {
   const C = contextCode;
+  const resolvedBase = baseLocale || "en";
+  const resolvedSupported =
+    Array.isArray(supportedLocales) && supportedLocales.length > 0
+      ? supportedLocales
+      : locale && locale.toLowerCase() !== resolvedBase.toLowerCase()
+        ? [locale]
+        : [];
+  const baseTexts = getSkeletonCatalogTexts(resolvedBase);
   const files = {};
 
   files["package.json"] = JSON.stringify(
@@ -191,7 +211,7 @@ export class SystemClockAdapter implements ClockPort {
 `;
 
   // Presentation layer i18n catalogs & web handler
-  files["src/presentation/i18n/en.ts"] = `export interface HealthMessages {
+  files[`src/presentation/i18n/${resolvedBase}.ts`] = `export interface HealthMessages {
   readonly locale: string;
   readonly healthyTitle: string;
   readonly unavailableTitle: string;
@@ -200,36 +220,48 @@ export class SystemClockAdapter implements ClockPort {
   readonly errorMessages: Readonly<Record<string, string>>;
 }
 
-export const enMessages: HealthMessages = {
-  locale: "en",
-  healthyTitle: "Service Healthy",
-  unavailableTitle: "Service Unavailable",
-  notFoundTitle: "Not Found",
-  notFoundBody: "Page Not Found",
+export const messages: HealthMessages = {
+  locale: ${JSON.stringify(resolvedBase)},
+  healthyTitle: ${JSON.stringify(baseTexts.healthyTitle)},
+  unavailableTitle: ${JSON.stringify(baseTexts.unavailableTitle)},
+  notFoundTitle: ${JSON.stringify(baseTexts.notFoundTitle)},
+  notFoundBody: ${JSON.stringify(baseTexts.notFoundBody)},
   errorMessages: {
-    CLOCK_UNAVAILABLE: "System clock is unavailable",
+    CLOCK_UNAVAILABLE: ${JSON.stringify(baseTexts.clockUnavailable)},
   },
 };
+
+export const baseMessages: HealthMessages = messages;
 `;
 
-  if (locale !== "en") {
-    const isJa = locale === "ja";
-    files[`src/presentation/i18n/${locale}.ts`] = `import type { HealthMessages } from "./en.ts";
+  const supportedTsLocales = resolvedSupported.filter(
+    (loc) => loc && loc.toLowerCase() !== resolvedBase.toLowerCase()
+  );
+  for (const loc of supportedTsLocales) {
+    const t = getSkeletonCatalogTexts(loc);
+    files[`src/presentation/i18n/${loc}.ts`] = `import type { HealthMessages } from "./${resolvedBase}.ts";
 
-export const userMessages: HealthMessages = {
-  locale: ${JSON.stringify(locale)},
-  healthyTitle: ${JSON.stringify(isJa ? "サービス正常" : `[${locale}] Service Healthy`)},
-  unavailableTitle: ${JSON.stringify(isJa ? "サービス利用不可" : `[${locale}] Service Unavailable`)},
-  notFoundTitle: ${JSON.stringify(isJa ? "見つかりません" : `[${locale}] Not Found`)},
-  notFoundBody: ${JSON.stringify(isJa ? "ページが見つかりません" : `[${locale}] Page Not Found`)},
+export const messages: HealthMessages = {
+  locale: ${JSON.stringify(loc)},
+  healthyTitle: ${JSON.stringify(t.healthyTitle)},
+  unavailableTitle: ${JSON.stringify(t.unavailableTitle)},
+  notFoundTitle: ${JSON.stringify(t.notFoundTitle)},
+  notFoundBody: ${JSON.stringify(t.notFoundBody)},
   errorMessages: {
-    CLOCK_UNAVAILABLE: ${JSON.stringify(isJa ? "システム時刻を取得できません" : `[${locale}] System clock is unavailable`)},
+    CLOCK_UNAVAILABLE: ${JSON.stringify(t.clockUnavailable)},
   },
 };
 `;
   }
+  if (supportedTsLocales.length > 0) {
+    files["src/presentation/i18n/translations.lock.json"] = buildCatalogLockContent(
+      `${resolvedBase}.ts`,
+      files[`src/presentation/i18n/${resolvedBase}.ts`],
+      supportedTsLocales
+    );
+  }
 
-  files["src/presentation/views/health/health_view.ts"] = `import type { HealthMessages } from "../../i18n/en.ts";
+  files["src/presentation/views/health/health_view.ts"] = `import type { HealthMessages } from "../../i18n/${resolvedBase}.ts";
 
 export function renderHealthHtml(locale: string, title: string, bodyHtml: string): string {
   return \`<!doctype html>
@@ -246,11 +278,11 @@ export function localizeError(messages: HealthMessages, error: { code: string; m
 
   files["src/presentation/controllers/health/health_controller.ts"] = `import http from "node:http";
 import type { GetHealthUseCase } from "../../../application/services/health/get_health.ts";
-import type { HealthMessages } from "../../i18n/en.ts";
-import { enMessages } from "../../i18n/en.ts";
+import type { HealthMessages } from "../../i18n/${resolvedBase}.ts";
+import { baseMessages } from "../../i18n/${resolvedBase}.ts";
 import { localizeError, renderHealthHtml } from "../../views/health/health_view.ts";
 
-export function createWebHandler(useCase: GetHealthUseCase, messages: HealthMessages = enMessages) {
+export function createWebHandler(useCase: GetHealthUseCase, messages: HealthMessages = baseMessages) {
   return async (req: http.IncomingMessage, res: http.ServerResponse): Promise<void> => {
     if (req.method === "GET" && req.url === "/") {
       const result = await useCase.execute();
@@ -290,7 +322,7 @@ export function createWebHandler(useCase: GetHealthUseCase, messages: HealthMess
 export async function startPresentationServer(
   useCase: GetHealthUseCase,
   port = 0,
-  messages: HealthMessages = enMessages
+  messages: HealthMessages = baseMessages
 ): Promise<{ server: http.Server; baseUrl: string; close: () => Promise<void> }> {
   const server = http.createServer(createWebHandler(useCase, messages));
   await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
@@ -304,20 +336,24 @@ export async function startPresentationServer(
 `;
 
   // Composition Root (main.ts)
-  const mainCatalogImport =
-    locale !== "en"
-      ? `import { enMessages } from "./presentation/i18n/en.ts";\nimport { userMessages } from "./presentation/i18n/${locale}.ts";`
-      : `import { enMessages } from "./presentation/i18n/en.ts";`;
+  const allLocales = [resolvedBase, ...resolvedSupported.filter((l) => l && l.toLowerCase() !== resolvedBase.toLowerCase())];
+  const baseSafe = toSafeLocaleIdent(resolvedBase);
+  const mainCatalogImports = allLocales
+    .map((loc) => `import { messages as cat_${toSafeLocaleIdent(loc)} } from "./presentation/i18n/${loc}.ts";`)
+    .join("\n");
+  const mainCatalogEntries = allLocales
+    .map((loc) => `    ${JSON.stringify(loc)}: cat_${toSafeLocaleIdent(loc)},`)
+    .join("\n");
   const mainMessagesSelect =
-    locale !== "en"
-      ? `const activeMessages = (process.env.APP_LOCALE ?? ${JSON.stringify(locale)}) === "en" ? enMessages : userMessages;`
-      : `const activeMessages = enMessages;`;
+    allLocales.length > 1
+      ? `const catalogs: Record<string, typeof cat_${baseSafe}> = {\n${mainCatalogEntries}\n  };\n  const activeMessages = catalogs[process.env.APP_LOCALE ?? ${JSON.stringify(resolvedBase)}] ?? cat_${baseSafe};`
+      : `const activeMessages = cat_${baseSafe};`;
 
   files["src/main.ts"] = `import { CheckHealthService } from "./application/services/health/get_health.ts";
 import { SystemClockDriver } from "./infrastructure/drivers/clock/clock_driver.ts";
 import { SystemClockAdapter } from "./infrastructure/repositories/health/system_clock_adapter.ts";
 import { startPresentationServer } from "./presentation/controllers/health/health_controller.ts";
-${mainCatalogImport}
+${mainCatalogImports}
 
 export function createApp(contextName = "${contextName}") {
   const clockDriver = new SystemClockDriver();
@@ -651,20 +687,25 @@ export async function run() {
 }
 `;
 
-  const presLocaleCheck =
-    locale !== "en"
-      ? `  nextResult = ok({ context: "${contextName}", checkedAtIso: "2026-11-22T00:00:00Z" });
-  const { userMessages } = await import("../../src/presentation/i18n/${locale}.ts");
-  const srvUser = await startPresentationServer(mockUseCase, 0, userMessages);
-  const bUser = await launchHeadlessBrowser();
+  const presLocaleCheck = resolvedSupported
+    .filter((loc) => loc && loc.toLowerCase() !== resolvedBase.toLowerCase())
+    .map((loc) => {
+      const safe = toSafeLocaleIdent(loc);
+      return `  nextResult = ok({ context: "${contextName}", checkedAtIso: "2026-11-22T00:00:00Z" });
+  const { messages: msg_${safe} } = await import("../../src/presentation/i18n/${loc}.ts");
+  const srv_${safe} = await startPresentationServer(mockUseCase, 0, msg_${safe});
+  const b_${safe} = await launchHeadlessBrowser();
   try {
-    await bUser.goto(\`\${srvUser.baseUrl}/\`);
-    assert.equal(await bUser.title(), userMessages.healthyTitle);
+    await b_${safe}.goto(\`\${srv_${safe}.baseUrl}/\`);
+    assert.equal(await b_${safe}.title(), msg_${safe}.healthyTitle);
+    const html_${safe} = await (await fetch(\`\${srv_${safe}.baseUrl}/\`)).text();
+    assert.match(html_${safe}, new RegExp(\`<html lang="\${msg_${safe}.locale}">\`));
   } finally {
-    await bUser.close();
-    await srvUser.close();
-  }`
-      : "";
+    await b_${safe}.close();
+    await srv_${safe}.close();
+  }`;
+    })
+    .join("\n");
 
   files["tests/unit/presentation.browser.test.mjs"] = `import assert from "node:assert/strict";
 import { err, ok } from "../../src/domain/shared/result.ts";
@@ -686,20 +727,21 @@ test("UT-${C}-007 presentation renders healthy, error, 404, and localized views"
   const browser = await launchHeadlessBrowser();
   try {
     await browser.goto(\`\${baseUrl}/\`);
-    assert.equal(await browser.title(), "Service Healthy");
+    assert.equal(await browser.title(), ${JSON.stringify(baseTexts.healthyTitle)});
     assert.equal(await browser.textContent('[data-testid="health-status"]'), "OK: ${contextName}");
+    assert.ok((await (await fetch(\`\${baseUrl}/\`)).text()).includes(${JSON.stringify(`<html lang="${resolvedBase}">`)}));
 
     nextResult = err({ code: "CLOCK_UNAVAILABLE", message: "mock outage" });
     await browser.goto(\`\${baseUrl}/\`);
-    assert.equal(await browser.title(), "Service Unavailable");
-    assert.equal(await browser.textContent('[data-testid="error-banner"]'), "CLOCK_UNAVAILABLE: System clock is unavailable");
+    assert.equal(await browser.title(), ${JSON.stringify(baseTexts.unavailableTitle)});
+    assert.equal(await browser.textContent('[data-testid="error-banner"]'), ${JSON.stringify(`CLOCK_UNAVAILABLE: ${baseTexts.clockUnavailable}`)});
 
     nextResult = err({ code: "UNKNOWN_CODE", message: "raw fallback" });
     await browser.goto(\`\${baseUrl}/\`);
     assert.equal(await browser.textContent('[data-testid="error-banner"]'), "UNKNOWN_CODE: raw fallback");
 
     await browser.goto(\`\${baseUrl}/missing\`);
-    assert.equal(await browser.textContent('[data-testid="not-found"]'), "Page Not Found");
+    assert.equal(await browser.textContent('[data-testid="not-found"]'), ${JSON.stringify(baseTexts.notFoundBody)});
   } finally {
     await browser.close();
     await close();

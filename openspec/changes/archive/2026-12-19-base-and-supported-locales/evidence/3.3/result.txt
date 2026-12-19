@@ -1,0 +1,5 @@
+== Validate ddd-driven schema ==
+Note: Schema commands are experimental and may change.
+✓ Schema 'ddd-driven' is valid
+== Audit schema and skill for stale localization terms ==
+EXIT_CODE=0

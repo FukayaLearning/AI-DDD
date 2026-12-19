@@ -34,7 +34,7 @@ def main() -> None:
     inventory_url = os.environ.get("INVENTORY_URL", "http://127.0.0.1:4001/reserve")
     payment_url = os.environ.get("PAYMENT_URL", "http://127.0.0.1:4002/charge")
     http_timeout_sec = float(os.environ.get("HTTP_TIMEOUT_SEC", "5.0"))
-    messages = EN_MESSAGES if os.environ.get("APP_LOCALE", "ja") == "en" else JA_MESSAGES
+    messages = JA_MESSAGES if os.environ.get("APP_LOCALE", "en") == "ja" else EN_MESSAGES
     uc = create_ordering_app(data_dir, inventory_url, payment_url, http_timeout_sec)
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(uc, messages))
     actual_port = server.server_address[1]

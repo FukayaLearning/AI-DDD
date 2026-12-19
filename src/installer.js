@@ -3,7 +3,7 @@ import path from "node:path";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { buildProjectConfig, CONFIG_FILENAME } from "./config.js";
+import { buildProjectConfig, CONFIG_FILENAME, normalizeLocaleConfig } from "./config.js";
 import { generateSkeletonFiles } from "./skeletons.js";
 import { generateSkeletonDocs } from "./skeletons/common_docs.js";
 
@@ -67,11 +67,29 @@ function yamlList(values, indent) {
   return values.map((v) => `${pad}- ${yamlString(v)}`).join("\n");
 }
 
-export function buildOpenSpecConfig({ projectName, contextName, contextCode, lang, dist, locale = "en" }) {
+export function resolveInitLocale({ baseLocale, supportedLocales, locale } = {}) {
+  return normalizeLocaleConfig({
+    baseLocale,
+    supportedLocales,
+    legacyLocale: locale,
+  });
+}
+
+export function buildOpenSpecConfig({
+  projectName,
+  contextName,
+  contextCode,
+  lang,
+  dist,
+  baseLocale,
+  supportedLocales,
+  locale,
+}) {
+  const resolved = resolveInitLocale({ baseLocale, supportedLocales, locale });
   const i18nNote =
-    locale === "en"
-      ? `Master=en, User=en (English only)`
-      : `Master=en, User=${locale} (author English masters first; place change translations under i18n/${locale}/ and sibling <basename>.${locale}.md for persistent docs; Web UI renders in ${locale})`;
+    resolved.supported.length === 0
+      ? `Base=${resolved.base}, Supported=none (author all artifacts and Web UI in ${resolved.base})`
+      : `Base=${resolved.base}, Supported=${resolved.supported.join(",")} (author ${resolved.base} base documents first; place change translations under i18n/<locale>/ and sibling <basename>.<locale>.md for persistent docs; Web UI defaults to ${resolved.base} and supports ${resolved.supported.join(", ")})`;
   return `schema: ddd-driven
 
 context: |
@@ -144,11 +162,18 @@ ${yamlList(
 `;
 }
 
-export function buildAgentsMd({ projectName, contextName, locale = "en" }) {
+export function buildAgentsMd({
+  projectName,
+  contextName,
+  baseLocale,
+  supportedLocales,
+  locale,
+}) {
+  const resolved = resolveInitLocale({ baseLocale, supportedLocales, locale });
   const localeRule =
-    locale === "en"
-      ? `- **Localization**: Master and user locale are both \`en\`. Author all artifacts in English.`
-      : `- **Localization**: Master locale is \`en\` and user locale is \`${locale}\`. Author English masters first, maintain \`i18n/${locale}/\` translations for change artifacts and \`<basename>.${locale}.md\` for persistent docs (stamped via \`ai-ddd i18n stamp\`), and keep Web UI rendered in \`${locale}\`.`;
+    resolved.supported.length === 0
+      ? `- **Localization**: Base locale is \`${resolved.base}\` with no additional supported locales. Author all artifacts and Web UI text in \`${resolved.base}\`.`
+      : `- **Localization**: Base locale is \`${resolved.base}\` and supported locales are ${resolved.supported.map((l) => `\`${l}\``).join(", ")}. Author \`${resolved.base}\` base documents first, maintain \`i18n/<locale>/\` translations for change artifacts and \`<basename>.<locale>.md\` for persistent docs (stamped via \`ai-ddd i18n stamp\`), and keep Web UI defaulting to \`${resolved.base}\` while supporting ${resolved.supported.map((l) => `\`${l}\``).join(", ")}.`;
   return `# AGENTS.md — ${projectName} (${contextName} Bounded Context)
 
 ## 1. Mandatory Default: Route All Change Requests Through OpenSpec Skills
@@ -213,18 +238,25 @@ export function initProject(options) {
     projectName,
     contextName,
     contextCode,
-    locale = "en",
+    baseLocale,
+    supportedLocales,
+    locale,
     lang,
     dist,
     tools = SUPPORTED_TOOLS,
     globalSchema = false,
   } = options;
 
+  const resolvedLocale = resolveInitLocale({ baseLocale, supportedLocales, locale });
   const projectConfig = buildProjectConfig({
     contextName,
     contextCode,
-    userLocale: locale,
+    baseLocale: resolvedLocale.base,
+    supportedLocales: resolvedLocale.supported,
   });
+
+  const resolvedBase = resolvedLocale.base;
+  const resolvedSupported = resolvedLocale.supported;
 
   const absTarget = path.resolve(targetDir);
   fs.mkdirSync(absTarget, { recursive: true });
@@ -262,7 +294,8 @@ export function initProject(options) {
       contextCode: projectConfig.context.code,
       lang,
       dist,
-      locale: projectConfig.locale.user,
+      baseLocale: resolvedBase,
+      supportedLocales: resolvedSupported,
     }),
     "utf8"
   );
@@ -282,7 +315,12 @@ export function initProject(options) {
   // 5b. Write root AGENTS.md enforcing OpenSpec skill routing & Git commit rules
   fs.writeFileSync(
     path.join(absTarget, "AGENTS.md"),
-    buildAgentsMd({ projectName, contextName, locale: projectConfig.locale.user }),
+    buildAgentsMd({
+      projectName,
+      contextName,
+      baseLocale: resolvedBase,
+      supportedLocales: resolvedSupported,
+    }),
     "utf8"
   );
 
@@ -291,7 +329,8 @@ export function initProject(options) {
     projectName,
     contextName,
     contextCode: projectConfig.context.code,
-    locale: projectConfig.locale.user,
+    baseLocale: resolvedBase,
+    supportedLocales: resolvedSupported,
   });
 
   // 7. Generate clean 4-layer skeleton for selected language & distribution mode
@@ -301,7 +340,8 @@ export function initProject(options) {
       projectName,
       contextName,
       contextCode: projectConfig.context.code,
-      locale: projectConfig.locale.user,
+      baseLocale: resolvedBase,
+      supportedLocales: resolvedSupported,
       lang,
       dist,
       cliPath: path.join(PLATFORM_ROOT, "bin", "ai-ddd.js"),

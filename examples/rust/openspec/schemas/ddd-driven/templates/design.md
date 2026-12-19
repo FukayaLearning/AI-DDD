@@ -31,7 +31,7 @@
   - `domain/shared/` (shared in-context code: `Result`, base `DomainError` only) & `domain/{entities,value_objects,services,repositories}/<aggregate>/` (shared VOs/IDs in `domain/value_objects/shared/`)
   - `application/{services,ports,dtos}/<aggregate|shared>/`
   - `infrastructure/repositories/<aggregate>/`, `infrastructure/gateways/<external-context>/`, `infrastructure/mappers/<aggregate|external-context>/`, `infrastructure/drivers/<technology>/`
-  - `presentation/controllers/<resource>/`, `presentation/views/<resource>/`, `presentation/i18n/` (`en` + user locale catalogs)
+  - `presentation/controllers/<resource>/`, `presentation/views/<resource>/`, `presentation/i18n/` (`locale.base` + every `locale.supported` catalog + `translations.lock.json`)
 - **Infrastructure Split**:
   1. **Pure Mappers & ACL Converters (`infrastructure/mappers/`)**: Side-effect free transformations (100% C1 unit-testable without mocks).
   2. **Minimal Drivers (`infrastructure/drivers/`)**: Raw DB/HTTP I/O ONLY. Zero `if`/`switch`/`match`/ternary business or error-mapping branches allowed.

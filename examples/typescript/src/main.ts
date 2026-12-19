@@ -33,7 +33,7 @@ if (isEntrypoint) {
   const inventoryUrl = process.env.INVENTORY_URL ?? "http://127.0.0.1:4001/reserve";
   const paymentUrl = process.env.PAYMENT_URL ?? "http://127.0.0.1:4002/charge";
   const httpTimeoutMs = Number(process.env.HTTP_TIMEOUT_MS ?? "5000");
-  const activeMessages = (process.env.APP_LOCALE ?? "ja") === "en" ? enMessages : jaMessages;
+  const activeMessages = (process.env.APP_LOCALE ?? "en") === "ja" ? jaMessages : enMessages;
   const { useCases } = createOrderingApp({ dataDir, inventoryUrl, paymentUrl, httpTimeoutMs });
   const { baseUrl } = await startOrderWebServer(useCases, port, activeMessages);
   console.log(`LISTENING ${baseUrl}`);

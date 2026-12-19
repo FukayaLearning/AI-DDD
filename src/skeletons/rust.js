@@ -1,5 +1,27 @@
-export function generateRustSkeleton({ projectName, contextName, contextCode = "CTX", locale = "en", dist, cliPath }) {
+import { getSkeletonCatalogTexts, toSafeLocaleIdent } from "./i18n_texts.js";
+import { buildCatalogLockContent } from "../i18n.js";
+
+export function generateRustSkeleton({
+  projectName,
+  contextName,
+  contextCode = "CTX",
+  baseLocale = "en",
+  supportedLocales = [],
+  locale,
+  dist,
+  cliPath,
+}) {
   const C = contextCode;
+  const resolvedBase = baseLocale || "en";
+  const resolvedSupported =
+    Array.isArray(supportedLocales) && supportedLocales.length > 0
+      ? supportedLocales
+      : locale && locale.toLowerCase() !== resolvedBase.toLowerCase()
+        ? [locale]
+        : [];
+  const baseTexts = getSkeletonCatalogTexts(resolvedBase);
+  const modName = (loc) => `loc_${toSafeLocaleIdent(loc).toLowerCase()}`;
+  const baseMod = modName(resolvedBase);
   const crateName = projectName.toLowerCase().replace(/[^a-z0-9_]+/g, "_");
   const files = {};
 
@@ -188,8 +210,14 @@ impl<D: RawClockDriver> ClockPort for SystemClockAdapter<D> {
 pub mod views;
 pub mod i18n;
 `;
-  files["src/presentation/i18n/mod.rs"] = locale !== "en" ? `pub mod en;\npub mod user;\n` : `pub mod en;\n`;
-  files["src/presentation/i18n/en.rs"] = `pub struct HealthMessages {
+  const supportedRsLocales = resolvedSupported.filter(
+    (loc) => loc && loc.toLowerCase() !== resolvedBase.toLowerCase()
+  );
+  const allRsLocales = [resolvedBase, ...supportedRsLocales];
+  files["src/presentation/i18n/mod.rs"] = allRsLocales
+    .map((loc) => `#[path = "${loc}.rs"]\npub mod ${modName(loc)};\n`)
+    .join("");
+  files[`src/presentation/i18n/${resolvedBase}.rs`] = `pub struct HealthMessages {
     pub locale: &'static str,
     pub healthy_title: &'static str,
     pub unavailable_title: &'static str,
@@ -207,41 +235,47 @@ impl HealthMessages {
     }
 }
 
-pub const EN_MESSAGES: HealthMessages = HealthMessages {
-    locale: "en",
-    healthy_title: "Service Healthy",
-    unavailable_title: "Service Unavailable",
-    not_found_title: "Not Found",
-    not_found_body: "Page Not Found",
+pub const MESSAGES: HealthMessages = HealthMessages {
+    locale: ${JSON.stringify(resolvedBase)},
+    healthy_title: ${JSON.stringify(baseTexts.healthyTitle)},
+    unavailable_title: ${JSON.stringify(baseTexts.unavailableTitle)},
+    not_found_title: ${JSON.stringify(baseTexts.notFoundTitle)},
+    not_found_body: ${JSON.stringify(baseTexts.notFoundBody)},
     error_messages: &[
-        ("CLOCK_UNAVAILABLE", "System clock is unavailable"),
+        ("CLOCK_UNAVAILABLE", ${JSON.stringify(baseTexts.clockUnavailable)}),
     ],
 };
 `;
 
-  if (locale !== "en") {
-    const isJa = locale === "ja";
-    files[`src/presentation/i18n/${locale}.rs`] = `use super::en::HealthMessages;
+  for (const loc of supportedRsLocales) {
+    const t = getSkeletonCatalogTexts(loc);
+    files[`src/presentation/i18n/${loc}.rs`] = `use super::${baseMod}::HealthMessages;
 
-pub const USER_MESSAGES: HealthMessages = HealthMessages {
-    locale: ${JSON.stringify(locale)},
-    healthy_title: ${JSON.stringify(isJa ? "サービス正常" : `[${locale}] Service Healthy`)},
-    unavailable_title: ${JSON.stringify(isJa ? "サービス利用不可" : `[${locale}] Service Unavailable`)},
-    not_found_title: ${JSON.stringify(isJa ? "見つかりません" : `[${locale}] Not Found`)},
-    not_found_body: ${JSON.stringify(isJa ? "ページが見つかりません" : `[${locale}] Page Not Found`)},
+pub const MESSAGES: HealthMessages = HealthMessages {
+    locale: ${JSON.stringify(loc)},
+    healthy_title: ${JSON.stringify(t.healthyTitle)},
+    unavailable_title: ${JSON.stringify(t.unavailableTitle)},
+    not_found_title: ${JSON.stringify(t.notFoundTitle)},
+    not_found_body: ${JSON.stringify(t.notFoundBody)},
     error_messages: &[
-        ("CLOCK_UNAVAILABLE", ${JSON.stringify(isJa ? "システム時刻を取得できません" : `[${locale}] System clock is unavailable`)}),
+        ("CLOCK_UNAVAILABLE", ${JSON.stringify(t.clockUnavailable)}),
     ],
 };
 `;
-    files["src/presentation/i18n/mod.rs"] = `pub mod en;\n#[path = "${locale}.rs"]\npub mod user;\n`;
+  }
+  if (supportedRsLocales.length > 0) {
+    files["src/presentation/i18n/translations.lock.json"] = buildCatalogLockContent(
+      `${resolvedBase}.rs`,
+      files[`src/presentation/i18n/${resolvedBase}.rs`],
+      supportedRsLocales
+    );
   }
 
   files["src/presentation/views/mod.rs"] = `pub mod health;
 `;
   files["src/presentation/views/health/mod.rs"] = `pub mod health_view;
 `;
-  files["src/presentation/views/health/health_view.rs"] = `use crate::presentation::i18n::en::HealthMessages;
+  files["src/presentation/views/health/health_view.rs"] = `use crate::presentation::i18n::${baseMod}::HealthMessages;
 
 pub fn render_html(locale: &str, title: &str, body: &str) -> String {
     format!(
@@ -261,7 +295,7 @@ pub fn localized_error<'a>(messages: &'a HealthMessages, code: &str, message: &'
 `;
   files["src/presentation/controllers/health/health_controller.rs"] = `use crate::application::services::health::get_health::GetHealthUseCase;
 use crate::domain::shared::result::DomainResult;
-use crate::presentation::i18n::en::{HealthMessages, EN_MESSAGES};
+use crate::presentation::i18n::${baseMod}::HealthMessages;
 use crate::presentation::views::health::health_view::{localized_error, render_html};
 use std::io::{Read, Write};
 use std::net::TcpStream;
@@ -331,14 +365,16 @@ pub mod infrastructure;
 pub mod presentation;
 `;
 
-  const rsMainImport =
-    locale !== "en"
-      ? `use ${crateName}::presentation::i18n::en::EN_MESSAGES;\nuse ${crateName}::presentation::i18n::user::USER_MESSAGES;`
-      : `use ${crateName}::presentation::i18n::en::EN_MESSAGES;`;
+  const rsMainImport = allRsLocales
+    .map((loc) => `use ${crateName}::presentation::i18n::${modName(loc)};`)
+    .join("\n");
+  const rsMatchArms = supportedRsLocales
+    .map((loc) => `        ${JSON.stringify(loc)} => &${modName(loc)}::MESSAGES,`)
+    .join("\n");
   const rsMainMsg =
-    locale !== "en"
-      ? `    let app_locale = std::env::var("APP_LOCALE").unwrap_or_else(|_| ${JSON.stringify(locale)}.to_string());\n    let messages = if app_locale == "en" { &EN_MESSAGES } else { &USER_MESSAGES };`
-      : `    let messages = &EN_MESSAGES;`;
+    supportedRsLocales.length > 0
+      ? `    let app_locale = std::env::var("APP_LOCALE").unwrap_or_else(|_| ${JSON.stringify(resolvedBase)}.to_string());\n    let messages = match app_locale.as_str() {\n${rsMatchArms}\n        _ => &${baseMod}::MESSAGES,\n    };`
+      : `    let messages = &${baseMod}::MESSAGES;`;
 
   files["src/main.rs"] = `use ${crateName}::application::services::health::get_health::CheckHealthService;
 use ${crateName}::infrastructure::drivers::clock::clock_driver::SystemClockDriver;
@@ -489,7 +525,7 @@ use ${crateName}::infrastructure::drivers::clock::clock_driver::RawClockDriver;
 use ${crateName}::infrastructure::mappers::health::clock_mapper::map_epoch_seconds;
 use ${crateName}::infrastructure::repositories::health::system_clock_adapter::SystemClockAdapter;
 use ${crateName}::presentation::controllers::health::health_controller::serve_single_connection;
-use ${crateName}::presentation::i18n::en::EN_MESSAGES;${locale !== "en" ? `\nuse ${crateName}::presentation::i18n::user::USER_MESSAGES;` : ""}
+${rsMainImport}
 use std::net::TcpListener;
 use std::process::Command;
 use std::sync::{Arc, Mutex};
@@ -555,10 +591,8 @@ fn presentation_browser_all_branches() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = listener.local_addr().unwrap();
     let handle = thread::spawn(move || {
-        for _ in 0..3 {
-            if let Ok((stream, _)) = listener.accept() {
-                serve_single_connection(stream, &uc, &EN_MESSAGES);
-            }
+        for stream in listener.incoming().flatten() {
+            serve_single_connection(stream, &uc, &${baseMod}::MESSAGES);
         }
     });
 
@@ -574,25 +608,30 @@ fn presentation_browser_all_branches() {
         message: "mock outage".to_string(),
     });
     let scenarios_err = format!(
-        r#"[{{"url":"http://{}/","selector":"[data-testid='error-banner']","expected":"CLOCK_UNAVAILABLE: System clock is unavailable"}},{{"url":"http://{}/missing","selector":"[data-testid='not-found']","expected":"Page Not Found"}}]"#,
-        addr, addr
+        r#"[{{"url":"http://{}/","selector":"[data-testid='error-banner']","expected":{}}},{{"url":"http://{}/missing","selector":"[data-testid='not-found']","expected":{}}}]"#,
+        addr, ${JSON.stringify(JSON.stringify(`CLOCK_UNAVAILABLE: ${baseTexts.clockUnavailable}`))}, addr, ${JSON.stringify(JSON.stringify(baseTexts.notFoundBody))}
     );
     let out_err = Command::new("node").args(["scripts/browser_driver.mjs", &scenarios_err]).output().unwrap();
     assert!(out_err.status.success(), "{}", String::from_utf8_lossy(&out_err.stderr));
 
-    handle.join().unwrap();${locale !== "en" ? `
-    let l2 = TcpListener::bind("127.0.0.1:0").unwrap();
-    let a2 = l2.local_addr().unwrap();
-    let uc2 = MockUseCase { next: state.clone() };
-    let h2 = thread::spawn(move || {
-        if let Ok((stream, _)) = l2.accept() {
-            serve_single_connection(stream, &uc2, &USER_MESSAGES);
+    drop(handle);${supportedRsLocales
+      .map((loc) => {
+        const m = modName(loc);
+        return `
+    let l_${m} = TcpListener::bind("127.0.0.1:0").unwrap();
+    let a_${m} = l_${m}.local_addr().unwrap();
+    let uc_${m} = MockUseCase { next: state.clone() };
+    let h_${m} = thread::spawn(move || {
+        if let Ok((stream, _)) = l_${m}.accept() {
+            serve_single_connection(stream, &uc_${m}, &${m}::MESSAGES);
         }
     });
-    let loc_s = format!(r#"[{{"url":"http://{}/missing","selector":"[data-testid='not-found']","expected":"{}"}}]"#, a2, USER_MESSAGES.not_found_body);
-    let out_loc = Command::new("node").args(["scripts/browser_driver.mjs", &loc_s]).output().unwrap();
-    assert!(out_loc.status.success(), "{}", String::from_utf8_lossy(&out_loc.stderr));
-    h2.join().unwrap();` : ""}
+    let s_${m} = format!(r#"[{{"url":"http://{}/missing","selector":"[data-testid='not-found']","expected":"{}"}}]"#, a_${m}, ${m}::MESSAGES.not_found_body);
+    let out_${m} = Command::new("node").args(["scripts/browser_driver.mjs", &s_${m}]).output().unwrap();
+    assert!(out_${m}.status.success(), "{}", String::from_utf8_lossy(&out_${m}.stderr));
+    h_${m}.join().unwrap();`;
+      })
+      .join("")}
 }
 `;
 

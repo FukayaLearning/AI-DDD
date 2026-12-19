@@ -1,0 +1,17 @@
+== Run governance tests ==
+PASS: governance structure verification tests
+PASS: governance localization & i18n catalog verification tests
+PASS: governance presentation/i18n resource-subfolder catalog tests
+PASS: governance gradual migration & schema version warning tests
+PASS: governance traceability analysis & matrix tests
+PASS: governance test-spec checklist & 4-language test ID tests
+PASS: governance translation locale & UI catalog base checks
+PASS: governance multi-supported, non-English base, redundant base, and legacy config checks
+PASS: governance catalog hash lock, unsupported warnings, installer helper, and prompt re-prompt tests
+PASS: governance traceability context-code & scenario-parent checks
+PASS: governance integration checklist IT-only case ID checks
+PASS: governance multi-language aggregate isolation tests
+PASS: governance DDD model-integrity checks
+PASS: governance model-integrity disable configuration
+PASS: governance Scenario/UseCase 1-to-1 checks
+EXIT_CODE=0

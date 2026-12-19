@@ -166,18 +166,18 @@ try {
     fs.rmSync(notADir, { force: true });
   }
 
-  // IT-ORD-010: Localized Web UI rendering (ja default & APP_LOCALE=en)
-  const jaPage = await (await fetch(baseUrl + "/")).text();
-  assert.match(jaPage, /<html lang="ja">/);
-  assert.match(jaPage, /注文作成/);
+  // IT-ORD-010: Localized Web UI rendering (en default & APP_LOCALE=ja)
+  const enPage = await (await fetch(baseUrl + "/")).text();
+  assert.match(enPage, /<html lang="en">/);
+  assert.match(enPage, /Place Order/);
 
-  const enSrv = await startServer({ ORDER_DATA_DIR: dataDir, APP_LOCALE: "en" });
+  const jaSrv = await startServer({ ORDER_DATA_DIR: dataDir, APP_LOCALE: "ja" });
   try {
-    const enPage = await (await fetch(enSrv.baseUrl + "/")).text();
-    assert.match(enPage, /<html lang="en">/);
-    assert.match(enPage, /Place Order/);
+    const jaPage = await (await fetch(jaSrv.baseUrl + "/")).text();
+    assert.match(jaPage, /<html lang="ja">/);
+    assert.match(jaPage, /注文作成/);
   } finally {
-    enSrv.child.kill("SIGTERM");
+    jaSrv.child.kill("SIGTERM");
   }
 
   console.log("PASS: TypeScript Ordering integration tests (IT-ORD-001..010) verified drivers/ and main.ts");

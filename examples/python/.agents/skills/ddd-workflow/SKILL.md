@@ -31,7 +31,7 @@ Use this skill whenever designing, implementing, testing, or verifying changes i
      1. `infrastructure/drivers/<technology>/`: Raw I/O only (**NO `if`/`switch`/`match`/ternary logic allowed**).
      2. `infrastructure/mappers/<aggregate|external-context>/`: Pure Mappers / ACL converters (side-effect free).
      3. `infrastructure/repositories/<aggregate>/` and `infrastructure/gateways/<external-context>/`: DI Repositories / Gateways mapping driver results to `Result<T, E>`.
-   - `presentation/`: Split into `presentation/controllers/<resource>/` (routing, request interpretation, UseCase invocation), `presentation/views/<resource>/` (HTML SSR rendering), and `presentation/i18n/` (`en` + user locale catalogs) (MUST NOT import `infrastructure`).
+   - `presentation/`: Split into `presentation/controllers/<resource>/` (routing, request interpretation, UseCase invocation), `presentation/views/<resource>/` (HTML SSR rendering), and `presentation/i18n/` (`locale.base` + every `locale.supported` catalogs) (MUST NOT import `infrastructure`).
    - `main`: Composition root wiring locale config, real drivers, repositories, gateways, use cases, and presentation.
    - Keep directory file counts <= `structure.maxFilesPerDirectory` (default 15; `ai-ddd verify` warns when exceeded).
 3. **Result<T, E> Error Handling**:
@@ -40,18 +40,20 @@ Use this skill whenever designing, implementing, testing, or verifying changes i
 4. **Specification Language**:
    - Specs MUST describe observable domain behavior in Ubiquitous Language and MUST NOT contain internal class names, error codes, framework names, SQL/HTTP details, or rendering technology.
 
-## 2. Localization (Master = `en`)
+## 2. Localization (base language = `locale.base`)
 
 1. **Configuration (`ai-ddd.config.json`)**:
-   - `locale.master` is always `"en"`. `locale.user` holds the project's user-facing locale (default `"en"`).
+   - `locale: { base, supported }`. `locale.base` is the required base language (any BCP 47 tag, default `"en"`); `locale.supported` is an optional list of additional supported languages (default `[]`, never containing `base`).
 2. **Artifact Translation**:
-   - When `locale.user` != `"en"`, author English masters first, then create translations preserving IDs, English code identifiers, and GIVEN/WHEN/THEN structure:
+   - For each locale in `locale.supported`, author base-language documents first, then create translations preserving IDs, English code identifiers, and GIVEN/WHEN/THEN structure:
      - **Change artifacts** (`proposal.md`, `specs/**/spec.md`, `design.md`, `test-plan.md`): place under `openspec/changes/<change>/i18n/<locale>/<relative-path>` (never place `spec.<locale>.md` inside `openspec/changes/<change>/specs/`).
      - **Persistent docs** (`openspec/specs/**/spec.md`, `docs/domain/*.md`, `docs/testing/**/*.md`): place sibling `<basename>.<locale>.md` in the same directory.
-   - After creating or updating any translation, run `ai-ddd i18n stamp --target <dir> <translation-file>` so the `<!-- ai-ddd-translation: source=<name> sha256=<hash> locale=<locale> -->` header matches the master.
+   - After creating or updating any translation, run `ai-ddd i18n stamp --target <dir> <translation-file>` so the `<!-- ai-ddd-translation: source=<name> sha256=<hash> locale=<locale> -->` header matches the base document.
    - **Translation Sync at Archive**: When archiving a change via `openspec-archive-change`, sync `i18n/<locale>/specs/**` into the corresponding `openspec/specs/**/<basename>.<locale>.md` and re-stamp.
 3. **Web UI Localization**:
-   - Store all UI text and `DomainError` display messages in `presentation/i18n/` (`en` + `locale.user` catalogs directly under it or in `<resource>/` subfolders), inject the active catalog from `main` (overridable via `APP_LOCALE`), and set `<html lang="<locale>">`.
+   - Store all UI text and `DomainError` display messages in `presentation/i18n/` (`locale.base` + every `locale.supported` catalog directly under it or in `<resource>/` subfolders), inject the active catalog from `main` (default `locale.base`, switchable to any supported locale via `APP_LOCALE`), and set `<html lang="<locale>">`.
+   - Maintain base catalog SHA-256 hashes in `presentation/i18n/translations.lock.json` (`{ "<locale>": { "source": "<base-filename>", "sha256": "<hex>" } }`); after updating a base or derived catalog, run `ai-ddd i18n stamp --target <dir> <catalog-file>` to update the lock (also serves as explicit hash acknowledgement when derived text does not need changes).
+   - Derived docs or catalogs for locales not listed in `locale.supported` (and not equal to `locale.base`) emit a non-blocking `[Unsupported Translation Locale]` warning during `ai-ddd verify`.
 
 ## 3. Traceability & ID Numbering
 
@@ -86,7 +88,7 @@ Use this skill whenever designing, implementing, testing, or verifying changes i
 - **100% C1 Branch Coverage Mandatory** outside authorized exclusions (`infrastructure/drivers/` and `main` only; zero inline ignore comments; branchless `drivers/`).
 - **Presentation Web UI Testing (Mock × Playwright)**:
   - Start the real Presentation HTTP server with DI-injected Mock UseCases inside the coverage-instrumented test process.
-  - Drive headless Chromium (Playwright) through every normal, validation-error, domain-error, system-error, locale (`en` and `locale.user`), and not-found path, asserting DOM rendering and 100% Presentation C1 coverage.
+  - Drive headless Chromium (Playwright) through every normal, validation-error, domain-error, system-error, locale (`locale.base` and every `locale.supported`), and not-found path, asserting DOM rendering and 100% Presentation C1 coverage.
 
 ## 5. Multi-Agent 3-Role Orchestration
 

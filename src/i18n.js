@@ -1,13 +1,49 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { loadProjectConfig } from "./config.js";
 
 const HEADER_REGEX =
   /^<!--\s*ai-ddd-translation:\s*source=([^\s]+)\s+sha256=([a-f0-9]{64})\s+locale=([^\s]+)\s*-->/i;
 
-export function computeFileSha256(filePath) {
-  const raw = fs.readFileSync(filePath, "utf8").replace(/\r\n/g, "\n");
+export const CATALOG_LOCK_FILENAME = "translations.lock.json";
+const CATALOG_SOURCE_EXTENSIONS = new Set([".ts", ".mts", ".js", ".mjs", ".py", ".go", ".rs"]);
+const CATALOG_NON_LOCALE_FILES = new Set([
+  "mod.rs",
+  "__init__.py",
+  "index.ts",
+  "index.js",
+  CATALOG_LOCK_FILENAME,
+]);
+
+export function computeContentSha256(content) {
+  const raw = String(content).replace(/\r\n/g, "\n");
   return crypto.createHash("sha256").update(raw, "utf8").digest("hex");
+}
+
+export function computeFileSha256(filePath) {
+  return computeContentSha256(fs.readFileSync(filePath, "utf8"));
+}
+
+export function formatCatalogLock(lockObj) {
+  const sorted = {};
+  for (const key of Object.keys(lockObj).sort((a, b) => a.localeCompare(b))) {
+    sorted[key] = {
+      source: lockObj[key].source,
+      sha256: lockObj[key].sha256,
+    };
+  }
+  return `${JSON.stringify(sorted, null, 2)}\n`;
+}
+
+export function buildCatalogLockContent(baseFilename, baseContent, supportedLocales) {
+  const sha256 = computeContentSha256(baseContent);
+  const lock = {};
+  for (const loc of supportedLocales) {
+    if (!loc) continue;
+    lock[loc] = { source: baseFilename, sha256 };
+  }
+  return formatCatalogLock(lock);
 }
 
 export function formatTranslationHeader({ source, sha256, locale }) {
@@ -21,7 +57,7 @@ export function parseTranslationHeader(content) {
   return { source: m[1], sha256: m[2].toLowerCase(), locale: m[3] };
 }
 
-export function resolveMasterForTranslation(absTarget, absTranslation) {
+export function resolveBaseForTranslation(absTarget, absTranslation) {
   const rel = path.relative(absTarget, absTranslation).replace(/\\/g, "/");
   const changeMatch = rel.match(
     /^(openspec\/changes\/(?:archive\/[^/]+|[^/]+))\/i18n\/([^/]+)\/(.+)$/
@@ -29,7 +65,7 @@ export function resolveMasterForTranslation(absTarget, absTranslation) {
   if (changeMatch) {
     const [, changeDir, locale, innerRel] = changeMatch;
     return {
-      masterAbs: path.join(absTarget, changeDir, innerRel),
+      baseAbs: path.join(absTarget, changeDir, innerRel),
       locale,
       relSource: path.posix.relative(path.posix.dirname(rel), `${changeDir}/${innerRel}`),
     };
@@ -37,14 +73,99 @@ export function resolveMasterForTranslation(absTarget, absTranslation) {
   const siblingMatch = rel.match(/^(.+)\.([a-zA-Z]{2,3}(?:-[a-zA-Z0-9]+)*)\.md$/);
   if (siblingMatch) {
     const [, base, locale] = siblingMatch;
-    const masterRel = `${base}.md`;
+    const baseRel = `${base}.md`;
     return {
-      masterAbs: path.join(absTarget, masterRel),
+      baseAbs: path.join(absTarget, baseRel),
       locale,
-      relSource: path.posix.basename(masterRel),
+      relSource: path.posix.basename(baseRel),
     };
   }
   return null;
+}
+
+function isUiCatalogFile(absTarget, absFile) {
+  const rel = path.relative(absTarget, absFile).replace(/\\/g, "/");
+  if (!/(^|\/)(src|internal)\/presentation\/i18n\/(.+)$/.test(rel)) {
+    return false;
+  }
+  const fileName = path.basename(absFile);
+  if (CATALOG_NON_LOCALE_FILES.has(fileName)) {
+    return false;
+  }
+  return CATALOG_SOURCE_EXTENSIONS.has(path.extname(fileName));
+}
+
+function findBaseCatalogFile(dir, base, preferredExt) {
+  const preferred = path.join(dir, `${base}${preferredExt}`);
+  if (fs.existsSync(preferred)) {
+    return preferred;
+  }
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isFile() || CATALOG_NON_LOCALE_FILES.has(entry.name)) continue;
+    const ext = path.extname(entry.name);
+    if (!CATALOG_SOURCE_EXTENSIONS.has(ext)) continue;
+    if (path.basename(entry.name, ext).toLowerCase() === base.toLowerCase()) {
+      return path.join(dir, entry.name);
+    }
+  }
+  return null;
+}
+
+function stampCatalogFile(absTarget, absTranslation) {
+  const ext = path.extname(absTranslation);
+  const locale = path.basename(absTranslation, ext);
+  const dir = path.dirname(absTranslation);
+  const loadedCfg = loadProjectConfig(absTarget);
+  if (loadedCfg.error) {
+    throw new Error(`Invalid ai-ddd.config.json: ${loadedCfg.error}`);
+  }
+  const base = loadedCfg.config?.locale?.base || "en";
+
+  if (locale.toLowerCase() === base.toLowerCase()) {
+    throw new Error(
+      `Cannot stamp base UI catalog '${path.basename(absTranslation)}' (base locale is '${base}')`
+    );
+  }
+
+  const baseAbs = findBaseCatalogFile(dir, base, ext);
+  if (!baseAbs) {
+    throw new Error(`Base UI catalog not found in ${dir} (expected '${base}${ext}')`);
+  }
+
+  const lockPath = path.join(dir, CATALOG_LOCK_FILENAME);
+  let lock = {};
+  if (fs.existsSync(lockPath)) {
+    let parsed;
+    try {
+      parsed = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+    } catch (err) {
+      throw new Error(`Invalid catalog lock '${lockPath}': ${err.message}`);
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error(`Invalid catalog lock '${lockPath}': expected a JSON object`);
+    }
+    lock = { ...parsed };
+  }
+
+  for (const existingKey of Object.keys(lock)) {
+    if (existingKey.toLowerCase() === locale.toLowerCase()) {
+      delete lock[existingKey];
+    }
+  }
+  const sha256 = computeFileSha256(baseAbs);
+  lock[locale] = {
+    source: path.basename(baseAbs),
+    sha256,
+  };
+  fs.writeFileSync(lockPath, formatCatalogLock(lock), "utf8");
+  return {
+    kind: "catalog",
+    translation: absTranslation,
+    lock: lockPath,
+    base: baseAbs,
+    sha256,
+    locale,
+  };
 }
 
 export function stampTranslationFile(targetDir, translationFile) {
@@ -56,17 +177,20 @@ export function stampTranslationFile(targetDir, translationFile) {
   if (!fs.existsSync(absTranslation)) {
     throw new Error(`Translation file not found: ${absTranslation}`);
   }
-  const resolved = resolveMasterForTranslation(absTarget, absTranslation);
+  if (isUiCatalogFile(absTarget, absTranslation)) {
+    return stampCatalogFile(absTarget, absTranslation);
+  }
+  const resolved = resolveBaseForTranslation(absTarget, absTranslation);
   if (!resolved) {
     throw new Error(
-      `Cannot infer master file for '${translationFile}'. Expected i18n/<locale>/... or <name>.<locale>.md`
+      `Cannot infer base document or UI catalog for '${translationFile}'. Expected i18n/<locale>/..., <name>.<locale>.md, or presentation/i18n/.../<locale>.<ext>`
     );
   }
-  if (!fs.existsSync(resolved.masterAbs)) {
-    throw new Error(`Master file not found: ${resolved.masterAbs}`);
+  if (!fs.existsSync(resolved.baseAbs)) {
+    throw new Error(`Base document not found: ${resolved.baseAbs}`);
   }
 
-  const sha256 = computeFileSha256(resolved.masterAbs);
+  const sha256 = computeFileSha256(resolved.baseAbs);
   const header = formatTranslationHeader({
     source: resolved.relSource,
     sha256,
@@ -83,7 +207,13 @@ export function stampTranslationFile(targetDir, translationFile) {
     updated = `${header}\n\n${existing}`;
   }
   fs.writeFileSync(absTranslation, updated, "utf8");
-  return { translation: absTranslation, master: resolved.masterAbs, sha256, locale: resolved.locale };
+  return {
+    kind: "document",
+    translation: absTranslation,
+    base: resolved.baseAbs,
+    sha256,
+    locale: resolved.locale,
+  };
 }
 
 function listMarkdownFiles(dir, results = []) {
@@ -103,11 +233,40 @@ function isSiblingTranslation(rel) {
   return /\.[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]+)*\.md$/.test(rel);
 }
 
-export function verifyTranslations(absTarget, userLocale) {
+function toLocaleSpec(localeConfig) {
+  if (localeConfig && typeof localeConfig === "object") {
+    return {
+      base: localeConfig.base || "en",
+      supported: Array.isArray(localeConfig.supported) ? localeConfig.supported : [],
+    };
+  }
+  if (typeof localeConfig === "string") {
+    return {
+      base: "en",
+      supported: localeConfig && localeConfig.toLowerCase() !== "en" ? [localeConfig] : [],
+    };
+  }
+  return { base: "en", supported: [] };
+}
+
+export function verifyTranslations(absTarget, localeConfig, warnings = []) {
+  const { base, supported } = toLocaleSpec(localeConfig);
+  const supportedSet = new Set(supported.map((l) => l.toLowerCase()));
   const errors = [];
 
   const checkTranslation = (transAbs, expectedLocale) => {
     const rel = path.relative(absTarget, transAbs).replace(/\\/g, "/");
+    if (expectedLocale && expectedLocale.toLowerCase() === base.toLowerCase()) {
+      errors.push(
+        `[Redundant Base Translation] ${rel}: derived translation locale '${expectedLocale}' matches base locale '${base}'`
+      );
+      return;
+    }
+    if (expectedLocale && !supportedSet.has(expectedLocale.toLowerCase())) {
+      warnings.push(
+        `[Unsupported Translation Locale] ${rel}: locale '${expectedLocale}' is not listed in locale.supported`
+      );
+    }
     const content = fs.readFileSync(transAbs, "utf8");
     const header = parseTranslationHeader(content);
     if (!header) {
@@ -119,21 +278,21 @@ export function verifyTranslations(absTarget, userLocale) {
         `[Translation Locale Mismatch] ${rel}: header locale '${header.locale}' does not match path locale '${expectedLocale}'`
       );
     }
-    const masterAbs = path.resolve(path.dirname(transAbs), header.source);
-    if (!fs.existsSync(masterAbs)) {
-      errors.push(`[Orphan Translation] ${rel}: master '${header.source}' does not exist`);
+    const baseAbs = path.resolve(path.dirname(transAbs), header.source);
+    if (!fs.existsSync(baseAbs)) {
+      errors.push(`[Orphan Translation] ${rel}: base '${header.source}' does not exist`);
       return;
     }
-    const actualHash = computeFileSha256(masterAbs);
+    const actualHash = computeFileSha256(baseAbs);
     if (actualHash !== header.sha256) {
       errors.push(
-        `[Stale Translation] ${rel}: master '${header.source}' changed (expected ${header.sha256.slice(0, 8)}, actual ${actualHash.slice(0, 8)})`
+        `[Stale Translation] ${rel}: base '${header.source}' changed (expected ${header.sha256.slice(0, 8)}, actual ${actualHash.slice(0, 8)})`
       );
     }
   };
 
   // Persistent docs: docs/domain, docs/testing, openspec/specs
-  const persistentMasters = [];
+  const persistentBaseDocs = [];
   for (const sub of ["docs/domain", "docs/testing", "openspec/specs"]) {
     for (const file of listMarkdownFiles(path.join(absTarget, sub))) {
       const rel = path.relative(absTarget, file).replace(/\\/g, "/");
@@ -141,14 +300,14 @@ export function verifyTranslations(absTarget, userLocale) {
       if (m) {
         checkTranslation(file, m[1]);
       } else {
-        persistentMasters.push(file);
+        persistentBaseDocs.push(file);
       }
     }
   }
 
   // Active changes
   const changesRoot = path.join(absTarget, "openspec", "changes");
-  const changeMasters = [];
+  const changeBaseDocs = [];
   if (fs.existsSync(changesRoot)) {
     for (const entry of fs.readdirSync(changesRoot, { withFileTypes: true })) {
       if (!entry.isDirectory() || entry.name === "archive") continue;
@@ -164,25 +323,26 @@ export function verifyTranslations(absTarget, userLocale) {
           relFromChange === "test-plan.md" ||
           relFromChange.startsWith("specs/")
         ) {
-          changeMasters.push({ changeDir, file, relFromChange });
+          changeBaseDocs.push({ changeDir, file, relFromChange });
         }
       }
     }
   }
 
-  if (userLocale && userLocale !== "en") {
-    for (const master of persistentMasters) {
-      const expected = master.replace(/\.md$/, `.${userLocale}.md`);
+  for (const loc of supported) {
+    if (!loc || loc.toLowerCase() === base.toLowerCase()) continue;
+    for (const baseDoc of persistentBaseDocs) {
+      const expected = baseDoc.replace(/\.md$/, `.${loc}.md`);
       if (!fs.existsSync(expected)) {
         const relExp = path.relative(absTarget, expected).replace(/\\/g, "/");
-        errors.push(`[Missing Translation] ${relExp} (required for user locale '${userLocale}')`);
+        errors.push(`[Missing Translation] ${relExp} (required for supported locale '${loc}')`);
       }
     }
-    for (const { changeDir, relFromChange } of changeMasters) {
-      const expected = path.join(changeDir, "i18n", userLocale, relFromChange);
+    for (const { changeDir, relFromChange } of changeBaseDocs) {
+      const expected = path.join(changeDir, "i18n", loc, relFromChange);
       if (!fs.existsSync(expected)) {
         const relExp = path.relative(absTarget, expected).replace(/\\/g, "/");
-        errors.push(`[Missing Translation] ${relExp} (required for user locale '${userLocale}')`);
+        errors.push(`[Missing Translation] ${relExp} (required for supported locale '${loc}')`);
       }
     }
   }
@@ -211,9 +371,6 @@ export function extractCatalogKeys(code) {
   return keys;
 }
 
-const CATALOG_SOURCE_EXTENSIONS = new Set([".ts", ".mts", ".js", ".mjs", ".py", ".go", ".rs"]);
-const CATALOG_NON_LOCALE_FILES = new Set(["mod.rs", "__init__.py", "index.ts", "index.js"]);
-
 function collectCatalogDirs(root) {
   const dirs = [];
   const visit = (dir) => {
@@ -234,7 +391,9 @@ function collectCatalogDirs(root) {
   return dirs;
 }
 
-export function verifyUiCatalogs(absTarget, userLocale) {
+export function verifyUiCatalogs(absTarget, localeConfig, warnings = []) {
+  const { base, supported } = toLocaleSpec(localeConfig);
+  const supportedSet = new Set(supported.map((l) => l.toLowerCase()));
   const errors = [];
   const candidates = [];
   const walk = (d) => {
@@ -262,36 +421,110 @@ export function verifyUiCatalogs(absTarget, userLocale) {
         if (CATALOG_NON_LOCALE_FILES.has(entry.name)) continue;
         const ext = path.extname(entry.name);
         if (!CATALOG_SOURCE_EXTENSIONS.has(ext)) continue;
-        const base = path.basename(entry.name, ext);
-        localeFiles.set(base, path.join(i18nDir, entry.name));
+        const loc = path.basename(entry.name, ext);
+        localeFiles.set(loc.toLowerCase(), { locale: loc, filePath: path.join(i18nDir, entry.name) });
       }
       if (localeFiles.size === 0) continue;
 
-      if (userLocale && userLocale !== "en" && !localeFiles.has(userLocale)) {
-        const relDir = path.relative(absTarget, i18nDir).replace(/\\/g, "/");
-        errors.push(`[Missing UI Catalog] ${relDir}: missing catalog for user locale '${userLocale}'`);
+      const relDir = path.relative(absTarget, i18nDir).replace(/\\/g, "/");
+      for (const loc of supported) {
+        if (loc && loc.toLowerCase() !== base.toLowerCase() && !localeFiles.has(loc.toLowerCase())) {
+          errors.push(`[Missing UI Catalog] ${relDir}: missing catalog for supported locale '${loc}'`);
+        }
       }
 
-      const enFile = localeFiles.get("en");
-      if (!enFile) {
-        const relDir = path.relative(absTarget, i18nDir).replace(/\\/g, "/");
-        errors.push(`[Missing UI Catalog] ${relDir}: master 'en' catalog is required`);
+      const baseEntry = localeFiles.get(base.toLowerCase());
+      if (!baseEntry) {
+        errors.push(`[Missing UI Catalog] ${relDir}: base '${base}' catalog is required`);
         continue;
       }
-      const enKeys = extractCatalogKeys(fs.readFileSync(enFile, "utf8"));
+      const baseKeys = extractCatalogKeys(fs.readFileSync(baseEntry.filePath, "utf8"));
+      const derivedEntries = [...localeFiles.entries()].filter(
+        ([locKey]) => locKey !== base.toLowerCase()
+      );
 
-      for (const [loc, filePath] of localeFiles.entries()) {
-        if (loc === "en") continue;
+      for (const [locKey, { locale, filePath }] of derivedEntries) {
         const locKeys = extractCatalogKeys(fs.readFileSync(filePath, "utf8"));
         const relFile = path.relative(absTarget, filePath).replace(/\\/g, "/");
-        for (const k of enKeys) {
+        if (!supportedSet.has(locKey)) {
+          warnings.push(
+            `[Unsupported Translation Locale] ${relFile}: locale '${locale}' is not listed in locale.supported`
+          );
+        }
+        for (const k of baseKeys) {
           if (!locKeys.has(k)) {
-            errors.push(`[I18n Catalog Mismatch] ${relFile}: missing key '${k}' present in 'en' catalog`);
+            errors.push(`[I18n Catalog Mismatch] ${relFile}: missing key '${k}' present in '${base}' catalog`);
           }
         }
         for (const k of locKeys) {
-          if (!enKeys.has(k)) {
-            errors.push(`[I18n Catalog Mismatch] ${relFile}: extra key '${k}' not present in 'en' catalog`);
+          if (!baseKeys.has(k)) {
+            errors.push(`[I18n Catalog Mismatch] ${relFile}: extra key '${k}' not present in '${base}' catalog`);
+          }
+        }
+      }
+
+      if (derivedEntries.length > 0) {
+        const lockPath = path.join(i18nDir, CATALOG_LOCK_FILENAME);
+        const relLock = path.relative(absTarget, lockPath).replace(/\\/g, "/");
+        const baseFilename = path.basename(baseEntry.filePath);
+        const baseSha256 = computeFileSha256(baseEntry.filePath);
+
+        if (!fs.existsSync(lockPath)) {
+          for (const [, { filePath }] of derivedEntries) {
+            const relFile = path.relative(absTarget, filePath).replace(/\\/g, "/");
+            errors.push(
+              `[Missing Catalog Hash] ${relFile}: missing hash entry in ${relLock} (run 'ai-ddd i18n stamp ${relFile}')`
+            );
+          }
+        } else {
+          let lockObj = null;
+          let lockErr = null;
+          try {
+            const parsed = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+              lockErr = "expected a JSON object";
+            } else {
+              lockObj = parsed;
+            }
+          } catch (e) {
+            lockErr = e.message;
+          }
+
+          if (lockErr) {
+            errors.push(`[Invalid Catalog Lock] ${relLock}: ${lockErr}`);
+          } else {
+            const lockKeyMap = new Map(
+              Object.keys(lockObj).map((k) => [k.toLowerCase(), k])
+            );
+            for (const [locKey, { locale, filePath }] of derivedEntries) {
+              const relFile = path.relative(absTarget, filePath).replace(/\\/g, "/");
+              const entryKey = Object.prototype.hasOwnProperty.call(lockObj, locale)
+                ? locale
+                : lockKeyMap.get(locKey);
+              const entry = entryKey ? lockObj[entryKey] : undefined;
+              if (
+                !entry ||
+                typeof entry !== "object" ||
+                typeof entry.source !== "string" ||
+                typeof entry.sha256 !== "string"
+              ) {
+                errors.push(
+                  `[Missing Catalog Hash] ${relFile}: missing hash entry for '${locale}' in ${relLock}`
+                );
+                continue;
+              }
+              if (path.resolve(i18nDir, entry.source) !== path.resolve(baseEntry.filePath)) {
+                errors.push(
+                  `[Catalog Hash Source Mismatch] ${relFile}: lock source '${entry.source}' does not match base '${baseFilename}'`
+                );
+                continue;
+              }
+              if (entry.sha256.toLowerCase() !== baseSha256) {
+                errors.push(
+                  `[Stale Catalog Translation] ${relFile}: base '${entry.source}' changed (expected ${entry.sha256.slice(0, 8)}, actual ${baseSha256.slice(0, 8)})`
+                );
+              }
+            }
           }
         }
       }

@@ -23,13 +23,13 @@ Verification tasks MUST be tagged `[verify]` and MUST produce `openspec/changes/
 
 ## 4. Presentation Layer Mock x Playwright Web UI TDD (100% C1)
 
-- [ ] 4.1 Launch Presentation Web server (`presentation/controllers/<resource>/`) with DI-injected Mock UseCases and localized message catalogs (`presentation/i18n/`; `en` + user locale) under coverage instrumentation, and run headless browser (Playwright/Chromium) tests (with `UT-` IDs) across all normal, validation-error, domain-error, system-error, locale, and 404 paths until 100% Presentation C1 coverage (`controllers/` + `views/`) passes
+- [ ] 4.1 Launch Presentation Web server (`presentation/controllers/<resource>/`) with DI-injected Mock UseCases and localized message catalogs (`presentation/i18n/`; `locale.base` + every `locale.supported`) under coverage instrumentation, and run headless browser (Playwright/Chromium) tests (with `UT-` IDs) across all normal, validation-error, domain-error, system-error, locale, and 404 paths until 100% Presentation C1 coverage (`controllers/` + `views/`) passes
 
 ## 5. Governance, Traceability, Distribution & Localization Verification
 
 - [ ] 5.1 [verify] Run `ai-ddd trace --check` and generate `docs/traceability/matrix.md`; evidence: `evidence/5.1/`
 - [ ] 5.2 [verify] Execute distribution integration tests (`docker` / `binary` / `library`) covering all `IT-` normal and abnormal cases verifying `infrastructure/drivers/` and `main`; evidence: `evidence/5.2/`
-- [ ] 5.3 [verify] Sync translations (`i18n/<locale>/` for change artifacts, `<basename>.<locale>.md` + `ai-ddd i18n stamp` for persistent docs) when user locale is not `en`, then run `ai-ddd verify`; evidence: `evidence/5.3/`
+- [ ] 5.3 [verify] Sync translations (`i18n/<locale>/` for change artifacts, `<basename>.<locale>.md` for persistent docs, and `presentation/i18n/translations.lock.json` for Web UI catalogs via `ai-ddd i18n stamp`) when `locale.supported` is not empty, then run `ai-ddd verify`; evidence: `evidence/5.3/`
 - [ ] 5.4 [verify] Run each `[verify]` task's `check.sh`, capture `result.txt`, and commit `evidence/<task-id>/` with `README.md`; use `review.md` for context checks; evidence: `evidence/5.4/`
 
 ## 6. Multi-Agent Verification & Zero-Context Review

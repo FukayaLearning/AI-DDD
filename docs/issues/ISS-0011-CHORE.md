@@ -5,44 +5,48 @@ category: LOC
 agreed: 2026-11-30
 change:
 source: https://github.com/FukayaLearning/AI-DDD/issues/11
-title: Add Japanese versions of the root openspec/specs
-title_ja: ルートの openspec/specs に日本語版を持たせる
+title: Make root repository docs English-base with supported-language siblings
+title_ja: リポジトリ自身のドキュメントを英語基調にし、サポート言語派生（.ja.md 等）を整備する
 ---
 
-# ISS-0011-CHORE: Add Japanese versions of the root openspec/specs
+# ISS-0011-CHORE: リポジトリ自身のドキュメントを英語基調にし、サポート言語派生（.ja.md 等）を整備する
 
 ## 要求
 
-仕様書を英語マスターに保ちつつ、利用者言語の版も作ってほしい。母国語で読めないとレビュー工数が上がる。
+AI-DDD リポジトリ自身のドキュメント各種を英語基調（`en` を基調言語とした文書）に統一し、サポート対象言語（まずは日本語 `ja`）のドキュメントを `~.<lang>.md`（例: `~.ja.md`）として派生生成・維持できるようにしたい。旧 `ISS-0013-CHORE`（`docs/issues/ISS-*.md` の英語基調化と `.ja.md` 派生）のスコープも本課題に統合する。
 
 ## 課題
 
-- `examples/*/openspec/specs/ordering/order-management/spec.ja.md` と `examples/*/docs/**/*.ja.md` は存在するが、このリポジトリ自身の `openspec/specs/**` に日本語版は 1 つもない（8 仕様すべて英語と日本語が混在した単一ファイル）。
-- `openspec/specs/localization/spec.md` で翻訳機構は仕様化済みであり、かつ `reference-examples` 仕様はサンプルの日本語化を要求している。つまり方針はあるのに、当リポジトリ自身に適用されていない。
-- 翻訳を AI に任せると、環境や AI ごとに訳が変わり再現性が失われる。
+- `docs/concept.md`・`docs/glossary.md`・`docs/roadmap.md` は英語基調 + `.ja.md` 派生だが、リポジトリ内の他の主要ドキュメントは言語方針が不統一である。
+- ルートの `openspec/specs/*/spec.md`（11 仕様）のうち、7 仕様は日本語のみ、2 仕様は日英混在、2 仕様は英語のみで、`.ja.md` 派生が存在しない。
+- `docs/issue-rules.md` と `docs/issues/ISS-*.md` は英語ファイル名の中に日本語本文が入っている。また `loadIssueFiles` が `docs/issues/*.md` をすべて読むため、`ISS-*.ja.md` を置くと `roadmap --check` が失敗する。
+- `README.md` にも `.ja.md` がない。
+- 翻訳元（基調文書）の SHA-256 刻印と陳腐化検査（`ai-ddd verify` 等のセルフ検査）がルート自身に適用されていない。
+- `docs/glossary.ja.md` 等の一部に残っている「英語マスター」表記も「英語基調（基調文書）」へ整理する必要がある。
 
 ## 期待する姿
 
-- `openspec/specs/<capability>/spec.ja.md` を生成し、`ai-ddd i18n stamp` で翻訳元の SHA-256 を刻印する。既存の翻訳機構をそのままルートに適用する。
-- 翻訳の陳腐化を `ai-ddd verify` で検出できる状態にする。
-- 翻訳を AI 解釈に依存させない方策を決める。
+- AI-DDD リポジトリ自身の対象ドキュメントを英語基調（`<name>.md`）に統一し、サポート対象言語（まずは `ja`）を `<name>.<lang>.md` として併置し、`ai-ddd i18n stamp` による翻訳元 SHA-256 刻印を行う。
+- `docs/issues/ISS-*.md` の言語・派生規則（`.ja.md` 等の派生ファイル除外を含む）を `issue-roadmap` 仕様と `roadmap --check` に組み込む。
+- ルートリポジトリ自身に対して翻訳の欠落・陳腐化を機械検査できる状態にする（`ISS-0013-CHORE` で整備する基調言語＋サポート言語の仕組みと連携する）。
 
 ## パラメーター
 
-* [ ] 1. ルート `AGENTS.md` / `CLAUDE.md` / `README.md` も日本語版の対象に含めるか
-  * [ ] 選択肢A: `README.ja.md` のみを対象にする(推奨:AGENTS/CLAUDE は AI 向けで英語が安定し、翻訳の二重管理と意味のドリフトを避けられるため)
-  * [ ] 選択肢B: README＋AGENTS/CLAUDE を対象にする(備考:AI 指示の翻訳が二重管理になり、意味のドリフトが起きうる)
-  * [ ] 選択肢C: すべて英語のままにする(備考:日本語話者のレビュー負荷が下がらない)
-* [ ] 2. 再現性を担保する方策: 英日対応表を固定して人間がレビューするか、訳語集を先に決め翻訳を機械的に制約するか
-  * [ ] 選択肢A: 訳語集を固定し、翻訳時に用語を機械検査する(推奨:訳語の揺れを機械で落とせるため)
-  * [ ] 選択肢B: 英日対応表を人間がレビューする(備考:A と併用可能。意味の妥当性は人間に残す)
-  * [ ] 選択肢C: AI に任せてハッシュのみ刻印する(備考:訳の再現性が保証されず、ハッシュは陳腐化しか検出できない)
-* [ ] 3. `ai-ddd verify` をこのリポジトリ自身に対して実行できるようにするか（セルフ検査）
-  * [ ] 選択肢A: すべての `verify` を実行する(備考:ルートは 4 層構造ではないため誤検出する)
-  * [ ] 選択肢B: セルフ検査をしない(備考:翻訳の陳腐化を検出できない)
-  * [ ] 選択肢C: profile を限定して docs/i18n/roadmap のみ検査する(推奨:ルートでも再現性を検査でき、誤検出を避けられるため)
+* [ ] 1. ルートの `README.md` / `AGENTS.md` / `CLAUDE.md` / `docs/issue-rules.md` のうちどこまでを英語基調＋サポート言語派生（`.ja.md`）の対象に含めるか
+  * [ ] 選択肢A: `openspec/specs/**`・`docs/issue-rules.md`・`docs/issues/ISS-*.md`・`README.md` を対象にし、`AGENTS.md`/`CLAUDE.md` は英語のみ維持する(推奨:人間向け文書は母国語レビュー可能にしつつ、AI 向け指示の二重管理と意味ドリフトを避けられるため)
+  * [ ] 選択肢B: 選択肢A に加え、`AGENTS.md`/`CLAUDE.md` もサポート言語派生（`.ja.md`）の対象に含める(備考:AI 向け指示の翻訳が二重管理になり、意味ドリフトのリスクがある)
+  * [ ] 選択肢C: `openspec/specs/**` と `docs/` 配下のみを対象にし、`README.md` は英語のみとする(備考:日本語話者が入口文書を読みにくくなる)
+* [ ] 2. 既存の `docs/issues/ISS-*.md`（日本語本文）を英語基調化する方法
+  * [ ] 選択肢A: 既存ファイルは日本語のまま祖父条項とし、新規・変更時から英語基調＋`.ja.md` に移行する（`loadIssueFiles`/`roadmap --check` は派生ファイルを除外し、派生側は front-matter を持たず翻訳ハッシュを刻印する）(推奨:差分ノイズとレビュー負荷を低く抑えつつ新規の一貫性を保てるため)
+  * [ ] 選択肢B: 既存の全 `docs/issues/ISS-*.md` を一括で英語基調化し、`.ja.md` 派生を追加する(備考:一時的に大規模な翻訳差分が発生する)
+* [ ] 3. 翻訳の再現性を担保する方策
+  * [ ] 選択肢A: `docs/glossary.md` / `docs/glossary.ja.md` を基準訳語集として参照し、用語整合を機械検査＋人間レビューで担保する(推奨:既存の用語集と連携して訳語の揺れを抑えられるため)
+  * [ ] 選択肢B: AI 翻訳に任せて SHA-256 ハッシュ刻印（陳腐化検出）のみ行う(備考:訳語の揺れを機械的に防げない)
+* [ ] 4. ルートリポジトリ自身へのセルフ検査方式（`ISS-0013-CHORE` の多言語設定との連携）
+  * [ ] 選択肢A: ルートに基調言語 `en`・サポート言語 `["ja"]` の設定を持ち、docs/i18n/roadmap に限定したセルフ検査プロファイルで検証する(推奨:ルートは 4 層コード構造ではないため誤検出を避けつつ、製品と同じ仕組みで翻訳陳腐化を検出できるため)
+  * [ ] 選択肢B: `ai-ddd verify` とは別にルート専用スクリプトで検査する(備考:製品 CLI と検査ロジックが二重管理になる)
 
 ## 出典
 
 - Issue: https://github.com/FukayaLearning/AI-DDD/issues/11
-- 合意日: 2026-11-30
+- 合意日: 2026-11-30（2026-12-19 に旧 `ISS-0013-CHORE` の per-issue 英語基調化スコープを統合し、リポジトリ全体の英語基調化＋サポート言語派生へ改訂）

@@ -171,16 +171,16 @@ const assert = require("node:assert/strict");
     }
 
     // IT-ORD-010
-    const jaPage = await (await fetch(baseUrl + "/")).text();
-    assert.match(jaPage, /<html lang=\x27ja\x27>/);
-    assert.match(jaPage, /注文作成/);
-    const eSrv = await startServer({ ORDER_DATA_DIR: dataDir, APP_LOCALE: "en" });
+    const enPage = await (await fetch(baseUrl + "/")).text();
+    assert.match(enPage, /<html lang=\x27en\x27>/);
+    assert.match(enPage, /Place Order/);
+    const jSrv = await startServer({ ORDER_DATA_DIR: dataDir, APP_LOCALE: "ja" });
     try {
-      const enPage = await (await fetch(eSrv.baseUrl + "/")).text();
-      assert.match(enPage, /<html lang=\x27en\x27>/);
-      assert.match(enPage, /Place Order/);
+      const jaPage = await (await fetch(jSrv.baseUrl + "/")).text();
+      assert.match(jaPage, /<html lang=\x27ja\x27>/);
+      assert.match(jaPage, /注文作成/);
     } finally {
-      eSrv.proc.kill("SIGTERM");
+      jSrv.proc.kill("SIGTERM");
     }
 
     console.log("PASS: Rust Ordering integration tests (IT-ORD-001..011) verified drivers/ and main.rs");
