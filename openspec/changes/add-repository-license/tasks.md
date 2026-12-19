@@ -8,7 +8,7 @@
 
 ## 2. README license section
 
-- [ ] 2.1 ルートの `README.md` 末尾に英語の `## License` セクションを追加し、MIT License 採用の旨と `[LICENSE](LICENSE)` への相対リンクを記載する。リンク先ファイル `LICENSE` が実在することを確認する
+- [x] 2.1 ルートの `README.md` 末尾に英語の `## License` セクションを追加し、MIT License 採用の旨と `[LICENSE](LICENSE)` への相対リンクを記載する。リンク先ファイル `LICENSE` が実在することを確認する
 - [ ] 2.2 [verify] `README.md` の `## License` セクションの文面・相対リンクの実在性に加え、`examples/*`・`skills/ddd-workflow/SKILL.md`・同梱 OpenSpec スキル群（`.agents/`・`.claude/`・`.github/`・`.hermes/` の `skills/openspec-*/SKILL.md`）に差分がないことをレビューし、`evidence/2.2/` に `README.md`・`review.md` を作成する
 
 ## 3. Issue record, roadmap, and GitHub Issue #30
