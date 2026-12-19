@@ -27,6 +27,55 @@ export function normalizeLocale(locale) {
   return Intl.getCanonicalLocales(locale)[0];
 }
 
+export function parseSupportedLocales(input, baseLocale = "en") {
+  const base = normalizeLocale(baseLocale || "en");
+  if (input === undefined || input === null || input === "") {
+    return [];
+  }
+  const rawItems = Array.isArray(input) ? input : String(input).split(",");
+  if (rawItems.length === 1 && String(rawItems[0]).trim() === "") {
+    return [];
+  }
+
+  const seen = new Set();
+  const result = [];
+  for (const rawItem of rawItems) {
+    const trimmed = String(rawItem).trim();
+    if (trimmed === "") {
+      throw new Error(`Invalid empty entry in supported locales list '${input}'`);
+    }
+    const loc = normalizeLocale(trimmed);
+    const key = loc.toLowerCase();
+    if (key === base.toLowerCase()) {
+      throw new Error(`Supported locale '${loc}' cannot match base locale '${base}'`);
+    }
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(loc);
+    }
+  }
+  return result;
+}
+
+export function normalizeLocaleConfig({ baseLocale, supportedLocales, legacyLocale } = {}) {
+  if (
+    legacyLocale !== undefined &&
+    (baseLocale !== undefined || supportedLocales !== undefined)
+  ) {
+    throw new Error("Cannot combine --locale with --base-locale or --supported-locales");
+  }
+  if (legacyLocale !== undefined) {
+    const norm = normalizeLocale(legacyLocale);
+    return {
+      base: "en",
+      supported: norm.toLowerCase() === "en" ? [] : [norm],
+    };
+  }
+  const base = normalizeLocale(baseLocale || "en");
+  const supported = parseSupportedLocales(supportedLocales, base);
+  return { base, supported };
+}
+
 export function deriveContextCode(contextName, explicitCode) {
   if (explicitCode) {
     const clean = explicitCode.trim().toUpperCase();
@@ -43,20 +92,26 @@ export function deriveContextCode(contextName, explicitCode) {
 export function buildProjectConfig({
   contextName,
   contextCode,
-  userLocale = "en",
+  baseLocale,
+  supportedLocales,
+  userLocale,
   schemaVersion = 2,
   maxFilesPerDirectory = DEFAULT_MAX_FILES_PER_DIR,
 }) {
+  const locale = normalizeLocaleConfig(
+    baseLocale !== undefined || supportedLocales !== undefined
+      ? { baseLocale, supportedLocales }
+      : userLocale !== undefined
+        ? { legacyLocale: userLocale }
+        : {}
+  );
   return {
     schemaVersion,
     context: {
       name: contextName,
       code: deriveContextCode(contextName, contextCode),
     },
-    locale: {
-      master: "en",
-      user: normalizeLocale(userLocale),
-    },
+    locale,
     structure: {
       maxFilesPerDirectory,
     },
@@ -84,6 +139,21 @@ export function loadProjectConfig(targetDir) {
   }
   try {
     const raw = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+    let locale;
+    if (raw.locale && (raw.locale.base !== undefined || Array.isArray(raw.locale.supported))) {
+      locale = normalizeLocaleConfig({
+        baseLocale: raw.locale.base ?? "en",
+        supportedLocales: raw.locale.supported ?? [],
+      });
+    } else {
+      // Legacy { master, user } fallback conversion
+      const base = normalizeLocale(raw.locale?.master || "en");
+      const user = normalizeLocale(raw.locale?.user || base);
+      locale = {
+        base,
+        supported: user.toLowerCase() === base.toLowerCase() ? [] : [user],
+      };
+    }
     return {
       exists: true,
       path: cfgPath,
@@ -93,10 +163,7 @@ export function loadProjectConfig(targetDir) {
           name: raw.context?.name || "",
           code: raw.context?.code || "",
         },
-        locale: {
-          master: raw.locale?.master || "en",
-          user: raw.locale?.user || "en",
-        },
+        locale,
         structure: {
           maxFilesPerDirectory: Number(
             raw.structure?.maxFilesPerDirectory ?? DEFAULT_MAX_FILES_PER_DIR

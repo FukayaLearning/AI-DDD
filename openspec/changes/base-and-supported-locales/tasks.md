@@ -2,7 +2,7 @@
 
 ## 1. Config, CLI, and Verification Core
 
-- [ ] 1.1 Implement `parseSupportedLocales`, `normalizeLocaleConfig`, `locale: { base, supported }` output, and legacy `{ master, user }` read conversion in `src/config.js`, and verify unit assertions cover default `en`, multiple supported locales, deduplication, invalid BCP 47 tags, base collisions, and legacy conversion
+- [x] 1.1 Implement `parseSupportedLocales`, `normalizeLocaleConfig`, `locale: { base, supported }` output, and legacy `{ master, user }` read conversion in `src/config.js`, and verify unit assertions cover default `en`, multiple supported locales, deduplication, invalid BCP 47 tags, base collisions, and legacy conversion
 - [ ] 1.2 Add `--base-locale` and `--supported-locales` flags, interactive base/supported prompts, backward-compatible `--locale` alias, conflict rejection, and updated `base`/`supported` help text in `src/cli.js`, ensuring invalid or conflicting flags exit 1 without creating files
 - [ ] 1.3 Update `src/i18n.js` and `src/verifier.js` to accept `{ base, supported }`, require `<base>` UI catalogs and all `supported` docs/catalogs, reject `[Redundant Base Translation]` files matching `base`, and use `base` wording in diagnostics while keeping the `ai-ddd-translation` header format unchanged
 - [ ] 1.4 [verify] Update `tests/governance.test.mjs` for `{ base, supported }`, non-English base, multi-supported missing translation, redundant base translation, legacy `{ master, user }` config loading, and base UI catalog checks; run `node tests/governance.test.mjs` and record evidence in `openspec/changes/base-and-supported-locales/evidence/1.4/` (`README.md`, `check.sh`, `result.txt`)
