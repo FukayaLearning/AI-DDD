@@ -7,7 +7,7 @@
 | ISS-0007-CHORE | DOC | Add basic design artifacts (system spec, API, screens, data models, tables, external interfaces) | 2026-11-30 | - | ready |
 | ISS-0008-CHORE | QUAL | Record review feedback and agreement evidence in repository files | 2026-11-30 | - | ready |
 | ISS-0009-FEATURE | QUAL | Determine the base branch and build initialization hearing and merge method into the product | 2026-11-30 | - | ready |
-| ISS-0011-CHORE | LOC | Make root repository docs English-first with supported-language siblings | 2026-11-30 | - | ready |
+| ISS-0011-CHORE | LOC | Make root repository docs English-base with supported-language siblings | 2026-11-30 | - | ready |
 | ISS-0012-CHORE | ARCH | Document the conversion procedure from requirements to requirements/specs and design for reproducibility | 2026-11-30 | - | ready |
 | ISS-0013-CHORE | LOC | Support required base language and optional supported languages in ai-ddd init and localization | 2026-12-19 | - | ready |
 | ISS-0018-FEATURE | TOOL | Generate a human review guide and PR body from change artifacts | 2026-12-02 | - | ready |
