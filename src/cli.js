@@ -2,7 +2,7 @@ import path from "node:path";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import { initProject, installSchema } from "./installer.js";
-import { deriveContextCode, normalizeLocale } from "./config.js";
+import { deriveContextCode, normalizeLocaleConfig } from "./config.js";
 import { stampTranslationFile } from "./i18n.js";
 import { analyzeTraceability, writeTraceabilityMatrix } from "./tracer.js";
 import { verifyProject } from "./verifier.js";
@@ -23,7 +23,7 @@ Usage:
   ai-ddd roadmap [options]          Generate or verify the issue roadmap from docs/issues/
   ai-ddd glossary [options]         Verify glossary term IDs, translation freshness, and relative links
   ai-ddd evidence [options]         Verify evidence for completed [verify] tasks in active OpenSpec changes
-  ai-ddd i18n stamp [options] <file> Stamp a translation file with its master SHA-256 hash
+  ai-ddd i18n stamp [options] <file> Stamp a translation file with its base document SHA-256 hash
   ai-ddd install-schema [options]   Deploy or update the ddd-driven OpenSpec schema
 
 Options for 'init':
@@ -33,7 +33,9 @@ Options for 'init':
   --context-code <code>     Short 2-5 letter prefix for REQ/SCN/UT/IT IDs
   --lang <language>         typescript | python | go | rust
   --dist <distribution>     docker | binary | library
-  --locale <bcp47>          User-facing locale (default: en)
+  --base-locale <bcp47>     Required base language (BCP 47 tag, default: en)
+  --supported-locales <csv> Optional comma-separated supported languages (e.g. ja,fr)
+  --locale <bcp47>          Legacy alias for --base-locale en --supported-locales <bcp47>
   --tools <list>            AI tools CSV (default: antigravity,claude,hermes,github-copilot)
   --global-schema           Also install ddd-driven schema to XDG user OpenSpec schemas dir
   --yes, -y                 Non-interactive mode (use defaults for omitted flags)
@@ -123,8 +125,17 @@ async function promptMissingInitOptions(flags) {
   let contextCode = flags["context-code"];
   let lang = flags.lang;
   let dist = flags.dist;
-  let locale = flags.locale;
+  let baseLocale = flags["base-locale"];
+  let supportedLocales = flags["supported-locales"];
+  const legacyLocale = flags.locale;
   let globalSchema = Boolean(flags.globalSchema);
+
+  if (
+    legacyLocale !== undefined &&
+    (baseLocale !== undefined || supportedLocales !== undefined)
+  ) {
+    throw new Error("Cannot combine --locale with --base-locale or --supported-locales");
+  }
 
   if (canPrompt) {
     const rl = readline.createInterface({ input, output });
@@ -146,6 +157,17 @@ async function promptMissingInitOptions(flags) {
         const ans = await rl.question("Distribution mode [docker|binary|library] (docker): ");
         dist = (ans.trim() || "docker").toLowerCase();
       }
+      if (baseLocale === undefined && legacyLocale === undefined) {
+        const ans = await rl.question("Base locale (BCP 47, required) (en): ");
+        baseLocale = ans.trim() || "en";
+      }
+      if (supportedLocales === undefined && legacyLocale === undefined) {
+        const ans = await rl.question(
+          "Supported locales (optional, comma-separated, e.g. ja,fr) (none): "
+        );
+        const trimmed = ans.trim();
+        supportedLocales = trimmed.toLowerCase() === "none" ? "" : trimmed;
+      }
       if (!flags.globalSchema) {
         const ans = await rl.question("Also install ddd-driven schema globally? [y/N]: ");
         globalSchema = ans.trim().toLowerCase() === "y";
@@ -158,7 +180,11 @@ async function promptMissingInitOptions(flags) {
   projectName = projectName || defaultName;
   contextName = toKebabCase(contextName || projectName);
   contextCode = deriveContextCode(contextName, contextCode);
-  locale = normalizeLocale(locale || "en");
+  const resolvedLocale = normalizeLocaleConfig({
+    baseLocale,
+    supportedLocales,
+    legacyLocale,
+  });
   lang = (lang || "typescript").toLowerCase();
   dist = (dist || "docker").toLowerCase();
 
@@ -181,7 +207,8 @@ async function promptMissingInitOptions(flags) {
     projectName,
     contextName,
     contextCode,
-    locale,
+    baseLocale: resolvedLocale.base,
+    supportedLocales: resolvedLocale.supported,
     lang,
     dist,
     tools,
@@ -211,7 +238,9 @@ export async function runCli(argv) {
       console.log(`Initialized OpenSpec + DDD project at ${result.targetDir}`);
       console.log(`  Language:     ${opts.lang}`);
       console.log(`  Context:      ${opts.contextName} (${opts.contextCode})`);
-      console.log(`  Locale:       master=en, user=${opts.locale}`);
+      console.log(
+        `  Locale:       base=${opts.baseLocale}, supported=${opts.supportedLocales.length > 0 ? opts.supportedLocales.join(",") : "none"}`
+      );
       console.log(`  Distribution: ${opts.dist}`);
       console.log(`  Schemas:      ${result.schemaPaths.join(", ")}`);
       console.log(`  Files:        ${result.filesCreated} skeleton files generated`);
