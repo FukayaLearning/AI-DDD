@@ -13,7 +13,7 @@
 
 ## 3. Issue record, roadmap, and GitHub Issue #30
 
-- [ ] 3.1 `docs/issues/ISS-0030-CHORE.md` を更新する（`status: proposed`、`change: add-repository-license`、`## 未決` を `## パラメーター` に改名、パラメーター 1〜4 を `[x]` と決定値で記録し未選択選択肢は `[ ]` のまま保持、パラメーター 4 には `ai-ddd init` 対応は不要・別課題起票なしを明記、`期待する姿` から `examples/*` の条件付き記述を整理）。`grep -n '^## 未決' docs/issues/ISS-0030-CHORE.md` が 0 件であることを確認する
+- [x] 3.1 `docs/issues/ISS-0030-CHORE.md` を更新する（`status: proposed`、`change: add-repository-license`、`## 未決` を `## パラメーター` に改名、パラメーター 1〜4 を `[x]` と決定値で記録し未選択選択肢は `[ ]` のまま保持、パラメーター 4 には `ai-ddd init` 対応は不要・別課題起票なしを明記、`期待する姿` から `examples/*` の条件付き記述を整理）。`grep -n '^## 未決' docs/issues/ISS-0030-CHORE.md` が 0 件であることを確認する
 - [ ] 3.2 `node bin/ai-ddd.js roadmap --write --target .` で `docs/roadmap.md` / `docs/roadmap.ja.md` を再生成し、`node bin/ai-ddd.js roadmap --check --target .` が通ることを確認する
 - [ ] 3.3 `gh issue edit 30` で GitHub Issue #30 の本文を `docs/issues/ISS-0030-CHORE.md` の本文（front-matter 除く）と同期する。`gh issue view 30 --json title,body` で反映を確認する
 - [ ] 3.4 [verify] `node bin/ai-ddd.js roadmap --check --target .` が通り、GitHub Issue #30 のタイトル・本文が `docs/issues/ISS-0030-CHORE.md` と一致することを確認する。`evidence/3.4/` に `README.md`・`check.sh`・`result.txt`（および必要に応じて突合内容の `review.md`）を作成する
