@@ -11,7 +11,7 @@
 
 - [x] 2.1 Update `src/installer.js` (`initProject`, `buildOpenSpecConfig`, `buildAgentsMd`) and `src/skeletons/common_docs.js` to emit `Base=`/`Supported=` guidance, generate base `.md` docs in `baseLocale` (`en`, `ja`, or `[<base>]` scaffold), and stamp sibling `<basename>.<loc>.md` docs for every locale in `supportedLocales`
 - [x] 2.2 Update `src/skeletons/typescript.js` and `src/skeletons/python.js` to emit `<base>.<ext>` plus every `<loc>.<ext>` catalog (safe for hyphenated BCP 47 tags), default Web UI rendering to `base`, allow `APP_LOCALE` switching to any supported locale, and update generated browser/unit tests
-- [ ] 2.3 Update `src/skeletons/go.js` and `src/skeletons/rust.js` to emit `<base>.<ext>` plus every `<loc>.<ext>` catalog (safe for hyphenated BCP 47 tags), default Web UI rendering to `base`, allow `APP_LOCALE` switching to any supported locale, and update generated browser/unit tests
+- [x] 2.3 Update `src/skeletons/go.js` and `src/skeletons/rust.js` to emit `<base>.<ext>` plus every `<loc>.<ext>` catalog (safe for hyphenated BCP 47 tags), default Web UI rendering to `base`, allow `APP_LOCALE` switching to any supported locale, and update generated browser/unit tests
 - [ ] 2.4 [verify] Update `tests/cli.test.mjs` to cover `--base-locale en --supported-locales ja,fr` (and a hyphenated BCP 47 tag such as `pt-BR`), non-English base (`--base-locale ja --supported-locales en`), legacy `--locale ja`, flag-conflict rejection, and invalid/colliding locale rejection without writing files; run `node tests/cli.test.mjs` and record evidence in `openspec/changes/base-and-supported-locales/evidence/2.4/` (`README.md`, `check.sh`, `result.txt`)
 
 ## 3. Schema, Skill, and Documentation
