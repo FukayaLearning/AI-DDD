@@ -2,81 +2,100 @@
 
 ## Purpose
 
-プラットフォーム固有用語と Bounded Context のドメイン用語を 2 層に分けて管理し、用語の所在と定義を一箇所で確認できるようにする。
+Manage platform-specific vocabulary and Bounded Context domain vocabulary in two distinct layers so definitions and locations can be verified in a single place.
 
 ## Requirements
 
 ### Requirement: Two-layer vocabulary boundary
 
-プラットフォームは語彙を 2 層で管理 SHALL する。第 1 層は `docs/glossary.md` のメタ用語、第 2 層は各 Bounded Context の `docs/domain/ubiquitous-language.md` のドメイン用語とする。用語集はドメイン固有名詞を定義してはならず（MUST NOT）、UL を BC ドメイン用語の唯一の正とする。
+The platform SHALL manage vocabulary in two layers. Layer 1 is meta vocabulary in `docs/glossary.md`; Layer 2 is domain vocabulary in each Bounded Context's `docs/domain/ubiquitous-language.md`. The glossary MUST NOT define domain-specific terms, keeping the UL as the single source of truth for Bounded Context domain vocabulary.
 
 #### Scenario: Meta term is resolved in the glossary
-- **GIVEN** USDM や 要求／課題／要件・仕様／設計 などのメタ用語
-- **WHEN** 利用者が `docs/glossary.md` を参照する
-- **THEN** 各用語の定義と、必要に応じて関連文書へのリンクが得られ、BC のドメイン文書を開かずに確認できる
+- **GIVEN** meta terms such as USDM, Request, Issue, Requirement Specification, or Design
+- **WHEN** a reader consults `docs/glossary.md`
+- **THEN** each term's definition and relevant links are available without opening a Bounded Context domain document
 
 #### Scenario: Domain term stays in the ubiquitous language
-- **GIVEN** `Order` や `Money` のような BC のドメイン固有名詞
-- **WHEN** 利用者が用語の定義を探す
-- **THEN** `docs/glossary.md` はその用語を定義せず、UL を唯一の定義元として参照する
+- **GIVEN** a Bounded Context domain term such as `Order` or `Money`
+- **WHEN** a reader looks up its definition
+- **THEN** `docs/glossary.md` does not define it and links to the UL as the single definition source
 
 ### Requirement: Glossary content coverage
 
-`docs/glossary.md` は少なくとも `USDM`・`Request`（要求）・`Issue`（課題）・`Requirement Specification`（要件・仕様）・`Design`（設計）を収録 MUST する。さらにプラットフォームのメタ用語、DDD の戦略用語、DDD の戦術用語、ツール・エージェント名を節分けして収録 SHALL する。
+`docs/glossary.md` MUST include at least `USDM`, `Request`, `Issue`, `Requirement Specification`, and `Design`. It SHALL also group platform meta terms, strategic DDD terms, tactical DDD terms, and tool/agent names into sections.
 
 #### Scenario: Required meta terms are present
-- **GIVEN** 新設された `docs/glossary.md`
-- **WHEN** `ai-ddd glossary --check --target .` を実行する
-- **THEN** `USDM`・`Request`・`Issue`・`Requirement Specification`・`Design` の用語ID がすべて検出され、検査が成功する
+- **GIVEN** `docs/glossary.md`
+- **WHEN** `ai-ddd glossary --check --target .` runs
+- **THEN** the term IDs `USDM`, `Request`, `Issue`, `Requirement Specification`, and `Design` are all detected and the check succeeds
 
 #### Scenario: Required term is missing
-- **GIVEN** `docs/glossary.md` から `USDM` の行を削除した
-- **WHEN** `ai-ddd glossary --check --target .` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、欠落した用語ID を報告する
+- **GIVEN** the `USDM` row is removed from `docs/glossary.md`
+- **WHEN** `ai-ddd glossary --check --target .` runs
+- **THEN** the command fails with exit code 1 and reports the missing term ID
 
 ### Requirement: Machine-readable term identifiers
 
-用語集の各用語は Markdown の表の行として表現 SHALL し、表のヘッダ第 1 列を `Term ID` とする。各行の第 1 列は英語の安定した用語ID MUST とし、`docs/glossary.ja.md` も同じ用語ID を用いる MUST。
+Each glossary term SHALL be represented as a Markdown table row whose first header column is `Term ID`. The first column of every row MUST be a stable English term ID, and `docs/glossary.ja.md` MUST use the same term IDs.
 
 #### Scenario: English and Japanese glossaries share term IDs
-- **GIVEN** `docs/glossary.md` と `docs/glossary.ja.md`
-- **WHEN** 両ファイルの `Term ID` 列を比較する
-- **THEN** 用語ID の集合が一致する
+- **GIVEN** `docs/glossary.md` and `docs/glossary.ja.md`
+- **WHEN** their `Term ID` columns are compared
+- **THEN** the sets of term IDs match
 
 #### Scenario: Term ID exists only in one language
-- **GIVEN** `docs/glossary.ja.md` にのみ存在する用語ID
-- **WHEN** `ai-ddd glossary --check --target .` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、英語版に存在しない用語ID を報告する
+- **GIVEN** a term ID that exists only in `docs/glossary.ja.md`
+- **WHEN** `ai-ddd glossary --check --target .` runs
+- **THEN** the command fails with exit code 1 and reports the term ID missing from the English glossary
 
-### Requirement: Bilingual glossary with translation metadata
+### Requirement: English base and Japanese sibling glossary
 
-`docs/glossary.md` を英語マスターとし、`docs/glossary.ja.md` を日本語版として併置 MUST する。日本語版の先頭行は `ai-ddd-translation` ヘッダを持ち MUST、`source` に英語マスター、`sha256` にマスターの内容ハッシュ、`locale=ja` を記録 SHALL する。
+`docs/glossary.md` MUST serve as the English base document and `docs/glossary.ja.md` MUST sit alongside it as the Japanese sibling. The first line of `docs/glossary.ja.md` MUST carry an `ai-ddd-translation` header recording the English base path in `source`, the base content SHA-256 in `sha256`, and `locale=ja`.
 
 #### Scenario: Japanese glossary is missing
-- **GIVEN** `docs/glossary.md` は存在するが `docs/glossary.ja.md` が存在しない
-- **WHEN** `ai-ddd glossary --check --target .` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、欠落した日本語版を報告する
+- **GIVEN** `docs/glossary.md` exists but `docs/glossary.ja.md` does not
+- **WHEN** `ai-ddd glossary --check --target .` runs
+- **THEN** the command fails with exit code 1 and reports the missing Japanese sibling
 
 #### Scenario: Japanese glossary is stale
-- **GIVEN** `docs/glossary.md` を編集した後に `docs/glossary.ja.md` のハッシュを更新していない
-- **WHEN** `ai-ddd glossary --check --target .` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、陳腐化した日本語版を報告する
+- **GIVEN** `docs/glossary.md` was edited without updating `docs/glossary.ja.md`'s hash
+- **WHEN** `ai-ddd glossary --check --target .` runs
+- **THEN** the command fails with exit code 1 and reports the stale Japanese sibling
+
+#### Scenario: Glossary sibling carries fresh translation header
+- **GIVEN** `docs/glossary.md` has been updated
+- **WHEN** `docs/glossary.ja.md` is updated and stamped with `ai-ddd i18n stamp docs/glossary.ja.md`
+- **THEN** `ai-ddd glossary --check --target .` passes with exit code 0
 
 ### Requirement: Reference integrity verification
 
-`ai-ddd glossary --check` は、英語版と日本語版の Markdown 相対リンクが既存ファイルと見出しアンカーに解決すること、用語ID の集合が一致すること、必須用語が存在すること、翻訳ヘッダが最新であることを検査 MUST する。意味の妥当性と UL との重複判定は人間レビューに委ねる SHALL。
+`ai-ddd glossary --check` MUST verify that Markdown relative links in both English and Japanese glossaries resolve to existing files and heading anchors, that term ID sets match, that required terms exist, and that the translation header is fresh. Semantic validity and UL overlap checks SHALL be left to human review.
 
 #### Scenario: Broken relative link is reported
-- **GIVEN** `docs/glossary.md` が存在しない `docs/missing.md` を参照している
-- **WHEN** `ai-ddd glossary --check --target .` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、壊れたリンクと参照先を報告する
+- **GIVEN** `docs/glossary.md` links to a nonexistent `docs/missing.md`
+- **WHEN** `ai-ddd glossary --check --target .` runs
+- **THEN** the command fails with exit code 1 and reports the broken link and target
 
 #### Scenario: External URL is not fetched
-- **GIVEN** `docs/glossary.md` が `https://example.com/spec` のような外部 URL を参照している
-- **WHEN** `ai-ddd glossary --check --target .` を実行する
-- **THEN** コマンドは外部 URL を取得せず、リンク検査の対象外として成功する
+- **GIVEN** `docs/glossary.md` links to an external URL such as `https://example.com/spec`
+- **WHEN** `ai-ddd glossary --check --target .` runs
+- **THEN** the command does not fetch the external URL and succeeds
 
 #### Scenario: Semantic validity is not machine-checked
-- **GIVEN** 用語の定義が実態と乖離しているが、リンク・用語ID・必須用語・翻訳ヘッダが整合している
-- **WHEN** `ai-ddd glossary --check --target .` を実行する
-- **THEN** コマンドは成功し、意味の妥当性は人間レビューの対象として残る
+- **GIVEN** a definition drifts semantically while links, term IDs, required terms, and translation header remain valid
+- **WHEN** `ai-ddd glossary --check --target .` runs
+- **THEN** the command succeeds, leaving semantic validity to human review
+
+### Requirement: Reject deprecated master-locale wording in active docs
+
+`ai-ddd glossary --check` MUST flag deprecated localization wording (`英語マスター` and `English master`) in active platform documentation (`README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/glossary.md`, `docs/glossary.ja.md`, `docs/issue-rules.md`, and `openspec/specs/**`) so terminology stays aligned with `English base` / `英語基調`.
+
+#### Scenario: Deprecated wording in an active spec fails verification
+- **GIVEN** an active document under `openspec/specs/` contains deprecated prose wording outside inline code
+- **WHEN** `ai-ddd glossary --check --target .` runs
+- **THEN** the command fails with exit code 1 and reports the file and offending phrase
+
+#### Scenario: Active docs free of deprecated wording pass verification
+- **GIVEN** `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/glossary.md`, `docs/glossary.ja.md`, `docs/issue-rules.md`, and `openspec/specs/**` use `English base` / `英語基調`
+- **WHEN** `ai-ddd glossary --check --target .` runs
+- **THEN** the check passes with exit code 0
