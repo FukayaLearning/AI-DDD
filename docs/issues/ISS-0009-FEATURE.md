@@ -47,7 +47,7 @@ PR #3 / #4 はマージコミット方式で、author = `FukayaTakashi` = `merge
   * [ ] 選択肢B: 必須ステータスチェックと force push / 削除禁止のみ設定する(推奨:単独運用でも回り、合意ゲートはマージ 1 点という方針と整合するため)
   * [ ] 選択肢C: 設定しない(備考:直接 push や削除を機械的に防げない)
 
-## 未決
+## パラメーター
 
 * [ ] 1. `squash_merge_commit_message` を `PR_BODY` にするか。レビュー支援のために PR 本文へ記述量が増えているため、マージコミットメッセージが煩雑化する懸念があり、現状 `COMMIT_MESSAGES` のままが妥当ではないか
   * [ ] 選択肢A: `COMMIT_MESSAGES` のままにする(推奨:PR 本文は長く、履歴を汚すため。squash 自体を非推奨にし merge commit を推奨)

@@ -27,7 +27,7 @@ title_ja: ルートの openspec/specs に日本語版を持たせる
 - 翻訳の陳腐化を `ai-ddd verify` で検出できる状態にする。
 - 翻訳を AI 解釈に依存させない方策を決める。
 
-## 未決
+## パラメーター
 
 * [ ] 1. ルート `AGENTS.md` / `CLAUDE.md` / `README.md` も日本語版の対象に含めるか
   * [ ] 選択肢A: `README.ja.md` のみを対象にする(推奨:AGENTS/CLAUDE は AI 向けで英語が安定し、翻訳の二重管理と意味のドリフトを避けられるため)
