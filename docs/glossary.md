@@ -15,15 +15,29 @@ The glossary MUST NOT define domain proper nouns. The ubiquitous language (UL) i
 
 ## Platform Meta Terms
 
+### Representation Mapping: Requirements Engineering, USDM, and AI-DDD
+
+| Layer | Term ID | General Requirements Engineering (e.g., IPA, Reference) | USDM Reference | AI-DDD Representation |
+| :--- | :--- | :--- | :--- | :--- |
+| Request | `Request` | Stakeholder request / need ("I want ...") | Request hierarchy (upper-level Request + Reason) | `## 要求` in `docs/issues/ISS-*.md` / GitHub Issue |
+| *(Issue)* | `Issue` | Problem, defect, or change need to manage | Outside USDM (project management unit) | `docs/issues/ISS-<NNNN>-<TYPE>.md` / GitHub Issue |
+| Requirement | `Requirement` | Requirement (agreed "What" the system must satisfy) | Request elements reconstructed into OpenSpec (not synonymous with USDM Request) | `### Requirement:` (`REQ-...`) block in `spec.md` |
+| Specification | `Specification` | External specification (concrete behavior, I/O, constraints) | Specification (concrete behavior realizing a Request) | Normative SHALL/MUST behavior, conditions, and constraints in `spec.md` (internal specs belong in `design.md`) |
+| Scenario | `Scenario` | Acceptance / verification example | Outside USDM (verification example, not USDM Specification) | `#### Scenario:` (`GIVEN/WHEN/THEN`) under a Requirement in `spec.md` |
+| Design | `Design` | Design ("How" to realize requirements and specs) | Outside USDM (design phase) | `openspec/changes/*/design.md` |
+
+*Note: This table shows how concepts are represented in AI-DDD for reference, not strict equivalence or 1-to-1 correspondence. In particular, USDM's Request is not identical to OpenSpec's `Requirement`, and USDM's Specification is distinct from OpenSpec's `Scenario`.*
+
 | Term ID | Term | Definition |
 | :--- | :--- | :--- |
-| USDM | Universal Specification Describing Manner | A specification style in which every requirement is paired with testable scenarios written as GIVEN/WHEN/THEN and normative statements use SHALL/MUST. The root `openspec/specs/**/spec.md` files use this notation. |
-| Request | Request (要求) | A human's "I want ..." statement. It is the top layer of the requirement hierarchy and the origin of an issue. |
-| Issue | Issue (課題) | The current problem or gap derived from a request. It is discussed in a GitHub Issue and recorded as `docs/issues/ISS-<NNNN>-<TYPE>.md`; see [issue rules](issue-rules.md). |
-| Requirement Specification | Requirement Specification (要件・仕様) | The observable behavior contract derived from an issue. It is written as `### Requirement:` blocks with `#### Scenario:` examples and SHALL/MUST statements. |
-| Design | Design (設計) | How a requirement is realized: architecture, module layout, technical decisions, and trade-offs. It is recorded in `design.md`. |
-| Requirement | Requirement | One normative statement in a specification (`### Requirement:`). A Request (要求) is the human need; a Requirement (要件) is the specification-level contract that satisfies it. |
-| Scenario | Scenario | A testable example under a requirement (`#### Scenario:`) written with GIVEN/WHEN/THEN steps. |
+| USDM | Universal Specification Describing Manner | A requirement specification method (proposed by Yoshio Shimizu) that structures Requests, Reasons, Explanations, and Specifications using request hierarchies, specification groups, categories, and labels. GIVEN/WHEN/THEN and SHALL/MUST are not inherent USDM syntax. AI-DDD adopts USDM's idea of structuring requests into verifiable specifications, while using OpenSpec (`### Requirement:` + SHALL/MUST + `#### Scenario:`) as its concrete notation. |
+| Request | Request (要求) | A stakeholder's "I want ..." need or wish (conceptually aligned with a Request in general requirements engineering and USDM's upper-level Request). It may be unstructured or subjective and can trigger an issue. |
+| Issue | Issue (課題) | An AI-DDD operational unit for managing requests, observed defects, quality improvements, documentation work, or other change needs (outside USDM's elements). It is discussed in a GitHub Issue and recorded as `docs/issues/ISS-<NNNN>-<TYPE>.md`; see [issue rules](issue-rules.md). |
+| Requirement | Requirement (要件) | An essential condition or contract ("What") agreed upon for the system. In AI-DDD, USDM request elements are reconstructed into OpenSpec `### Requirement:` blocks with SHALL/MUST statements in `spec.md` (a representation mapping, not synonymous with USDM's Request). |
+| Specification | Specification (仕様) | Concrete observable behavior, inputs/outputs, conditions, and constraints defined at a testable granularity to satisfy a requirement. In AI-DDD, it is expressed as normative SHALL/MUST behavior and condition statements in `spec.md` (distinct from `#### Scenario:` verification examples; internal specifications are recorded in `design.md`). |
+| Requirement Specification | Requirement Specification (要件・仕様書) | The artifact that bundles requirements ("What"), external specifications (normative behavior, conditions, and constraints), and verification scenarios derived from issues. In AI-DDD, this corresponds to `openspec/specs/**/spec.md`. |
+| Scenario | Scenario (シナリオ) | A testable concrete example (`#### Scenario:`) written with GIVEN/WHEN/THEN steps to verify a requirement and its specification. It is not a USDM Specification or a normative SHALL/MUST statement, but an acceptance/test example. |
+| Design | Design (設計) | How requirements and specifications are realized ("How"): architecture, module layout, internal specifications, technical decisions, and trade-offs. It is recorded in `design.md`. |
 | Change | Change | An OpenSpec unit of work under `openspec/changes/<name>/` containing a proposal, delta specs, design, and tasks. |
 | Evidence | Evidence | The `evidence/<task-id>/` artifacts that prove a `[verify]` task result: `README.md` plus `check.sh` and `result.txt`, or `review.md`; see [change evidence](../openspec/specs/change-evidence/spec.md). |
 | Traceability | Traceability | The chain from an issue to a proposal, requirements, scenarios, test cases, tests, and implementation annotations (`ISS-` → `REQ-` → `SCN-` → `UT-`/`IT-` → `@implements`). |
