@@ -116,6 +116,9 @@ function stampCatalogFile(absTarget, absTranslation) {
   const locale = path.basename(absTranslation, ext);
   const dir = path.dirname(absTranslation);
   const loadedCfg = loadProjectConfig(absTarget);
+  if (loadedCfg.error) {
+    throw new Error(`Invalid ai-ddd.config.json: ${loadedCfg.error}`);
+  }
   const base = loadedCfg.config?.locale?.base || "en";
 
   if (locale.toLowerCase() === base.toLowerCase()) {
