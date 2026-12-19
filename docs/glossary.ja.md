@@ -10,7 +10,7 @@ AI-DDD は語彙を 2 層で管理する。
 
 | 層 | 場所 | ここに載せるもの |
 | :--- | :--- | :--- |
-| プラットフォームのメタ用語 | `docs/glossary.md`（英語マスター）と本文書 | AI-DDD プラットフォーム、OpenSpec ワークフロー、DDD の概念、プラットフォームが使うツールとエージェントに関する用語 |
+| プラットフォームのメタ用語 | `docs/glossary.md`（英語基調）と本文書 | AI-DDD プラットフォーム、OpenSpec ワークフロー、DDD の概念、プラットフォームが使うツールとエージェントに関する用語 |
 | Bounded Context のドメイン用語 | 生成プロジェクトの `docs/domain/ubiquitous-language.md`、およびリファレンス実装（[TypeScript](../examples/typescript/docs/domain/ubiquitous-language.md)、[Python](../examples/python/docs/domain/ubiquitous-language.md)、[Go](../examples/go/docs/domain/ubiquitous-language.md)、[Rust](../examples/rust/docs/domain/ubiquitous-language.md)） | 1 つの Bounded Context の中だけで意味を持つドメイン固有名詞 |
 
 用語集はドメイン固有名詞を定義してはならない。ユビキタス言語（UL）を Bounded Context のドメイン用語の唯一の正とする。ドメイン用語が必要な場合は、該当するコンテキストの UL へのリンクを辿り、ここに定義を重複させない。
