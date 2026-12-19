@@ -12,7 +12,7 @@
 
 - [x] 2.1 Replace deprecated `English master` / `英語マスター` wording in `README.md`, `AGENTS.md`, `CLAUDE.md`, and `docs/glossary.ja.md` (re-stamping `docs/glossary.ja.md`).
 - [x] 2.2 Create and stamp `README.ja.md`, `AGENTS.ja.md`, and `CLAUDE.ja.md` aligned with `docs/glossary.md` / `docs/glossary.ja.md`.
-- [ ] 2.3 Convert `docs/issue-rules.md` to English base and create stamped `docs/issue-rules.ja.md`.
+- [x] 2.3 Convert `docs/issue-rules.md` to English base and create stamped `docs/issue-rules.ja.md`.
 
 ## 3. Convert Main OpenSpec Specifications (11 Specs)
 
