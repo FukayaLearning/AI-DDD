@@ -267,12 +267,11 @@ function runShell(cmd, args, cwd) {
     const cfg = JSON.parse(fs.readFileSync(path.join(jaDir, "ai-ddd.config.json"), "utf8"));
     assert.equal(cfg.schemaVersion, 2);
     assert.equal(cfg.context.code, "BIL");
-    assert.equal(cfg.locale.master, "en");
-    assert.equal(cfg.locale.user, "ja");
+    assert.deepEqual(cfg.locale, { base: "en", supported: ["ja"] });
     const openspecCfg = fs.readFileSync(path.join(jaDir, "openspec", "config.yaml"), "utf8");
-    assert.match(openspecCfg, /Master=en, User=ja/);
+    assert.match(openspecCfg, /Base=en, Supported=ja/);
     const agentsText = fs.readFileSync(path.join(jaDir, "AGENTS.md"), "utf8");
-    assert.match(agentsText, /user locale is `ja`/);
+    assert.match(agentsText, /Base locale is `en` and supported locales are `ja`/);
     const vOut = runNodeCli(["verify", "--target", jaDir]);
     assert.match(vOut, /PASS:/);
     const tOut = runNodeCli(["trace", "--target", jaDir, "--check"]);
@@ -313,8 +312,7 @@ function runShell(cmd, args, cwd) {
     ]);
     const cfg = JSON.parse(fs.readFileSync(path.join(enDir, "ai-ddd.config.json"), "utf8"));
     assert.equal(cfg.context.code, "ORD");
-    assert.equal(cfg.locale.master, "en");
-    assert.equal(cfg.locale.user, "en");
+    assert.deepEqual(cfg.locale, { base: "en", supported: [] });
   } finally {
     fs.rmSync(enDir, { recursive: true, force: true });
   }
@@ -337,7 +335,61 @@ function runShell(cmd, args, cwd) {
   }
   assert.ok(failed, "Expected invalid locale to fail");
   assert.equal(fs.existsSync(badDir), false, "Expected no directory written on invalid locale");
-  console.log("PASS: init --locale ja, default en, and invalid locale rejection");
+  // Multiple supported locales (TypeScript full tests, others verify + trace)
+  const multiDir = makeTempDir("ai-ddd-multi-");
+  try {
+    runNodeCli(["init", "--target", multiDir, "--name", "multi", "--context", "billing", "--lang", "typescript", "--dist", "binary", "--base-locale", "en", "--supported-locales", "ja,pt-BR", "--yes"]);
+    const cfg = JSON.parse(fs.readFileSync(path.join(multiDir, "ai-ddd.config.json"), "utf8"));
+    assert.deepEqual(cfg.locale, { base: "en", supported: ["ja", "pt-BR"] });
+    assert.ok(fs.existsSync(path.join(multiDir, "docs", "domain", "ubiquitous-language.ja.md")));
+    assert.ok(fs.existsSync(path.join(multiDir, "docs", "domain", "ubiquitous-language.pt-BR.md")));
+    const i18nDir = path.join(multiDir, "src", "presentation", "i18n");
+    const files = fs.readdirSync(i18nDir);
+    for (const f of ["en.ts", "ja.ts", "pt-BR.ts"]) assert.ok(files.includes(f), `missing catalog ${f}`);
+    assert.match(runNodeCli(["verify", "--target", multiDir]), /PASS:/);
+    assert.match(runNodeCli(["trace", "--target", multiDir, "--check"]), /Generated/);
+    runShell("npm", ["run", "test:unit"], multiDir);
+    runShell("npm", ["run", "test:integration"], multiDir);
+  } finally {
+    fs.rmSync(multiDir, { recursive: true, force: true });
+  }
+
+  // Non-English base language
+  const jaBaseDir = makeTempDir("ai-ddd-jabase-");
+  try {
+    runNodeCli(["init", "--target", jaBaseDir, "--name", "jabase", "--context", "billing", "--lang", "typescript", "--dist", "binary", "--base-locale", "ja", "--supported-locales", "en", "--yes"]);
+    const cfg = JSON.parse(fs.readFileSync(path.join(jaBaseDir, "ai-ddd.config.json"), "utf8"));
+    assert.deepEqual(cfg.locale, { base: "ja", supported: ["en"] });
+    assert.ok(fs.existsSync(path.join(jaBaseDir, "docs", "domain", "ubiquitous-language.md")));
+    assert.ok(fs.existsSync(path.join(jaBaseDir, "docs", "domain", "ubiquitous-language.en.md")));
+    const files = fs.readdirSync(path.join(jaBaseDir, "src", "presentation", "i18n"));
+    for (const f of ["ja.ts", "en.ts"]) assert.ok(files.includes(f), `missing catalog ${f}`);
+    assert.match(runNodeCli(["verify", "--target", jaBaseDir]), /PASS:/);
+    runShell("npm", ["run", "test:unit"], jaBaseDir);
+    runShell("npm", ["run", "test:integration"], jaBaseDir);
+  } finally {
+    fs.rmSync(jaBaseDir, { recursive: true, force: true });
+  }
+
+  // Flag conflicts and invalid / colliding locales exit 1 without writing files
+  for (const extra of [
+    ["--locale", "ja", "--base-locale", "en"],
+    ["--locale", "ja", "--supported-locales", "fr"],
+    ["--base-locale", "invalid_locale!"],
+    ["--supported-locales", "ja,invalid!"],
+    ["--base-locale", "en", "--supported-locales", "en,ja"],
+  ]) {
+    const d = path.join(os.tmpdir(), `ai-ddd-bad-flags-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    let bad = false;
+    try {
+      runNodeCli(["init", "--target", d, "--name", "bad", "--context", "bad", "--lang", "typescript", "--dist", "library", ...extra, "--yes"]);
+    } catch {
+      bad = true;
+    }
+    assert.ok(bad, `Expected failure for ${extra.join(" ")}`);
+    assert.equal(fs.existsSync(d), false, `Expected no files for ${extra.join(" ")}`);
+  }
+  console.log("PASS: init base/supported locales, legacy --locale, non-English base, and invalid flag rejection");
 }
 
 // Generated config.yaml: rules scalars must be quoted so openspec parses them as
