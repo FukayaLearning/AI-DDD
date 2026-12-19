@@ -9,7 +9,7 @@ For the design rationale behind these choices, see [`docs/concept.md`](docs/conc
 - **1 Repository = 1 Bounded Context (platform convention)**: This is a platform convention, not a universal DDD rule. Cross-repository OpenSpec federation is documented as `T.B.D.` in `docs/domain/context-map.md`; specs live under `openspec/specs/<bounded-context>/<capability>/spec.md`. Core Domain, Generic/Supporting Subdomains, and distillation decisions are recorded in the context map; Shared Kernel is reserved for cross-context model subsets, not intra-context utility code.
 - **5-Stage `ddd-driven` Schema (v4)**: `proposal -> specs -> design -> test-plan -> tasks` with embedded Strategic DDD (`docs/domain/ubiquitous-language.md`, `docs/domain/context-map.md`), Tactical DDD model-integrity contracts (aggregate encapsulation, create/reconstitute factories, identity equality, value-object validation, domain-event lifecycle, compensation, optimistic concurrency), and design-time test planning.
 - **Module-Subdivided 4-Layer Architecture**: `domain/shared` + `domain/{entities,value_objects,services,repositories}/<aggregate>` (zero dependencies, aggregate isolation), `application/{services,ports,dtos}/<aggregate|shared>` (UseCases mapped 1-to-1 to OpenSpec `#### Scenario:` with `@implements REQ-...`), `infrastructure/{repositories/<aggregate>,gateways/<external-context>,mappers/<aggregate|external-context>,drivers/<technology>}`, `presentation/{controllers,views,i18n}/<resource|shared>` (localized Web UI), and `main` (composition root).
-- **Multi-Locale Support (`--locale`)**: English (`en`) is always the master language; when `locale.user` != `en`, translations are maintained under `i18n/<locale>/` (changes) and `<basename>.<locale>.md` (persistent docs) with SHA-256 staleness verification, and the Web UI renders localized catalogs.
+- **Base + Supported Languages (`--base-locale`, `--supported-locales`)**: A required base language (`locale.base`, any BCP 47 tag, default `en`) plus optional supported languages (`locale.supported`, default none). Base documents are authored in the base language; translations for each supported language live under `i18n/<locale>/` (changes) and `<basename>.<locale>.md` (persistent docs) with SHA-256 staleness verification. The Web UI generates a catalog for the base and every supported language, renders the base language by default, and can switch via `APP_LOCALE`.
 - **Traceability & Test Specifications**: `REQ-` / `SCN-` / `UT-` / `IT-` IDs link specs, `docs/testing/{unit,integration}/` test specifications (including a 7-category abnormal-path checklist), automated tests, and `@implements` UseCases via `ai-ddd trace`.
 - **`Result<T, E>` Error Handling**: All expected domain and infrastructure failures are returned as typed values across all 4 languages.
 - **3-Part Infrastructure Separation**:
@@ -70,7 +70,10 @@ node bin/ai-ddd.js glossary --check --target /path/to/my-context
 Supported flags for `init`:
 - `--lang`: `typescript` | `python` | `go` | `rust`
 - `--dist`: `docker` | `binary` | `library`
-- `--locale`: User-facing locale (BCP 47 tag, default: `en`)
+- `--base-locale`: Required base language (BCP 47 tag, default: `en`)
+- `--supported-locales`: Optional comma-separated supported languages (BCP 47 tags, default: none; must not contain the base language)
+- `--locale`: Legacy alias (`base=en`, `supported=[<locale>]` unless `en`); cannot be combined with `--base-locale` / `--supported-locales`
+- Config: `ai-ddd.config.json` stores `locale: { base, supported }` (legacy `{ master, user }` is converted on load)
 - `--context-code`: Short uppercase prefix for IDs (default: first 3 letters of `--context`)
 - `--tools`: Comma-separated list (default: `antigravity,claude,hermes,github-copilot`)
 - `--global-schema`: Also deploy `ddd-driven` to `${XDG_DATA_HOME:-~/.local/share}/openspec/schemas/ddd-driven`
