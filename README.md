@@ -2,6 +2,8 @@
 
 A reusable **OpenSpec × Domain-Driven Design (DDD)** workflow platform combining a custom OpenSpec schema (`ddd-driven`), a Node.js initializer and governance verifier CLI (`ai-ddd`), multi-agent role rules (`skills/ddd-workflow/SKILL.md`), and end-to-end **Ordering Bounded Context** reference examples in **TypeScript, Python, Go, and Rust**.
 
+For the design rationale behind these choices, see [`docs/concept.md`](docs/concept.md) (English) and [`docs/concept.ja.md`](docs/concept.ja.md) (Japanese). The README covers How; the concept covers Why.
+
 ## Key Architecture & Principles
 
 - **1 Repository = 1 Bounded Context (platform convention)**: This is a platform convention, not a universal DDD rule. Cross-repository OpenSpec federation is documented as `T.B.D.` in `docs/domain/context-map.md`; specs live under `openspec/specs/<bounded-context>/<capability>/spec.md`. Core Domain, Generic/Supporting Subdomains, and distillation decisions are recorded in the context map; Shared Kernel is reserved for cross-context model subsets, not intra-context utility code.
@@ -33,6 +35,7 @@ A reusable **OpenSpec × Domain-Driven Design (DDD)** workflow platform combinin
 - `skills/ddd-workflow/SKILL.md`: AI agent workflow skill deployed to Antigravity, Claude Code, Hermes Agent, and GitHub Copilot
 - `bin/ai-ddd.js`, `src/`: Zero-dependency Node.js CLI (`init`, `verify`, `trace`, `i18n stamp`, `install-schema`) and clean 4-language × 3-distribution (`docker`, `binary`, `library`) skeleton generators
 - `examples/{typescript,python,go,rust}/`: Full Ordering Bounded Context reference implementations with archived OpenSpec specs, domain docs, 4-layer source, unit/browser tests, and integration tests
+- `docs/concept.md` / `docs/concept.ja.md`: The AI-DDD concept (Why), explaining the design rationale behind the workflow and governance choices
 - `docs/glossary.md` / `docs/glossary.ja.md`: Platform meta vocabulary (English master + Japanese sibling) covering USDM, the request/issue/requirement-specification/design layers, DDD terms, and tools/agents; checked by `ai-ddd glossary --check`
 - `openspec/`: Standard `spec-driven` OpenSpec workspace managing the `AI-DDD` platform itself
 
