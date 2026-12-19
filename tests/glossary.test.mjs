@@ -240,4 +240,58 @@ function makeFixture({
   );
 }
 
+// 13. Deprecated localization phrase in active doc fails
+{
+  const dir = makeFixture({
+    master: DEFAULT_MASTER,
+    ja: `${DEFAULT_JA}\n英語マスターに対する日本語\n`,
+  });
+  try {
+    const report = verifyGlossary(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some(
+        (e) => e.includes("[Deprecated Terminology]") && e.includes("英語マスター")
+      ),
+      JSON.stringify(report.errors)
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 14. Deprecated phrase inside inline code or active spec prose
+{
+  const dir = makeFixture({ master: DEFAULT_MASTER, ja: DEFAULT_JA });
+  try {
+    fs.mkdirSync(path.join(dir, "openspec", "specs", "sample"), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "openspec", "specs", "sample", "spec.md"),
+      "Do not write `English master` in prose.\n",
+      "utf8"
+    );
+    const codeOnly = verifyGlossary(dir);
+    assert.equal(codeOnly.ok, true, JSON.stringify(codeOnly.errors));
+
+    fs.writeFileSync(
+      path.join(dir, "openspec", "specs", "sample", "spec.md"),
+      "This uses English master terminology.\n",
+      "utf8"
+    );
+    const proseHit = verifyGlossary(dir);
+    assert.equal(proseHit.ok, false);
+    assert.ok(
+      proseHit.errors.some(
+        (e) =>
+          e.includes("[Deprecated Terminology]") &&
+          e.includes("openspec/specs/sample/spec.md") &&
+          e.includes("English master")
+      ),
+      JSON.stringify(proseHit.errors)
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 console.log("PASS: glossary reference-integrity verification tests");

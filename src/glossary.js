@@ -247,6 +247,8 @@ export function verifyGlossary(targetDir) {
     verifyFileLinks(jaPath, jaRel, root, errors);
   }
 
+  checkDeprecatedLocalizationPhrases(root, errors);
+
   return {
     ok: errors.length === 0,
     skipped: false,
@@ -254,4 +256,58 @@ export function verifyGlossary(targetDir) {
     terms: { english: englishIds.size, japanese: japaneseIds.size },
     errors,
   };
+}
+
+const DEPRECATED_LOCALE_PHRASES = [
+  { label: "英語マスター", regex: /英語マスター/ },
+  { label: "English master", regex: /\bEnglish master\b/i },
+];
+
+function collectActiveDocFiles(root) {
+  const files = [];
+  for (const rel of [
+    "README.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "docs/glossary.md",
+    "docs/glossary.ja.md",
+    "docs/issue-rules.md",
+  ]) {
+    const abs = path.join(root, rel);
+    if (fs.existsSync(abs) && fs.statSync(abs).isFile()) {
+      files.push({ abs, rel });
+    }
+  }
+  const specsDir = path.join(root, "openspec", "specs");
+  if (fs.existsSync(specsDir)) {
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(full);
+        } else if (entry.name.endsWith(".md")) {
+          files.push({
+            abs: full,
+            rel: path.relative(root, full).replace(/\\/g, "/"),
+          });
+        }
+      }
+    };
+    walk(specsDir);
+  }
+  return files;
+}
+
+export function checkDeprecatedLocalizationPhrases(root, errors = []) {
+  for (const { abs, rel } of collectActiveDocFiles(root)) {
+    const content = stripCodeBlocks(fs.readFileSync(abs, "utf8"));
+    for (const phrase of DEPRECATED_LOCALE_PHRASES) {
+      if (phrase.regex.test(content)) {
+        errors.push(
+          `[Deprecated Terminology] ${rel}: contains deprecated phrase '${phrase.label}' (use 'English base' / '英語基調')`
+        );
+      }
+    }
+  }
+  return errors;
 }

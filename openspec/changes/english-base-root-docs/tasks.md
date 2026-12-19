@@ -5,7 +5,7 @@
 - [x] 1.1 Update `docs/issues/ISS-0011-CHORE.md` to record all 4 decided parameters (`[x]`), set `status: proposed` and `change: english-base-root-docs`, clean up the stale note treating `ISS-0013-CHORE` as pending, and regenerate `docs/roadmap.md` / `docs/roadmap.ja.md` via `ai-ddd roadmap --write --target .`.
 - [x] 1.2 Update `src/roadmap.js` (`loadIssueFiles`) to skip derived locale sibling files (`ISS-*.<locale>.md` / `ISS2-*.<locale>.md`) and add unit tests in `tests/roadmap.test.mjs` covering sibling skipping and valid base validation.
 - [x] 1.3 Add `verification.profile: "docs"` and `verification.docs` parsing to `src/config.js`, extend `verifyTranslations` in `src/i18n.js` to accept extra doc paths (excluding generated `docs/roadmap*.md`), and update `verifyProject` in `src/verifier.js` to run config, translations, glossary, and roadmap checks under the docs profile; add unit tests.
-- [ ] 1.4 Add deprecated localization phrase detection (`英語マスター` / `English master`) in active platform docs (`README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/glossary.md`, `docs/glossary.ja.md`, `docs/issue-rules.md`, `openspec/specs/**`) in `src/glossary.js` and add unit tests.
+- [x] 1.4 Add deprecated localization phrase detection (`英語マスター` / `English master`) in active platform docs (`README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/glossary.md`, `docs/glossary.ja.md`, `docs/issue-rules.md`, `openspec/specs/**`) in `src/glossary.js` and add unit tests.
 - [ ] 1.5 Add root `ai-ddd.config.json` with `locale: { base: "en", supported: ["ja"] }` and `verification: { profile: "docs", docs: [...] }`, and integrate `node bin/ai-ddd.js verify --target .` into the pre-review sync workflow (`.github/workflows/pre-review-sync.yml`).
 
 ## 2. Convert Root Entry & Rules Documents
