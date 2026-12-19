@@ -11,48 +11,48 @@ title_ja: 要求から要件・仕様、設計への変換手順を明文化し�
 
 # ISS-0012-CHORE: Document the conversion procedure from requirements to requirements/specs and design for reproducibility
 
-## 要求
+## Request
 
-要求仕様（USDM で書かれた仕様）から、DDD を経由して実装までどう変換されたのかを、人間が再現できる形で追いたい。
+We want to trace, in a human-reproducible way, how requirement specifications (written in USDM) are converted through DDD into implementation.
 
-## 課題
+## Issue
 
-- 要求 > 課題 > 要件・仕様 > 設計 の層を区別する仕組みがない。要求の話か実装の話かを混ぜたまま会話が進行する。
-- 要求から要件・仕様（`### Requirement: REQ-...`）への変換が暗黙で、誰がどう判断したかが記録されない。
-- 詳細設計の置き場が決まっていない。現行 `design.md` は戦術 DDD と 4 層・C1 ガバナンスの技術設計に閉じており、要件と実装の中間（詳細設計）が欠けている。
-- 変換が AI の解釈に依存しているため、別の環境や別の AI で同じ成果物が出る保証がない。
+- There is no mechanism to distinguish the layers Request > Issue > Requirement & Specification > Design. Conversations proceed while mixing request-level and implementation-level topics.
+- The conversion from Request to Requirement & Specification (`### Requirement: REQ-...`) is implicit, and who decided what and why is not recorded.
+- There is no settled place for detailed design. The current `design.md` is confined to technical design for tactical DDD, 4-layer architecture, and C1 governance, leaving a gap (detailed design) between requirements and implementation.
+- Because conversion depends on AI interpretation, there is no guarantee that another environment or another AI will produce the same artifacts.
 
-## 期待する姿
+## Expected State
 
-- 4 層のそれぞれについて、入力・出力・変換規則・人間が確認する点を明文化する。
-- 変換規則を、機械で落ちる検査に落とす（`ai-ddd verify` / `trace --check` / `[verify]` タスクの証跡 の系譜に乗せる）。
-- 詳細設計を新設するか、`design.md` の節として拡張するかを決定する。
+- Document inputs, outputs, conversion rules, and human check points for each of the 4 layers.
+- Turn conversion rules into checks that fail mechanically (in the lineage of `ai-ddd verify` / `trace --check` / `[verify]` task evidence).
+- Decide whether to create detailed design as a new artifact or extend `design.md` with a section.
 
-## 関連する決定済みの方針
+## Related Decided Policies
 
-- `ISS-0010-FEATURE` の課題ID 体系と `ISS-0005-CHORE` の用語集が前提。
-- 多言語版を持たせないことは AI 依存を意味し、再現性を損なう（`ISS-0011-CHORE`）。
+- Builds on the Issue ID system of `ISS-0010-FEATURE` and the glossary of `ISS-0005-CHORE`.
+- Not maintaining multilingual siblings implies AI dependency and hurts reproducibility (`ISS-0011-CHORE`).
 
-## パラメーター
+## Parameters
 
-* [ ] 1. 詳細設計の定義: 何を書き、何を書かないのか（現行 `design.md` との境界）
-  * [ ] 選択肢A: `design.md` に「Detailed Design」節を追加する(推奨:成果物を増やさずレビュー点を抑えられるため)
-  * [ ] 選択肢B: 新規成果物として追加する(備考:成果物グラフとレビュー点が増える)
-  * [ ] 選択肢C: `docs/design/detail/` に永続文書として置く(備考:変更とのトレースが切り離され、陳腐化しやすい)
-* [ ] 2. 要求 -> 要件・仕様 の変換を、テンプレートで決定論的にできるか、人間判断が不可避な残差はどれか
-  * [ ] 選択肢A: 完全にテンプレート化する(備考:要求の解釈・分割は決定論化できない)
-  * [ ] 選択肢B: テンプレートで型を固定し、解釈・分割の残差を proposal/specs に明示する(推奨:残差を隠さず記録できるため)
-  * [ ] 選択肢C: AI に任せる(備考:再現性が失われる)
-* [ ] 3. 概念データモデルを変換連鎖のどこに置くか（`ISS-0007-CHORE` と接続）
-  * [ ] 選択肢A: 要件・仕様の直後、設計の前に置く(推奨:実装非依存で設計を導けるため)
-  * [ ] 選択肢B: 設計の一部にする(備考:概念モデルが設計の都合に引きずられる)
-  * [ ] 選択肢C: 実装後に置く(備考:実装依存になり、概念モデルの意味が失われる)
-* [ ] 4. 変換の証跡として、どの時点で何を人間が確認したかを残すか
-  * [ ] 選択肢A: 各段階で人間承認を取る(備考:承認ゲートが増え、レビュー負荷が上がる)
-  * [ ] 選択肢B: archive PR 1 点で人間確認し、AI の変換根拠を成果物に記録する(推奨:合意ゲート 1 点の方針と整合し、変換根拠を残せるため)
-  * [ ] 選択肢C: 機械検査のみにする(備考:意味の妥当性を確認できない)
+* [ ] 1. Definition of detailed design: What to write and what not to write (boundary with current `design.md`)
+  * [ ] Option A: Add a "Detailed Design" section to `design.md` (Recommended: Keeps review points down without adding a new artifact)
+  * [ ] Option B: Add as a new artifact (Note: Increases artifact graph complexity and review points)
+  * [ ] Option C: Place as persistent documents under `docs/design/detail/` (Note: Detaches traceability from the change and tends to go stale)
+* [ ] 2. Can Request -> Requirement & Specification conversion be made deterministic with templates, and what residual requires human judgment?
+  * [ ] Option A: Fully templatize it (Note: Interpretation and splitting of requests cannot be fully deterministic)
+  * [ ] Option B: Fix the structure with templates and explicitly record interpretation/splitting residuals in proposal/specs (Recommended: Records residuals transparently instead of hiding them)
+  * [ ] Option C: Leave it to AI (Note: Loses reproducibility)
+* [ ] 3. Where in the conversion chain to place the conceptual data model (connects to `ISS-0007-CHORE`)
+  * [ ] Option A: Immediately after requirements/specs, before design (Recommended: Guides design independently of implementation)
+  * [ ] Option B: Make it part of design (Note: Conceptual model gets pulled toward design conveniences)
+  * [ ] Option C: Place it after implementation (Note: Becomes implementation-dependent and loses the purpose of a conceptual model)
+* [ ] 4. As conversion evidence, at what point and what should be recorded as human-verified?
+  * [ ] Option A: Obtain human approval at each stage (Note: Adds approval gates and increases review load)
+  * [ ] Option B: Human verifies at the single archive PR while AI conversion rationale is recorded in the artifacts (Recommended: Aligns with the single agreement gate policy while preserving conversion rationale)
+  * [ ] Option C: Rely on mechanical checks only (Note: Cannot verify semantic validity)
 
-## 出典
+## Source
 
 - Issue: https://github.com/FukayaLearning/AI-DDD/issues/12
-- 合意日: 2026-11-30
+- Agreed date: 2026-11-30

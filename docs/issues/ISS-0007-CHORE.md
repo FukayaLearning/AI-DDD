@@ -11,57 +11,57 @@ title_ja: 基本設計成果物（システム仕様書・API・画面・デー�
 
 # ISS-0007-CHORE: Add basic design artifacts
 
-## 要求
+## Request
 
-要求仕様（USDM）だけでは、第三者がこのシステムの仕様を理解できない。基本設計の必需品として、人間が読む設計書を揃えたい。
+Requirement specifications (USDM) alone do not let a third party understand this system's specification. As essential basic design deliverables, we want human-readable design documents.
 
-## 対象成果物
+## Target Artifacts
 
-- システム仕様書（第三者にこのシステムの仕様を伝えるもの）
-- API 仕様書（OpenAPI など標準形式）
-- 画面仕様書（標準化された記法がほしい）
-- 概念データモデル / 論理データモデル / 物理データモデル
-- テーブル設計書
-- 外部インターフェース仕様書
+- System specification (explaining this system's specification to a third party)
+- API specification (standard format such as OpenAPI)
+- Screen specification (with a standardized notation)
+- Conceptual data model / Logical data model / Physical data model
+- Table design document
+- External interface specification
 
-## 課題
+## Issue
 
-これらが一切存在しない。現行スキーマ `schemas/ddd-driven/` の成果物は `proposal / specs / design / test-plan / tasks` の 5 段で、`design.md` は戦術 DDD と 4 層・C1 ガバナンスの技術設計に閉じており、人間向けの基本設計書がない。
+None of these exist yet. The current `schemas/ddd-driven/` schema has 5 artifact stages — `proposal / specs / design / test-plan / tasks` — and `design.md` is confined to technical design for tactical DDD, 4-layer architecture, and C1 governance, with no human-oriented basic design documents.
 
-## 設計方針の論点: 事前作成か、実装後の生成か
+## Design Policy Discussion: Upfront Authoring vs. Post-Implementation Generation
 
-実装で確定させるもの（画面仕様書・API 仕様書）があるが、すべてではない。成果物ごとに分ける必要がある。
+Some artifacts are finalized during implementation (screen specifications, API specifications), but not all. Each artifact needs to be decided separately.
 
-| 成果物 | 実装から生成 | 事前作成 | 生成する場合のソース |
+| Artifact | Generate from implementation | Author upfront | Source if generated |
 | :-- | :-- | :-- | :-- |
-| 画面仕様書 | 有望 | - | `presentation/views/` + `presentation/i18n/` |
-| API 仕様書 | 有望 | - | `presentation/controllers/` |
-| 概念データモデル | 不向き | 本命 | ドメイン用語・集約境界からのみ導出、実装非依存 |
-| 論理データモデル | 中間 | 中間 | `domain/` の集約/VO 定義 |
-| 物理データモデル / テーブル設計書 | 有望 | - | `infrastructure/mappers/` + `drivers/` |
-| 外部インターフェース仕様書 | 有望 | 補助 | `application/ports/` + `infrastructure/gateways/` |
-| システム仕様書 | 不向き | 本命 | 要求・要件・仕様（USDM）の再構成 |
+| Screen specification | Promising | - | `presentation/views/` + `presentation/i18n/` |
+| API specification | Promising | - | `presentation/controllers/` |
+| Conceptual data model | Unsuitable | Primary | Derived solely from domain terms and aggregate boundaries; implementation-independent |
+| Logical data model | Mixed | Mixed | Aggregate/VO definitions in `domain/` |
+| Physical data model / Table design document | Promising | - | `infrastructure/mappers/` + `drivers/` |
+| External interface specification | Promising | Supplementary | `application/ports/` + `infrastructure/gateways/` |
+| System specification | Unsuitable | Primary | Reorganization of requests, requirements, and specifications (USDM) |
 
-## パラメーター
+## Parameters
 
-* [ ] 1. 上表の各行について、生成 / 事前 を確定する
-  * [ ] 選択肢A: すべて事前作成する(備考:実装で確定する成果物に無理が生じる)
-  * [ ] 選択肢B: すべて実装後生成する(備考:概念モデルとシステム仕様が実装に引きずられる)
-  * [ ] 選択肢C: ハイブリッド（概念データモデル・システム仕様は事前、API・画面・物理/テーブル・外部IFは実装後生成、論理データモデルは設計時＋実装後検証）(推奨:実装で確定するものは検証済み実物から生成し、概念・システム仕様は事前に作れるため)
-* [ ] 2. 生成する場合、どの段階で実行するか（archive 時か、明示コマンドか）
-  * [ ] 選択肢A: archive 時に自動生成する(備考:archive が重くなり、生成内容のレビューが難しくなる)
-  * [ ] 選択肢B: 明示コマンドで生成し、CI で鮮度を検査する(推奨:作成者が生成結果を確認でき、CI で陳腐化を落とせるため)
-  * [ ] 選択肢C: CI で常時生成する(備考:CI 時間が増え、生成の意図が不明確になる)
-* [ ] 3. 画面仕様書の標準記法（既存の標準があるか、独自の表形式を定義するか）
-  * [ ] 選択肢A: 既存標準に合わせる(備考:機械可読な標準が弱く、抽出元との対応が取りにくい)
-  * [ ] 選択肢B: 独自の表形式（画面ID・目的・表示項目・操作・状態・エラー・ロケール）を定義する(推奨:diff 可能で再現性が高いため)
-  * [ ] 選択肢C: スクリーンショットで記録する(備考:diff 不能で陳腐化しやすい)
-* [ ] 4. 生成物を永続文書（`docs/design/` など）として陳腐化検査の対象にするか
-  * [ ] 選択肢A: 人間レビューのみに委ねる(備考:見落としが起きうる)
-  * [ ] 選択肢B: 生成物は再生成 diff、手書きは参照整合性を検査する(推奨:生成物は決定的に検査でき、意味は人間に残せるため)
-  * [ ] 選択肢C: LLM で意味検査する(備考:非決定的で再現性を損なう)
+* [ ] 1. Decide generated vs. upfront for each row in the table above
+  * [ ] Option A: Author all artifacts upfront (Note: Strained for artifacts that are finalized during implementation)
+  * [ ] Option B: Generate all artifacts after implementation (Note: Conceptual model and system specification get pulled toward implementation details)
+  * [ ] Option C: Hybrid (conceptual data model and system specification upfront; API, screen, physical/table, and external IF generated post-implementation; logical data model at design time + post-implementation verification) (Recommended: Artifacts finalized in code are generated from verified implementations, while conceptual/system specs can be written upfront)
+* [ ] 2. If generated, at which stage to run generation (at archive time or via an explicit command)
+  * [ ] Option A: Auto-generate at archive time (Note: Makes archive heavier and harder to review generated output)
+  * [ ] Option B: Generate via an explicit command and check freshness in CI (Recommended: Authors can review generated output, and CI catches staleness)
+  * [ ] Option C: Always generate in CI (Note: Increases CI time and obscures generation intent)
+* [ ] 3. Standard notation for screen specifications (existing standard vs. custom tabular format)
+  * [ ] Option A: Follow an existing standard (Note: Weak machine-readable standards, making traceability to source harder)
+  * [ ] Option B: Define a custom tabular format (Screen ID, Purpose, Displayed Items, Actions, States, Errors, Locale) (Recommended: Diffable and highly reproducible)
+  * [ ] Option C: Record with screenshots (Note: Not diffable and prone to going stale)
+* [ ] 4. Whether to treat generated artifacts as persistent documents (e.g., `docs/design/`) subject to staleness checks
+  * [ ] Option A: Rely on human review only (Note: Things can be missed)
+  * [ ] Option B: Check regeneration diff for generated artifacts and referential integrity for handwritten ones (Recommended: Generated artifacts can be checked deterministically while leaving meaning to humans)
+  * [ ] Option C: Check semantics with an LLM (Note: Non-deterministic and hurts reproducibility)
 
-## 出典
+## Source
 
 - Issue: https://github.com/FukayaLearning/AI-DDD/issues/7
-- 合意日: 2026-11-30
+- Agreed date: 2026-11-30

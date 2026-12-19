@@ -11,31 +11,31 @@ title_ja: ルート docs/glossary.md にプロジェクト用語集を新設す�
 
 # ISS-0005-CHORE: Project glossary at docs/glossary.md
 
-## 要求
+## Request
 
-プロジェクト固有用語（USDM など）を一箇所から確認できるようにしたい。AI との会話で同じ用語確認の往復を繰り返したくない。
+We want a single place to look up project-specific terminology (such as USDM) so we do not have to repeat the same terminology clarification back-and-forth in conversations with AI.
 
-## 課題
+## Issue
 
-- ルートの `openspec/specs/**/spec.md` で使われている `### Requirement: REQ-...` + `#### Scenario:` GIVEN/WHEN/THEN + SHALL/MUST という記法は、会話では USDM と呼ばれるが、リポジトリのどこにも定義がない。
-- `docs/` 直下に用語集がない。
-- `examples/*/docs/domain/ubiquitous-language.md` は境界づけられたコンテキスト内のドメイン用語集であり、USDM のようなプロジェクトのメタ用語を集める場所とは別物である。この 2 層の関係が明示されていない。
+- The notation used in the root `openspec/specs/**/spec.md` — `### Requirement: REQ-...` + `#### Scenario:` GIVEN/WHEN/THEN + SHALL/MUST — is called USDM in conversation, but it is not defined anywhere in the repository.
+- There is no glossary directly under `docs/`.
+- `examples/*/docs/domain/ubiquitous-language.md` is a domain glossary inside a Bounded Context, separate from where project meta terms like USDM belong. The relationship between these two layers is not stated explicitly.
 
-## 期待する姿
+## Expected State
 
-- `docs/glossary.md`（英語マスター）と `docs/glossary.ja.md`（日本語版）を新設する。
-- メタ用語層（本リポジトリ固有）と BC ドメイン用語層（`docs/domain/ubiquitous-language.md`）の 2 層が存在することを明示し、どちらに何を載せるかを定義する。
-- 最低限 USDM、要求／課題／要件・仕様／設計 の 4 層用語を収録する。
+- Create `docs/glossary.md` (English base) and `docs/glossary.ja.md` (Japanese sibling).
+- Explicitly state that two layers exist — the platform meta vocabulary layer (specific to this repository) and the BC domain vocabulary layer (`docs/domain/ubiquitous-language.md`) — and define what belongs in each.
+- Include at least USDM and the four layer terms: Request / Issue / Requirement & Specification / Design.
 
-## パラメーター
+## Parameters
 
-GitHub Issue #5 の本文で人間が決定済み。
+Decided by a human in the body of GitHub Issue #5.
 
-* [x] 1. 収録範囲: メタ用語 + DDD 戦術用語 + ツール名を節分けし、ドメイン固有名詞は除外する（選択肢C）
-* [x] 2. `docs/domain/ubiquitous-language.md` との重複防止: glossary にドメイン語を載せず、UL を BC ドメイン用語の唯一の正とする（選択肢A）
-* [x] 3. 用語の陳腐化検査: リンク・用語ID・必須用語・翻訳ハッシュの参照整合性のみ機械検査し、意味の妥当性は人間レビューに委ねる（選択肢B）
+* [x] 1. Scope of entries: Organize into sections for meta terms + DDD tactical terms + tool names, excluding domain proper nouns (Option C)
+* [x] 2. Avoiding duplication with `docs/domain/ubiquitous-language.md`: Do not put domain terms in the glossary; treat UL as the single source of truth for BC domain terms (Option A)
+* [x] 3. Staleness checks for terms: Mechanically check only referential integrity of links, term IDs, required terms, and translation hashes, leaving semantic validity to human review (Option B)
 
-## 出典
+## Source
 
 - Issue: https://github.com/FukayaLearning/AI-DDD/issues/5
-- 合意日: 2026-11-30
+- Agreed date: 2026-11-30
