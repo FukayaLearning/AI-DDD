@@ -29,6 +29,7 @@ See `proposal.md` (Why) for motivation. Currently, localization assumes a single
 
 ### 1. Configuration shape and normalization (`src/config.js`)
 
+- Validate BCP 47 tags via `Intl.getCanonicalLocales()` as the primary check (with an ASCII safe-character guard `/^[A-Za-z0-9-]+$/`), so valid BCP 47 extension tags (e.g., `en-US-u-ca-gregory`, `de-DE-u-co-phonebk`, `en-x-private`) are accepted while malformed tags or invalid characters are rejected.
 - Add `parseSupportedLocales(input, baseLocale)`:
   - Accepts a CSV string or array of strings, trims entries, drops empty entries, canonicalizes each tag via `normalizeLocale`, deduplicates case-insensitively while preserving order.
   - Rejects any invalid BCP 47 tag and rejects any tag matching canonical `baseLocale` (case-insensitive) with a clear error message. Rejects an explicitly empty `--base-locale` / `--locale` value instead of silently defaulting to `en` (only an omitted flag defaults).
@@ -43,10 +44,12 @@ See `proposal.md` (Why) for motivation. Currently, localization assumes a single
     "supported": ["<canonical-bcp47>", "..."]
   }
   ```
-- `loadProjectConfig` reads both `{ base, supported }` and legacy `{ master, user }`:
-  - If `raw.locale?.base` is present, normalize `base` and `supported` (default `[]`).
-  - Otherwise fall back to `master = raw.locale?.master || "en"` and `user = raw.locale?.user || master`, mapping to `{ base: master, supported: user !== master ? [user] : [] }`.
-  - **Alternative rejected**: Breaking legacy `{ master, user }` configs on read. Rejected because existing generated projects and pre-migration examples would fail `ai-ddd verify`.
+- `loadProjectConfig` reads both `{ base, supported }` and legacy `{ master, user }` strictly:
+  - When `raw.locale === undefined`, default to `{ base: "en", supported: [] }`.
+  - Otherwise require a plain non-array object.
+  - Restrict legacy `{ master, user }` fallback strictly to objects that actually have own key `master` or `user` (and neither `base` nor `supported`).
+  - Reject mixed new + legacy keys, unknown keys, empty `{}` objects, non-array `locale.supported`, non-string entries in `locale.supported`, and empty/non-string `master`/`user` values with clear errors instead of silently falling back.
+  - **Alternative rejected**: Falling back to legacy `{ master, user }` whenever `base` is missing or `supported` is not an array. Rejected because malformed new configs such as `{ supported: "ja" }` would silently become `{ base: "en", supported: [] }`.
 
 ### 2. CLI flags and interactive prompts (`src/cli.js`)
 

@@ -23,6 +23,16 @@
 - **WHEN** `ai-ddd verify --target <dir>` を実行する
 - **THEN** 設定は内部的に `base: "en"`、`supported: ["ja"]` として扱われ、検査が継続する
 
+#### Scenario: BCP 47 extension tags are accepted
+- **GIVEN** `en-US-u-ca-gregory` や `de-DE-u-co-phonebk` のような有効な BCP 47 拡張タグ
+- **WHEN** `ai-ddd init` または `ai-ddd verify` がロケールを検証する
+- **THEN** `Intl.getCanonicalLocales()` により受理・正規化される
+
+#### Scenario: Malformed new locale configuration is rejected
+- **GIVEN** `ai-ddd.config.json` に不正な新形式 `locale`（例: `{ "supported": "ja" }`、非オブジェクトの `locale`、空の `{}`、または `base` と `master` の混在）が記録されている
+- **WHEN** `ai-ddd verify --target <dir>` を実行する
+- **THEN** 旧形式 `{ master, user }` へフォールバックせず、終了コード 1 で失敗して不正な設定を報告する
+
 ### Requirement: Translated artifacts alongside base-language documents
 `locale.supported` に 1 つ以上の言語が含まれる場合、ワークフローは基調言語（`locale.base`）の基調文書を先に作成し、全サポート言語の翻訳ファイルを作成 MUST する。変更内成果物（`proposal`・`specs`・`design`・`test-plan`）は変更ディレクトリ内の `i18n/<locale>/` に同じ相対パスで、永続文書（メイン仕様・`docs/domain/`・試験仕様書）は同じディレクトリに `<basename>.<locale>.md` として置く。翻訳は ID・識別子・GIVEN/WHEN/THEN 構造を基調文書と一致させ MUST する。基調言語自身を派生先として置いてはならない（MUST NOT）。
 
