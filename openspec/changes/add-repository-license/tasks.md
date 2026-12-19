@@ -20,7 +20,7 @@
 
 ## 4. Integration
 
-- [ ] 4.1 [verify] `openspec validate add-repository-license --strict`、`node bin/ai-ddd.js roadmap --check --target .`、`node bin/ai-ddd.js glossary --check --target .`、`npm run verify:examples`、`npm test`（ローカルに example 実行ランタイムが不足する場合は Node 単体テスト群を実行し不足環境と CI 補完を明記）、および `node bin/ai-ddd.js evidence --check --change add-repository-license` を実行し、`evidence/4.1/` に `README.md`・`check.sh`・`result.txt` を作成する
+- [x] 4.1 [verify] `openspec validate add-repository-license --strict`、`node bin/ai-ddd.js roadmap --check --target .`、`node bin/ai-ddd.js glossary --check --target .`、`npm run verify:examples`、`npm test`（ローカルに example 実行ランタイムが不足する場合は Node 単体テスト群を実行し不足環境と CI 補完を明記）、および `node bin/ai-ddd.js evidence --check --change add-repository-license` を実行し、`evidence/4.1/` に `README.md`・`check.sh`・`result.txt` を作成する
 
 ## Workflow follow-up
 
