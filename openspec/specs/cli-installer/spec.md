@@ -95,12 +95,12 @@ The CLI SHALL provide `ai-ddd evidence --check [--change <name>] [--target <dir>
 - **THEN** the archived change is ignored and does not cause a failure
 
 ### Requirement: Distributed copy drift detection
-プラットフォームの検証（`npm run verify:examples`）は、各リファレンスサンプルに配置された `ddd-driven` スキーマ・テンプレートおよび各 AI ツール向け `ddd-workflow` スキルが、ルートの原本と内容一致することを検査し、差分があれば失敗 MUST する。
+Platform verification (`npm run verify:examples`) MUST check that the `ddd-driven` schema/templates and per-AI-tool `ddd-workflow` skills distributed into each reference example match the root originals verbatim, failing if any drift exists.
 
 #### Scenario: Example schema diverges from the root schema
-- **GIVEN** `examples/go/openspec/schemas/ddd-driven/templates/tasks.md` がルートの `schemas/ddd-driven/templates/tasks.md` と異なる
-- **WHEN** `npm run verify:examples` を実行する
-- **THEN** コマンドは非ゼロで終了し、差分のあるファイルと原本のパスを報告する
+- **GIVEN** `examples/go/openspec/schemas/ddd-driven/templates/tasks.md` differs from root `schemas/ddd-driven/templates/tasks.md`
+- **WHEN** `npm run verify:examples` runs
+- **THEN** the command exits non-zero and reports the drifted file and original path
 
 ### Requirement: Generated configuration rules are YAML-safe strings
 `ai-ddd init` SHALL emit every scalar under `rules` in the generated `openspec/config.yaml` as a YAML-safe quoted string, so that rule text containing `: `, `#`, or other indicator characters is parsed as a string element rather than a mapping or comment. The generated `rules.tasks` SHALL therefore be readable by the `openspec` CLI as an array of strings.
@@ -129,56 +129,56 @@ The CLI SHALL provide `ai-ddd evidence --check [--change <name>] [--target <dir>
 - **THEN** it documents the `[verify]` tag, the `evidence/<task-id>/` layout, committing evidence with the task, and the `ai-ddd evidence --check` command
 
 ### Requirement: Roadmap generation and verification command
-CLI は `ai-ddd roadmap --write --target <dir>` で `docs/issues/` から `docs/roadmap.md` と `docs/roadmap.ja.md` を生成 SHALL する。`ai-ddd roadmap --check --target <dir>` は roadmap と課題ファイルの整合を検査し、違反があれば終了コード 1 で失敗 SHALL する。`--json` 指定時は結果を JSON で標準出力に出力 SHALL する。`docs/issues/` が存在しない場合は検査をスキップ SHALL する。
+The CLI SHALL generate `docs/roadmap.md` and `docs/roadmap.ja.md` from `docs/issues/` via `ai-ddd roadmap --write --target <dir>`. `ai-ddd roadmap --check --target <dir>` SHALL check consistency between the roadmap and issue files and fail with exit code 1 on any violation. `--json` SHALL output the result as JSON to stdout. Projects without `docs/issues/` SHALL be skipped.
 
 #### Scenario: Roadmap is generated
-- **GIVEN** `docs/issues/` に合意済み課題ファイルがある
-- **WHEN** `ai-ddd roadmap --write --target <dir>` を実行する
-- **THEN** `docs/roadmap.md` と `docs/roadmap.ja.md` が生成され、コマンドは終了コード 0 で終了する
+- **GIVEN** `docs/issues/` contains agreed issue files
+- **WHEN** `ai-ddd roadmap --write --target <dir>` runs
+- **THEN** `docs/roadmap.md` and `docs/roadmap.ja.md` are generated and the command exits with code 0
 
 #### Scenario: Inconsistent roadmap fails the check
-- **GIVEN** `docs/issues/` に重複した課題ID がある
-- **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、重複した ID を報告する
+- **GIVEN** `docs/issues/` contains duplicate issue IDs
+- **WHEN** `ai-ddd roadmap --check --target <dir>` runs
+- **THEN** the command fails with exit code 1 and reports the duplicate ID
 
 #### Scenario: Missing roadmap directory is skipped
-- **GIVEN** `docs/issues/` を持たないプロジェクト
-- **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
-- **THEN** コマンドは終了コード 0 で終了し、検査をスキップする
+- **GIVEN** a project without `docs/issues/`
+- **WHEN** `ai-ddd roadmap --check --target <dir>` runs
+- **THEN** the command exits with code 0 and skips the check
 
 ### Requirement: Base branch sync check for the roadmap command
-`ai-ddd roadmap --check --target <dir> --base <ref>` は、現在のブランチが `<ref>` を含まない場合に終了コード 1 で失敗 SHALL する。`--base` が指定されない場合は既存の roadmap 検査のみを実行 SHALL する。対象が Git 管理下でない場合は base 検査をスキップ SHALL する。
+`ai-ddd roadmap --check --target <dir> --base <ref>` SHALL fail with exit code 1 if the current branch does not contain `<ref>`. When `--base` is omitted, only existing roadmap checks SHALL run. When the target is not under Git control, the base check SHALL be skipped.
 
 #### Scenario: Branch behind the base fails
-- **GIVEN** `feat/example` ブランチが `origin/master` の最新コミットを含んでいない
-- **WHEN** `ai-ddd roadmap --check --target <dir> --base origin/master` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、base ブランチの取り込みが必要であることを報告する
+- **GIVEN** branch `feat/example` does not contain the latest commit of `origin/master`
+- **WHEN** `ai-ddd roadmap --check --target <dir> --base origin/master` runs
+- **THEN** the command fails with exit code 1 and reports that the base branch must be merged
 
 #### Scenario: Up-to-date branch passes
-- **GIVEN** `feat/example` ブランチが `origin/master` を含む
-- **WHEN** `ai-ddd roadmap --check --target <dir> --base origin/master` を実行する
-- **THEN** コマンドは roadmap 検査を実行し、違反がなければ終了コード 0 で終了する
+- **GIVEN** branch `feat/example` contains `origin/master`
+- **WHEN** `ai-ddd roadmap --check --target <dir> --base origin/master` runs
+- **THEN** the command runs roadmap checks and exits with code 0 when no violations exist
 
 #### Scenario: Non-Git target skips the base check
-- **GIVEN** Git 管理下でないターゲットディレクトリ
-- **WHEN** `ai-ddd roadmap --check --target <dir> --base origin/master` を実行する
-- **THEN** base 検査はスキップされ、roadmap 検査の結果のみで終了する
+- **GIVEN** a target directory not under Git control
+- **WHEN** `ai-ddd roadmap --check --target <dir> --base origin/master` runs
+- **THEN** the base check is skipped and the command exits based solely on the roadmap check
 
 ### Requirement: Glossary reference-integrity verification command
 
-CLI は `ai-ddd glossary --check [--target <dir>] [--json]` を提供 SHALL する。英語版・日本語版の存在、翻訳ヘッダの有無と陳腐化、相対リンクの解決、用語ID の一致、必須用語の存在を検査し、違反があれば終了コード 1 で失敗 MUST する。`docs/glossary.md` を持たないプロジェクトでは終了コード 0 でスキップ SHALL する。`--json` は結果を JSON で標準出力に出力 SHALL する。
+The CLI SHALL provide `ai-ddd glossary --check [--target <dir>] [--json]`. It MUST verify the presence of English and Japanese glossaries, presence and freshness of the translation header, resolution of relative links, parity of term IDs, and presence of required terms, failing with exit code 1 on any violation. Projects without `docs/glossary.md` SHALL be skipped with exit code 0. `--json` SHALL emit the result as JSON to stdout.
 
 #### Scenario: Valid glossary passes
-- **GIVEN** `docs/glossary.md` と `docs/glossary.ja.md` が整合している
-- **WHEN** `ai-ddd glossary --check --target <dir>` を実行する
-- **THEN** コマンドは終了コード 0 で終了し、検査した用語数を報告する
+- **GIVEN** `docs/glossary.md` and `docs/glossary.ja.md` are consistent
+- **WHEN** `ai-ddd glossary --check --target <dir>` runs
+- **THEN** the command exits with code 0 and reports the number of checked terms
 
 #### Scenario: Project without glossary is skipped
-- **GIVEN** `docs/glossary.md` を持たない生成プロジェクト
-- **WHEN** `ai-ddd glossary --check --target <dir>` を実行する
-- **THEN** コマンドは終了コード 0 で終了し、検査をスキップする
+- **GIVEN** a generated project without `docs/glossary.md`
+- **WHEN** `ai-ddd glossary --check --target <dir>` runs
+- **THEN** the command exits with code 0 and skips the check
 
 #### Scenario: JSON output reports violations
-- **GIVEN** 用語ID が英語版と日本語版で一致しない
-- **WHEN** `ai-ddd glossary --check --target <dir> --json` を実行する
-- **THEN** 標準出力に `ok: false` と違反の配列を含む JSON が出力され、終了コードは 1 になる
+- **GIVEN** term IDs differ between the English and Japanese glossaries
+- **WHEN** `ai-ddd glossary --check --target <dir> --json` runs
+- **THEN** JSON with `ok: false` and a violations array is printed to stdout and exit code is 1

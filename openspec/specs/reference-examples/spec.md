@@ -65,43 +65,43 @@ Each example SHALL test its HTML SSR Web UI by launching the real HTTP presentat
 - **THEN** rendered DOM elements display the expected order state, totals, disabled/enabled action controls, and error banners, covering 100% of Presentation branches
 
 ### Requirement: Examples demonstrate module layout and traceability
-各リファレンスサンプルは Ordering Bounded Context を戦術的パターン別×集約細分化構造（`domain/shared`・`domain/entities/order`・`domain/value_objects/{shared,order}`・`domain/repositories/order`・`application/{services,ports,dtos}/{order,shared}`・`infrastructure/repositories/order`・`infrastructure/gateways/{inventory,payment}`・`infrastructure/mappers/{order,inventory,payment}`・`infrastructure/drivers/{kv,http}`・`presentation/{controllers,views,i18n}`）で実装し、仕様見出し・試験仕様書・テスト名・ユースケース実装に ID を付与 SHALL する。`ai-ddd verify` と `ai-ddd trace --check` が成功 MUST する。
+Each reference example SHALL implement the Ordering Bounded Context using the tactical-pattern × aggregate layout (`domain/shared`, `domain/entities/order`, `domain/value_objects/{shared,order}`, `domain/repositories/order`, `application/{services,ports,dtos}/{order,shared}`, `infrastructure/repositories/order`, `infrastructure/gateways/{inventory,payment}`, `infrastructure/mappers/{order,inventory,payment}`, `infrastructure/drivers/{kv,http}`, `presentation/{controllers,views,i18n}`), assigning IDs to spec headings, test specs, test names, and UseCase implementations. `ai-ddd verify` and `ai-ddd trace --check` MUST pass.
 
 #### Scenario: Traceability matrix is complete for every example
-- **GIVEN** `examples/{typescript,python,go,rust}/` の各サンプル
-- **WHEN** `ai-ddd trace --target <example> --check` および `ai-ddd verify --target <example>` を実行する
-- **THEN** 全 `REQ` と `SCN` に戦術的パターン別フォルダ配下の実装・単体テスト・結合テストが対応し、構造違反ゼロで終了コード 0 で終了する
+- **GIVEN** each example under `examples/{typescript,python,go,rust}/`
+- **WHEN** `ai-ddd trace --target <example> --check` and `ai-ddd verify --target <example>` run
+- **THEN** every `REQ` and `SCN` maps to implementation, unit tests, and integration tests under the tactical-pattern folders, exiting with code 0 and zero structure violations
 
 ### Requirement: Examples provide test specifications and abnormal-path integration tests
-各サンプルは `docs/testing/integration/order-management.md` と層別の単体テスト仕様書を持ち、結合テストは正常系に加え、入力不正、不正状態遷移、在庫不足、決済拒否、外部サービスのタイムアウト・利用不可、永続化障害、対象未存在を配布形態の実行物に対して検証 SHALL する。
+Each example SHALL provide `docs/testing/integration/order-management.md` and per-layer unit test specs. Integration tests SHALL verify normal paths plus invalid inputs, invalid state transitions, insufficient stock, payment declined, external service timeout/unavailable, persistence failures, and missing targets against the distributed executable.
 
 #### Scenario: Payment declined in integration test
-- **GIVEN** 決済スタブが拒否応答を返すよう構成されたサンプルの結合テスト
-- **WHEN** 下書き注文の確定を Web UI 経由で実行する
-- **THEN** 応答画面に決済拒否のエラーが表示され、永続化された注文の状態が `Draft` のままであることが検証される
+- **GIVEN** an example integration test configured with a payment stub returning decline
+- **WHEN** confirming a draft order via the Web UI
+- **THEN** the response page displays a payment-declined error and the persisted order remains `Draft`
 
 #### Scenario: Storage failure in integration test
-- **GIVEN** 注文データ保存先が書き込み不可に構成されたサンプルの結合テスト
-- **WHEN** 有効な注文を作成する
-- **THEN** 応答画面に永続化エラーが表示され、注文データファイルが作成されないことが検証される
+- **GIVEN** an example integration test where order storage is configured unwritable
+- **WHEN** creating a valid order
+- **THEN** the response page displays a persistence error and no order data file is created
 
 ### Requirement: Examples demonstrate Japanese localization
-各サンプルは `locale: { base: "en", supported: ["ja"] }` で構成され、変更・メイン仕様・`docs/domain/`・試験仕様書の日本語派生翻訳（`i18n/ja/` および `.ja.md`）を持ち SHALL する。さらに `en` 基調カタログのハッシュを追跡するスタンプ済み `presentation/i18n/translations.lock.json` を保持し、`ai-ddd verify` を通 MUST する。Web UI は既定で基調言語 `en` を表示し、実行時切替（`APP_LOCALE=ja`）で `ja` を表示 MUST する。ブラウザテストおよび結合テストは `en`（既定）と `ja`（サポート言語）の両ロケールで描画を検証 MUST する。
+Each example SHALL be configured with `locale: { base: "en", supported: ["ja"] }` and maintain Japanese derived translations (`i18n/ja/` and `.ja.md`) for changes, main specs, `docs/domain/`, and test specs. Each example MUST also maintain a stamped `presentation/i18n/translations.lock.json` tracking the `en` base catalog hash and pass `ai-ddd verify`. The Web UI MUST render base locale `en` by default and switch to `ja` via `APP_LOCALE=ja`. Both browser and integration tests MUST verify rendering in both `en` (default) and `ja` (supported).
 
 #### Scenario: Browser test verifies both locales
-- **GIVEN** モック UseCase を注入して起動したサンプルの Web UI
-- **WHEN** ヘッドレスブラウザで `en`（基調言語）と `ja`（サポート言語）それぞれのカタログで注文作成画面を表示する
-- **THEN** 各ロケールのカタログ文言と HTML 言語属性が表示されることを検証する
+- **GIVEN** an example Web UI started with mocked UseCases
+- **WHEN** headless Chromium renders the order creation page using both `en` (base) and `ja` (supported) catalogs
+- **THEN** each locale's catalog strings and HTML `lang` attribute are verified
 
 #### Scenario: Integration test verifies default base locale and supported switch
-- **GIVEN** `locale: { base: "en", supported: ["ja"] }` で構成された各リファレンスサンプルの実行物
-- **WHEN** 既定設定（環境変数未指定）と `APP_LOCALE=ja` 指定のそれぞれでトップ画面を表示する
-- **THEN** 既定では `<html lang="en">` と英語文言、`APP_LOCALE=ja` 指定時は `<html lang="ja">` と日本語文言が表示される
+- **GIVEN** each example executable configured with `locale: { base: "en", supported: ["ja"] }`
+- **WHEN** the top page is rendered with defaults (no env var) and with `APP_LOCALE=ja`
+- **THEN** default renders `<html lang="en">` with English text and `APP_LOCALE=ja` renders `<html lang="ja">` with Japanese text
 
 #### Scenario: Reference examples maintain Web UI catalog hash lock
-- **GIVEN** `examples/{typescript,python,go,rust}/` の各リファレンスサンプル
-- **WHEN** `ai-ddd verify --target examples/<lang>` を実行する
-- **THEN** 各サンプルに `presentation/i18n/translations.lock.json` が存在し、`en` カタログと一致する `ja` の SHA-256 ハッシュが記録されて検証が成功する
+- **GIVEN** each reference example under `examples/{typescript,python,go,rust}/`
+- **WHEN** `ai-ddd verify --target examples/<lang>` runs
+- **THEN** `presentation/i18n/translations.lock.json` exists with a `ja` SHA-256 hash matching the `en` catalog and verification succeeds
 
 ### Requirement: Examples demonstrate schema-compliant archives and language consistency
 Each example SHALL include archived change artifacts that conform to the current `ddd-driven` schema version, and its ubiquitous language, specifications, code identifiers, and tests SHALL use the same domain terms. Specifications SHALL describe observable domain behavior without internal class names, error codes, framework names, or SQL/HTTP details.

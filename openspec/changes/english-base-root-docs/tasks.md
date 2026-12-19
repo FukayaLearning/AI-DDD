@@ -18,7 +18,7 @@
 
 - [x] 3.1 Convert `openspec/specs/{change-evidence,pre-review-sync,issue-roadmap,project-glossary}/spec.md` to English base and create stamped `spec.ja.md` siblings.
 - [x] 3.2 Convert `openspec/specs/{localization,source-structure,traceability,test-specification}/spec.md` to English base and create stamped `spec.ja.md` siblings.
-- [ ] 3.3 Convert `openspec/specs/{cli-installer,ddd-schema,reference-examples}/spec.md` to English base and create stamped `spec.ja.md` siblings.
+- [x] 3.3 Convert `openspec/specs/{cli-installer,ddd-schema,reference-examples}/spec.md` to English base and create stamped `spec.ja.md` siblings.
 
 ## 4. Batch-Convert Existing `docs/issues/ISS-*.md` (21 Files)
 

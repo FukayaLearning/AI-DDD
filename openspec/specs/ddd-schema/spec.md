@@ -48,48 +48,48 @@ The repository root and `ai-ddd init` generated projects SHALL provide an `AGENT
 - **THEN** the agent routes the request through the matching OpenSpec skill workflow and performs direct file edits without OpenSpec only upon an explicit user opt-out instruction
 
 ### Requirement: Five-stage DDD-enriched OpenSpec schema with test planning
-`ddd-driven` スキーマは `proposal`、`specs`、`design`、`test-plan`、`tasks` の 5 段階成果物グラフを定義 SHALL する。`test-plan` は `specs` と `design` に依存し、`tasks` は `specs`・`design`・`test-plan` に依存 MUST する。DDD の戦略・戦術要件と試験計画要件を成果物の instruction とテンプレートに組み込む。`design` instruction とテンプレートは、集約のカプセル化、Factory の新規生成と再構築の分離、Entity の同一性比較、値オブジェクトの不変性と自己検証、ドメインイベントのライフサイクル、および集約をまたぐ整合性の結果整合方針を必須項目として含め MUST する。
+The `ddd-driven` schema SHALL define a 5-stage artifact graph: `proposal`, `specs`, `design`, `test-plan`, and `tasks`. `test-plan` MUST depend on `specs` and `design`, and `tasks` MUST depend on `specs`, `design`, and `test-plan`. Strategic/tactical DDD and test planning requirements are embedded into artifact instructions and templates. The `design` instruction and template MUST require documenting aggregate encapsulation, Factory create vs. reconstitute separation, Entity identity equality, Value Object immutability and self-validation, domain-event lifecycle, and eventual consistency strategy across aggregates.
 
 #### Scenario: Schema validates cleanly with OpenSpec CLI
-- **GIVEN** `schemas/ddd-driven/` またはターゲットリポジトリの `openspec/schemas/ddd-driven/` にあるスキーマ
-- **WHEN** `openspec schema validate ddd-driven` を実行する
-- **THEN** OpenSpec はスキーマと 5 つのテンプレート（`proposal.md`、`spec.md`、`design.md`、`test-plan.md`、`tasks.md`）を有効と報告する
+- **GIVEN** the schema in `schemas/ddd-driven/` or a target repository's `openspec/schemas/ddd-driven/`
+- **WHEN** `openspec schema validate ddd-driven` runs
+- **THEN** OpenSpec reports the schema and all 5 templates (`proposal.md`, `spec.md`, `design.md`, `test-plan.md`, `tasks.md`) as valid
 
 #### Scenario: Artifact dependency order includes test planning
-- **GIVEN** `ddd-driven` で作成した新規変更
-- **WHEN** `openspec status --change <name> --json` を実行する
-- **THEN** `test-plan` の依存は `specs` と `design`、`tasks` の依存は `specs`・`design`・`test-plan` として報告される
+- **GIVEN** a new change created with `ddd-driven`
+- **WHEN** `openspec status --change <name> --json` runs
+- **THEN** `test-plan` depends on `specs` and `design`, and `tasks` depends on `specs`, `design`, and `test-plan`
 
 #### Scenario: Design template demands tactical model integrity
-- **GIVEN** `ddd-driven` の `design.md` テンプレートと instruction
-- **WHEN** 新しい変更の設計を作成する
-- **THEN** 集約の境界とカプセル化、Factory の生成/再構築分離、Entity 同一性、値オブジェクトの自己検証、イベントの発行・クリア、および補償/結果整合の方針を記述する欄が存在する
+- **GIVEN** the `ddd-driven` `design.md` template and instruction
+- **WHEN** authoring a new change design
+- **THEN** fields exist for aggregate boundaries and encapsulation, Factory create/reconstitute separation, Entity identity, Value Object self-validation, event dispatch/clearing, and compensation/eventual consistency policy
 
 ### Requirement: Schema versioning
-`ddd-driven` スキーマは互換性のない成果物グラフ・テンプレート変更のたびにバージョン番号を増分 SHALL し、本変更でバージョン `4` とする。`ai-ddd verify` はターゲットに配置されたスキーマのバージョンが CLI 同梱版より古い場合に警告 SHALL する。
+The `ddd-driven` schema SHALL increment its version number on incompatible artifact-graph or template changes (currently version `4`). `ai-ddd verify` SHALL emit a warning when a target project's deployed schema version is older than the CLI's bundled version.
 
 #### Scenario: Outdated schema copy in a target project
-- **GIVEN** スキーマ `version: 3` 以下が配置されたターゲットプロジェクト
-- **WHEN** CLI 同梱スキーマが `version: 4` の `ai-ddd verify --target <dir>` を実行する
-- **THEN** 古いスキーマバージョンと `ai-ddd install-schema` による更新方法が警告として出力される
+- **GIVEN** a target project with schema `version: 3` or lower
+- **WHEN** `ai-ddd verify --target <dir>` runs with bundled schema `version: 4`
+- **THEN** a warning reports the outdated schema version and how to update via `ai-ddd install-schema`
 
 ### Requirement: Language, structure, and traceability conventions in templates
-`ddd-driven` のテンプレートと `ddd-workflow` スキルは、基調言語（`locale.base`）文書＋サポート言語（`locale.supported`）派生翻訳の作成規約、4 層の戦術的パターン別×集約サブフォルダ細分化規約（`domain/{entities,value_objects,services,repositories,shared}`、`application/{services,ports,dtos}`、`infrastructure/{repositories,gateways,mappers,drivers}`、`presentation/{controllers,views,i18n}`）、および `REQ`/`SCN`/`UT`/`IT` の ID 記法を明示 SHALL する。さらに、`OrderLine` のような集約内部要素を Entity と Value Object のどちらとしてモデル化するかを UL とコードで一致させ、仕様には内部クラス名・エラーコード・フレームワーク名・SQL/HTTP 詳細を記載しない規約を明示 MUST する。
+`ddd-driven` templates and the `ddd-workflow` skill SHALL document base-language (`locale.base`) authoring plus derived translations for `locale.supported`, the 4-layer tactical-pattern × aggregate subfolder layout (`domain/{entities,value_objects,services,repositories,shared}`, `application/{services,ports,dtos}`, `infrastructure/{repositories,gateways,mappers,drivers}`, `presentation/{controllers,views,i18n}`), and `REQ`/`SCN`/`UT`/`IT` ID notation. They MUST also instruct matching internal aggregate element classification (such as `OrderLine` as Entity vs. Value Object) between UL and code, and keeping specs free of internal class names, error codes, framework names, and SQL/HTTP details.
 
 #### Scenario: Templates show identifier notation
-- **GIVEN** `ddd-driven` スキーマで生成した `spec.md`、`design.md`、および `test-plan.md` のテンプレート
-- **WHEN** テンプレートを参照する
-- **THEN** `### Requirement: REQ-<CTX>-<NNN> ...`、`#### Scenario: SCN-<CTX>-<NNN>-<NN> ...`、`UT-<CTX>-<NNN>`、`IT-<CTX>-<NNN>` の記法例と、戦術的パターン別フォルダ構成規約が含まれる
+- **GIVEN** `spec.md`, `design.md`, and `test-plan.md` templates generated from the `ddd-driven` schema
+- **WHEN** inspecting the templates
+- **THEN** they include examples of `### Requirement: REQ-<CTX>-<NNN> ...`, `#### Scenario: SCN-<CTX>-<NNN>-<NN> ...`, `UT-<CTX>-<NNN>`, and `IT-<CTX>-<NNN>`, along with the tactical-pattern folder layout convention
 
 #### Scenario: Specification template forbids implementation leakage
-- **GIVEN** `ddd-driven` の `spec.md` テンプレートと instruction
-- **WHEN** capability の仕様を作成する
-- **THEN** ドメイン語彙で観測可能な振る舞いを記述し、内部クラス名・エラーコード・フレームワーク名・SQL/HTTP 詳細を記載しないよう指示される
+- **GIVEN** the `ddd-driven` `spec.md` template and instruction
+- **WHEN** authoring a capability spec
+- **THEN** it instructs describing observable behavior in domain vocabulary without internal class names, error codes, framework names, or SQL/HTTP details
 
 #### Scenario: Templates and skill document base and supported locale rules
-- **GIVEN** `ddd-driven` のテンプレート、`schema.yaml`、および `skills/ddd-workflow/SKILL.md`
-- **WHEN** ローカライズ規約を参照する
-- **THEN** `locale.base`（基調言語）の文書を先に作成し、`locale.supported` の各言語について `i18n/<locale>/` および `<basename>.<locale>.md` の派生翻訳と `presentation/i18n/` カタログ（既定表示は `locale.base`）、および Web UI カタログ向けの `presentation/i18n/translations.lock.json` と `ai-ddd i18n stamp` によるハッシュ更新規約が記載される
+- **GIVEN** `ddd-driven` templates, `schema.yaml`, and `skills/ddd-workflow/SKILL.md`
+- **WHEN** checking localization conventions
+- **THEN** they document authoring `locale.base` first, derived translations under `i18n/<locale>/` and `<basename>.<locale>.md` for every locale in `locale.supported`, `presentation/i18n/` catalogs (defaulting to `locale.base`), and `presentation/i18n/translations.lock.json` hash updates via `ai-ddd i18n stamp`
 
 ### Requirement: Verification evidence convention in schema and project configuration
 The `ddd-driven` schema, its `tasks.md` template, and the `ddd-workflow` skill SHALL mark tasks that assert verification results with `[verify]` and require `openspec/changes/<change>/evidence/<task-id>/` containing `README.md` plus `check.sh`/`result.txt` or `review.md`. Both the root `spec-driven` project and every project generated by `ai-ddd init` SHALL record the same rule in `openspec/config.yaml` and surface it in the generated `AGENTS.md`. Evidence SHALL be committed with the task and preserved unchanged when the change is archived.
