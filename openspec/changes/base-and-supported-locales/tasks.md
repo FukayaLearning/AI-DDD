@@ -31,7 +31,7 @@
 ## 5. Final Integration Verification and Review
 
 - [x] 5.1 [verify] Run `npm test`, `npm run verify:examples`, `node bin/ai-ddd.js roadmap --check --target . --base origin/master`, `node bin/ai-ddd.js glossary --check --target .`, `openspec validate base-and-supported-locales --strict`, and `node bin/ai-ddd.js evidence --check --change base-and-supported-locales`; record evidence in `openspec/changes/base-and-supported-locales/evidence/5.1/` (`README.md`, `check.sh`, `result.txt`)
-- [ ] 5.2 [verify] Conduct a zero-context independent review of the complete diff against `proposal.md`, the 4 delta specs, `design.md`, and `ISS-0013-CHORE` parameters (1A/2A/3A/4B), and record findings in `openspec/changes/base-and-supported-locales/evidence/5.2/` (`README.md`, `review.md`)
+- [x] 5.2 [verify] Conduct a zero-context independent review of the complete diff against `proposal.md`, the 4 delta specs, `design.md`, and `ISS-0013-CHORE` parameters (1A/2A/3A/4B), and record findings in `openspec/changes/base-and-supported-locales/evidence/5.2/` (`README.md`, `review.md`)
 
 ## Workflow follow-up
 
