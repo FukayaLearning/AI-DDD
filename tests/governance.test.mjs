@@ -14,12 +14,17 @@ function makeFixture(opts = {}) {
   fs.writeFileSync(path.join(dir, "openspec", "config.yaml"), "schema: ddd-driven\n");
   fs.writeFileSync(path.join(dir, "docs", "domain", "ubiquitous-language.md"), "# UL\n");
   fs.writeFileSync(path.join(dir, "docs", "domain", "context-map.md"), "# CM\n");
+  const locale =
+    opts.rawLocale ??
+    (opts.baseLocale !== undefined || opts.supportedLocales !== undefined
+      ? { base: opts.baseLocale ?? "en", supported: opts.supportedLocales ?? [] }
+      : { base: "en", supported: opts.userLocale && opts.userLocale !== "en" ? [opts.userLocale] : [] });
   fs.writeFileSync(
     path.join(dir, "ai-ddd.config.json"),
     JSON.stringify({
       schemaVersion: opts.schemaVersion ?? 2,
       context: { name: "ordering", code: "ORD" },
-      locale: { master: "en", user: opts.userLocale ?? "en" },
+      locale,
       structure: { maxFilesPerDirectory: opts.maxFiles ?? 15 },
       coverage: { configFile: "c1-coverage.config.json" },
     })
@@ -245,7 +250,7 @@ console.log("PASS: governance presentation/i18n resource-subfolder catalog tests
     writeFile(
       v1Dir,
       "ai-ddd.config.json",
-      JSON.stringify({ schemaVersion: 2, context: { name: "ordering", code: "ORD" }, locale: { master: "en", user: "en" } })
+      JSON.stringify({ schemaVersion: 2, context: { name: "ordering", code: "ORD" }, locale: { base: "en", supported: [] } })
     );
     const rV2 = verifyProject(v1Dir);
     assert.equal(rV2.ok, false);
@@ -420,9 +425,9 @@ console.log("PASS: governance traceability analysis & matrix tests");
 
 console.log("PASS: governance test-spec checklist & 4-language test ID tests");
 
-// 8. Localization: translation header locale must match path locale & en UI catalog required
+// 8. Localization: translation header locale must match path locale & base UI catalog required
 {
-  const dir = makeFixture({ userLocale: "ja" });
+  const dir = makeFixture({ baseLocale: "en", supportedLocales: ["ja"] });
   try {
     writeFile(dir, "docs/domain/ubiquitous-language.ja.md", "# UL (JA)\n");
     writeFile(dir, "docs/domain/context-map.ja.md", "# CM (JA)\n");
@@ -438,13 +443,104 @@ console.log("PASS: governance test-spec checklist & 4-language test ID tests");
     assert.ok(
       r.errors.some((e) => e.includes("[Translation Locale Mismatch]") && e.includes("ubiquitous-language.ja.md"))
     );
-    assert.ok(r.errors.some((e) => e.includes("[Missing UI Catalog]") && e.includes("master 'en' catalog is required")));
+    assert.ok(r.errors.some((e) => e.includes("[Missing UI Catalog]") && e.includes("base 'en' catalog is required")));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
 
-console.log("PASS: governance translation locale & UI catalog master checks");
+console.log("PASS: governance translation locale & UI catalog base checks");
+
+// 8b. Localization: multi-supported, non-English base, redundant base translation, and legacy config
+{
+  // Multi-supported locales
+  const multiDir = makeFixture({ baseLocale: "en", supportedLocales: ["ja", "fr"] });
+  try {
+    writeFile(multiDir, "src/domain/shared/result.ts", "export const ok = true;\n");
+    writeFile(multiDir, "docs/domain/ubiquitous-language.ja.md", "# UL JA\n");
+    writeFile(multiDir, "docs/domain/context-map.ja.md", "# CM JA\n");
+    stampTranslationFile(multiDir, "docs/domain/ubiquitous-language.ja.md");
+    stampTranslationFile(multiDir, "docs/domain/context-map.ja.md");
+    writeFile(multiDir, "src/presentation/i18n/en.ts", 'export const en = { title: "Order" };\n');
+    writeFile(multiDir, "src/presentation/i18n/ja.ts", 'export const ja = { title: "注文" };\n');
+
+    const rMiss = verifyProject(multiDir);
+    assert.equal(rMiss.ok, false);
+    assert.ok(rMiss.errors.some((e) => e.includes("[Missing Translation]") && e.includes("ubiquitous-language.fr.md")));
+    assert.ok(rMiss.errors.some((e) => e.includes("[Missing UI Catalog]") && e.includes("supported locale 'fr'")));
+
+    writeFile(multiDir, "docs/domain/ubiquitous-language.fr.md", "# UL FR\n");
+    writeFile(multiDir, "docs/domain/context-map.fr.md", "# CM FR\n");
+    stampTranslationFile(multiDir, "docs/domain/ubiquitous-language.fr.md");
+    stampTranslationFile(multiDir, "docs/domain/context-map.fr.md");
+    writeFile(multiDir, "src/presentation/i18n/fr.ts", 'export const fr = { title: "Commande" };\n');
+
+    const rOk = verifyProject(multiDir);
+    assert.equal(rOk.ok, true, JSON.stringify(rOk.errors));
+
+    // Redundant base-locale derived files are rejected
+    writeFile(multiDir, "docs/domain/ubiquitous-language.en.md", "# redundant\n");
+    writeFile(multiDir, "openspec/changes/chg/proposal.md", "# Proposal\n");
+    writeFile(multiDir, "openspec/changes/chg/i18n/en/proposal.md", "# redundant\n");
+    writeFile(multiDir, "openspec/changes/chg/i18n/ja/proposal.md", "# JA\n");
+    writeFile(multiDir, "openspec/changes/chg/i18n/fr/proposal.md", "# FR\n");
+    stampTranslationFile(multiDir, "openspec/changes/chg/i18n/ja/proposal.md");
+    stampTranslationFile(multiDir, "openspec/changes/chg/i18n/fr/proposal.md");
+    const rRedundant = verifyProject(multiDir);
+    assert.equal(rRedundant.ok, false);
+    assert.ok(
+      rRedundant.errors.some((e) => e.includes("[Redundant Base Translation]") && e.includes("ubiquitous-language.en.md"))
+    );
+    assert.ok(
+      rRedundant.errors.some((e) => e.includes("[Redundant Base Translation]") && e.includes("i18n/en/proposal.md"))
+    );
+  } finally {
+    fs.rmSync(multiDir, { recursive: true, force: true });
+  }
+
+  // Non-English base locale (ja base + en supported)
+  const jaBaseDir = makeFixture({ baseLocale: "ja", supportedLocales: ["en"] });
+  try {
+    writeFile(jaBaseDir, "src/domain/shared/result.ts", "export const ok = true;\n");
+    writeFile(jaBaseDir, "docs/domain/ubiquitous-language.en.md", "# UL EN\n");
+    writeFile(jaBaseDir, "docs/domain/context-map.en.md", "# CM EN\n");
+    stampTranslationFile(jaBaseDir, "docs/domain/ubiquitous-language.en.md");
+    stampTranslationFile(jaBaseDir, "docs/domain/context-map.en.md");
+    writeFile(jaBaseDir, "src/presentation/i18n/en.ts", 'export const en = { title: "Order" };\n');
+    const rNoBase = verifyProject(jaBaseDir);
+    assert.equal(rNoBase.ok, false);
+    assert.ok(rNoBase.errors.some((e) => e.includes("[Missing UI Catalog]") && e.includes("base 'ja' catalog is required")));
+
+    writeFile(jaBaseDir, "src/presentation/i18n/ja.ts", 'export const ja = { title: "注文", submit: "確定" };\n');
+    const rMismatch = verifyProject(jaBaseDir);
+    assert.equal(rMismatch.ok, false);
+    assert.ok(rMismatch.errors.some((e) => e.includes("[I18n Catalog Mismatch]") && e.includes("present in 'ja' catalog")));
+
+    writeFile(jaBaseDir, "src/presentation/i18n/en.ts", 'export const en = { title: "Order", submit: "Submit" };\n');
+    const rOk = verifyProject(jaBaseDir);
+    assert.equal(rOk.ok, true, JSON.stringify(rOk.errors));
+  } finally {
+    fs.rmSync(jaBaseDir, { recursive: true, force: true });
+  }
+
+  // Legacy { master, user } config auto-conversion
+  const legacyDir = makeFixture({ rawLocale: { master: "en", user: "ja" } });
+  try {
+    writeFile(legacyDir, "src/domain/shared/result.ts", "export const ok = true;\n");
+    writeFile(legacyDir, "docs/domain/ubiquitous-language.ja.md", "# UL JA\n");
+    writeFile(legacyDir, "docs/domain/context-map.ja.md", "# CM JA\n");
+    stampTranslationFile(legacyDir, "docs/domain/ubiquitous-language.ja.md");
+    stampTranslationFile(legacyDir, "docs/domain/context-map.ja.md");
+    writeFile(legacyDir, "src/presentation/i18n/en.ts", 'export const en = { title: "Order" };\n');
+    writeFile(legacyDir, "src/presentation/i18n/ja.ts", 'export const ja = { title: "注文" };\n');
+    const rLegacy = verifyProject(legacyDir);
+    assert.equal(rLegacy.ok, true, JSON.stringify(rLegacy.errors));
+  } finally {
+    fs.rmSync(legacyDir, { recursive: true, force: true });
+  }
+}
+
+console.log("PASS: governance multi-supported, non-English base, redundant base, and legacy config checks");
 
 // 9. Traceability: requirement context code and scenario parent prefix are enforced
 {
@@ -644,7 +740,7 @@ console.log("PASS: governance DDD model-integrity checks");
       JSON.stringify({
         schemaVersion: 2,
         context: { name: "ordering", code: "ORD" },
-        locale: { master: "en", user: "en" },
+        locale: { base: "en", supported: [] },
         modelIntegrity: { enabled: false },
         traceability: { scenarioUseCase: false },
       })
