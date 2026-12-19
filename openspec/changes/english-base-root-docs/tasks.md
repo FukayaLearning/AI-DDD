@@ -6,7 +6,7 @@
 - [x] 1.2 Update `src/roadmap.js` (`loadIssueFiles`) to skip derived locale sibling files (`ISS-*.<locale>.md` / `ISS2-*.<locale>.md`) and add unit tests in `tests/roadmap.test.mjs` covering sibling skipping and valid base validation.
 - [x] 1.3 Add `verification.profile: "docs"` and `verification.docs` parsing to `src/config.js`, extend `verifyTranslations` in `src/i18n.js` to accept extra doc paths (excluding generated `docs/roadmap*.md`), and update `verifyProject` in `src/verifier.js` to run config, translations, glossary, and roadmap checks under the docs profile; add unit tests.
 - [x] 1.4 Add deprecated localization phrase detection (`英語マスター` / `English master`) in active platform docs (`README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/glossary.md`, `docs/glossary.ja.md`, `docs/issue-rules.md`, `openspec/specs/**`) in `src/glossary.js` and add unit tests.
-- [ ] 1.5 Add root `ai-ddd.config.json` with `locale: { base: "en", supported: ["ja"] }` and `verification: { profile: "docs", docs: [...] }`, and integrate `node bin/ai-ddd.js verify --target .` into the pre-review sync workflow (`.github/workflows/pre-review-sync.yml`).
+- [x] 1.5 Add root `ai-ddd.config.json` with `locale: { base: "en", supported: ["ja"] }` and `verification: { profile: "docs", docs: [...] }`, and integrate `node bin/ai-ddd.js verify --target .` into the pre-review sync workflow (`.github/workflows/pr-check.yml`).
 
 ## 2. Convert Root Entry & Rules Documents
 

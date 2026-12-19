@@ -30,6 +30,9 @@ jobs:
       - name: Check glossary reference integrity
         run: node bin/ai-ddd.js glossary --check --target .
 
+      - name: Verify root docs and translations
+        run: node bin/ai-ddd.js verify --target .
+
       - name: Regenerate roadmap and fail on diff
         run: |
           node bin/ai-ddd.js roadmap --write --target .
