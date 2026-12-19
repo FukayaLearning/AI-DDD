@@ -40,7 +40,7 @@
 
 ## 6. Review Follow-up
 
-- [ ] 6.1 Reject an explicitly empty `--base-locale` / `--locale` value in `src/config.js` and `src/cli.js` (exit 1 without writing files) instead of defaulting to `en`; only an omitted flag defaults
+- [x] 6.1 Reject an explicitly empty `--base-locale` / `--locale` value in `src/config.js` and `src/cli.js` (exit 1 without writing files) instead of defaulting to `en`; only an omitted flag defaults
 - [ ] 6.2 [verify] Add `tests/cli.test.mjs` coverage for `--base-locale ""` and `--locale ""` rejection, re-run `node tests/cli.test.mjs`, and record evidence in `openspec/changes/base-and-supported-locales/evidence/6.2/`
 - [ ] 6.3 Implement Web UI catalog hash lock (`presentation/i18n/translations.lock.json`) verification in `src/i18n.js` and `src/verifier.js`, extend `ai-ddd i18n stamp` (`stampTranslationFile`) to stamp catalog files, emit non-blocking `[Unsupported Translation Locale]` warnings via `verifyProject`'s `warnings` array for derived docs/catalogs outside `locale.supported`, and remove the unused `resolveMasterForTranslation` alias
 - [ ] 6.4 Extract unified `resolveInitLocale` helper in `src/installer.js` across `initProject` / `buildOpenSpecConfig` / `buildAgentsMd`, and add immediate validation + re-prompt loops for interactive Base / Supported locale prompts in `src/cli.js`

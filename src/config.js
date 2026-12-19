@@ -20,15 +20,19 @@ export function isValidLocale(locale) {
 }
 
 export function normalizeLocale(locale) {
-  if (!locale) return "en";
-  if (!isValidLocale(locale)) {
+  if (locale === undefined || locale === null) return "en";
+  if (typeof locale !== "string" || locale.trim() === "") {
     throw new Error(`Invalid BCP 47 locale tag '${locale}'`);
   }
-  return Intl.getCanonicalLocales(locale)[0];
+  const trimmed = locale.trim();
+  if (!isValidLocale(trimmed)) {
+    throw new Error(`Invalid BCP 47 locale tag '${locale}'`);
+  }
+  return Intl.getCanonicalLocales(trimmed)[0];
 }
 
 export function parseSupportedLocales(input, baseLocale = "en") {
-  const base = normalizeLocale(baseLocale || "en");
+  const base = normalizeLocale(baseLocale === undefined ? "en" : baseLocale);
   if (input === undefined || input === null || input === "") {
     return [];
   }
@@ -65,13 +69,19 @@ export function normalizeLocaleConfig({ baseLocale, supportedLocales, legacyLoca
     throw new Error("Cannot combine --locale with --base-locale or --supported-locales");
   }
   if (legacyLocale !== undefined) {
-    const norm = normalizeLocale(legacyLocale);
+    if (typeof legacyLocale !== "string" || legacyLocale.trim() === "") {
+      throw new Error(`Invalid BCP 47 locale tag '${legacyLocale}'`);
+    }
+    const norm = normalizeLocale(legacyLocale.trim());
     return {
       base: "en",
       supported: norm.toLowerCase() === "en" ? [] : [norm],
     };
   }
-  const base = normalizeLocale(baseLocale || "en");
+  if (baseLocale !== undefined && (typeof baseLocale !== "string" || baseLocale.trim() === "")) {
+    throw new Error(`Invalid BCP 47 locale tag '${baseLocale}'`);
+  }
+  const base = normalizeLocale(baseLocale === undefined ? "en" : baseLocale.trim());
   const supported = parseSupportedLocales(supportedLocales, base);
   return { base, supported };
 }
@@ -142,7 +152,7 @@ export function loadProjectConfig(targetDir) {
     let locale;
     if (raw.locale && (raw.locale.base !== undefined || Array.isArray(raw.locale.supported))) {
       locale = normalizeLocaleConfig({
-        baseLocale: raw.locale.base ?? "en",
+        baseLocale: raw.locale.base !== undefined ? raw.locale.base : "en",
         supportedLocales: raw.locale.supported ?? [],
       });
     } else {
