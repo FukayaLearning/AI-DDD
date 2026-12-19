@@ -21,3 +21,4 @@
 | ISS-0024-CHORE | TOOL | ローカル検証のツールチェーン差を検出する | 2026-12-02 | - | ready |
 | ISS-0025-FEATURE | QUAL | PR のスコープとサイズを検査する | 2026-12-03 | - | ready |
 | ISS-0027-CHORE | DOC | 課題の「未決」セクションを「パラメーター」に改名する | 2026-12-07 | issue-parameters | proposed |
+| ISS-0030-CHORE | DOC | リポジトリにライセンス情報を追加する | 2026-12-18 | add-repository-license | proposed |

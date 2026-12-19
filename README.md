@@ -111,3 +111,7 @@ node bin/ai-ddd.js glossary --check --target .
 # Validate root OpenSpec change
 openspec validate strengthen-engineering-governance --strict
 ```
+
+## License
+
+This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.

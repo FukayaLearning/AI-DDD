@@ -1,0 +1,21 @@
+# Evidence: Task 4.1
+
+- Task: 4.1 [verify] Run integration verification across OpenSpec validation, roadmap base sync, glossary integrity, example governance/drift checks, full `npm test`, and change evidence checks.
+- Commit: 739486d
+- Files:
+  - `LICENSE`
+  - `package.json`
+  - `README.md`
+  - `docs/issues/ISS-0030-CHORE.md`
+  - `docs/roadmap.md`
+  - `docs/roadmap.ja.md`
+  - `openspec/changes/add-repository-license/`
+- Command: `./check.sh`
+- Result: PASS (see `result.txt`)
+- Viewpoints:
+  - `openspec validate add-repository-license --strict` passes with `skip_specs: true`.
+  - `node bin/ai-ddd.js roadmap --check --target . --base origin/master` passes (base synced, 21 issues, 1 proposal).
+  - `node bin/ai-ddd.js glossary --check --target .` passes (41 English terms, 41 Japanese terms).
+  - `npm run verify:examples` passes with zero drift across all 4 reference examples.
+  - Full `npm test` (all 5 Node unit test suites + all 4 reference examples: TypeScript, Python, Go, Rust) passes locally using Playwright `chrome-headless-shell` resolved from `PLAYWRIGHT_BROWSERS_PATH`.
+  - `node bin/ai-ddd.js evidence --check --change add-repository-license` passes (`4/4 [verify] tasks verified`).

@@ -1,0 +1,8 @@
+== node bin/ai-ddd.js roadmap --check --target . ==
+PASS: Roadmap verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (21 issues, 1 proposals)
+== Verify ISS-0030-CHORE.md front-matter and parameters ==
+Checked parameter count: 4
+== Verify roadmap rows reference add-repository-license / proposed ==
+| ISS-0030-CHORE | DOC | Add license information to the repository | 2026-12-18 | add-repository-license | proposed |
+| ISS-0030-CHORE | DOC | リポジトリにライセンス情報を追加する | 2026-12-18 | add-repository-license | proposed |
+EXIT_CODE=0
