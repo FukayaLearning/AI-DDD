@@ -16,6 +16,7 @@ import { verifyEvidence } from "./evidence.js";
 import { checkRoadmap, loadIssueFiles, writeRoadmap } from "./roadmap.js";
 import { closeMergedPr } from "./post-merge.js";
 import { verifyGlossary } from "./glossary.js";
+import { analyzePrScope, DEFAULT_MAX_FILES, DEFAULT_MAX_LINES } from "./pr-scope.js";
 
 const VALID_LANGS = new Set(["typescript", "python", "go", "rust"]);
 const VALID_DISTS = new Set(["docker", "binary", "library"]);
@@ -30,6 +31,7 @@ Usage:
   ai-ddd roadmap [options]          Generate or verify the issue roadmap from docs/issues/
   ai-ddd glossary [options]         Verify glossary term IDs, translation freshness, and relative links
   ai-ddd evidence [options]         Verify evidence for completed [verify] tasks in active OpenSpec changes
+  ai-ddd pr-scope [options]         Verify PR scope (1 PR = 1 change) and size thresholds using git diff
   ai-ddd i18n stamp [options] <file> Stamp a translation doc or Web UI catalog with its base SHA-256 hash
   ai-ddd install-schema [options]   Deploy or update the ddd-driven OpenSpec schema
 
@@ -81,6 +83,15 @@ Options for 'glossary':
   --check                   Fail with exit code 1 when the glossary is inconsistent (default)
   --json                    Print JSON output
 
+Options for 'pr-scope':
+  --target <dir>            Target repository path (default: .)
+  --base <ref>              Base git ref for diff comparison (default: origin/master)
+  --max-files <n>           Warning threshold for changed files (default: ${DEFAULT_MAX_FILES})
+  --max-lines <n>           Warning threshold for total changed lines (default: ${DEFAULT_MAX_LINES})
+  --allow-multiple          Allow multiple changes when --exception-reason is also supplied
+  --exception-reason <text> Documented reason for a review:exception multi-change PR
+  --json                    Print JSON output
+
 Options for 'install-schema':
   --target <dir>            Target repository path (default: .)
   --global                  Install into XDG user OpenSpec schemas dir
@@ -109,6 +120,8 @@ function parseFlags(args) {
       flags.close = true;
     } else if (token === "--dry-run") {
       flags.dryRun = true;
+    } else if (token === "--allow-multiple") {
+      flags.allowMultiple = true;
     } else if (token.startsWith("--")) {
       const key = token.slice(2);
       const val = args[i + 1];
@@ -507,6 +520,35 @@ export async function runCli(argv) {
       }
     }
     return report.ok ? 0 : 1;
+  }
+
+  if (command === "pr-scope") {
+    try {
+      const report = analyzePrScope({
+        targetDir: flags.target || ".",
+        base: flags.base || "origin/master",
+        maxFiles: flags["max-files"] !== undefined ? Number(flags["max-files"]) : DEFAULT_MAX_FILES,
+        maxLines: flags["max-lines"] !== undefined ? Number(flags["max-lines"]) : DEFAULT_MAX_LINES,
+        allowMultiple: Boolean(flags.allowMultiple),
+        exceptionReason: flags["exception-reason"] || "",
+      });
+      if (flags.json) {
+        console.log(JSON.stringify(report, null, 2));
+      } else if (report.ok) {
+        console.log(
+          `PASS: PR scope check succeeded (${report.changes.length} change(s), ${report.files} file(s), ${report.totalLines} line(s))`
+        );
+        for (const w of report.warnings) console.warn(`  WARN: ${w}`);
+      } else {
+        console.error("FAIL: PR scope check failed:");
+        for (const e of report.errors) console.error(`  - ${e}`);
+        for (const w of report.warnings) console.warn(`  WARN: ${w}`);
+      }
+      return report.ok ? 0 : 1;
+    } catch (err) {
+      console.error(`PR scope check failed: ${err.message}`);
+      return 1;
+    }
   }
 
   if (command === "i18n") {
