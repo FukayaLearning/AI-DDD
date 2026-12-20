@@ -2,11 +2,26 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { formatDoctorReport, inspectToolchains } from "../src/doctor.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
+const requireAll = process.argv.includes("--require-all");
 
-console.log("=== 1. CLI & Skeleton Tests ===");
+console.log("=== 0. Toolchain Check ===");
+const doctorReport = inspectToolchains({ targetDir: ROOT, requireAll });
+console.log(formatDoctorReport(doctorReport));
+if (doctorReport.missingRequired.length > 0) {
+  const msg = `Missing required toolchains: ${doctorReport.missingRequired.join(", ")}`;
+  if (requireAll) {
+    console.error(`FAIL: ${msg}`);
+    process.exit(1);
+  } else {
+    console.warn(`WARN: ${msg} (pass --require-all in CI to fail)`);
+  }
+}
+
+console.log("\n=== 1. CLI & Skeleton Tests ===");
 execFileSync(process.execPath, [path.join(ROOT, "tests", "cli.test.mjs")], {
   cwd: ROOT,
   stdio: "inherit",
@@ -28,6 +43,10 @@ execFileSync(process.execPath, [path.join(ROOT, "tests", "post-merge.test.mjs")]
   stdio: "inherit",
 });
 execFileSync(process.execPath, [path.join(ROOT, "tests", "glossary.test.mjs")], {
+  cwd: ROOT,
+  stdio: "inherit",
+});
+execFileSync(process.execPath, [path.join(ROOT, "tests", "doctor.test.mjs")], {
   cwd: ROOT,
   stdio: "inherit",
 });
