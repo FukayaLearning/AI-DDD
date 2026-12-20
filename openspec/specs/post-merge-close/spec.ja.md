@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=3adccf9b6f97ddc31ac29fcbaa3443efee7c34faacc0505d71abe0588aaa2b97 locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=002ae676d319122639b46c3625392acf00d4ad3eb2648966137ca1b912d31b84 locale=ja -->
 
 # post-merge-close 仕様
 
@@ -61,3 +61,8 @@
 - **GIVEN** `github-actions[bot]` により後続 PR が `MERGED` と確認される
 - **WHEN** `.github/workflows/post-merge-close.yml` のマージステップが完了する
 - **THEN** `githubIssueNumbers` の各 Issue 番号に対して `gh issue close` を明示実行する
+
+#### Scenario: 遅延マージされた後続 PR が未クローズの GitHub Issue を明示クローズする
+- **GIVEN** `chore/close-issue-*` の後続 PR が `--auto` やブランチ保護で `OPEN` のまま残り、後日 `master` へマージされる
+- **WHEN** そのフォローアップ PR の `pull_request` `closed` イベントが発火する
+- **THEN** `close-issues-after-followup-merge` ジョブが後続 PR 本文の `Closes #<N>` を読み取り、新たな後続 PR を作成せずに `OPEN` のままの Issue をクローズする

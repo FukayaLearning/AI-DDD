@@ -59,3 +59,8 @@ The repository MUST provide `.github/workflows/post-merge-close.yml` triggered o
 - **GIVEN** the follow-up PR for a merged PR is confirmed `MERGED` by `github-actions[bot]`
 - **WHEN** `.github/workflows/post-merge-close.yml` completes the merge step
 - **THEN** it explicitly invokes `gh issue close` for every issue number in `githubIssueNumbers`
+
+#### Scenario: Deferred merge of follow-up PR closes remaining open GitHub Issues
+- **GIVEN** a `chore/close-issue-*` follow-up PR was left `OPEN` (e.g., via `--auto` or branch protection) and is later merged into `master`
+- **WHEN** the `pull_request` `closed` event fires for that follow-up PR
+- **THEN** the `close-issues-after-followup-merge` job reads `Closes #<N>` lines from the follow-up PR body and closes any referenced issue still `OPEN` without creating another follow-up PR
