@@ -16,6 +16,7 @@ import { verifyEvidence } from "./evidence.js";
 import { checkRoadmap, loadIssueFiles, writeRoadmap } from "./roadmap.js";
 import { closeMergedPr } from "./post-merge.js";
 import { verifyGlossary } from "./glossary.js";
+import { formatDoctorReport, inspectToolchains } from "./doctor.js";
 
 const VALID_LANGS = new Set(["typescript", "python", "go", "rust"]);
 const VALID_DISTS = new Set(["docker", "binary", "library"]);
@@ -30,6 +31,7 @@ Usage:
   ai-ddd roadmap [options]          Generate or verify the issue roadmap from docs/issues/
   ai-ddd glossary [options]         Verify glossary term IDs, translation freshness, and relative links
   ai-ddd evidence [options]         Verify evidence for completed [verify] tasks in active OpenSpec changes
+  ai-ddd doctor [options]           Inspect local verification toolchains and versions
   ai-ddd i18n stamp [options] <file> Stamp a translation doc or Web UI catalog with its base SHA-256 hash
   ai-ddd install-schema [options]   Deploy or update the ddd-driven OpenSpec schema
 
@@ -81,6 +83,12 @@ Options for 'glossary':
   --check                   Fail with exit code 1 when the glossary is inconsistent (default)
   --json                    Print JSON output
 
+Options for 'doctor':
+  --target <dir>            Target repository path (default: .)
+  --dist <mode>             docker | binary | library (marks docker required when 'docker')
+  --require-all             Fail with exit code 1 when any required toolchain is missing
+  --json                    Print JSON output
+
 Options for 'install-schema':
   --target <dir>            Target repository path (default: .)
   --global                  Install into XDG user OpenSpec schemas dir
@@ -109,6 +117,8 @@ function parseFlags(args) {
       flags.close = true;
     } else if (token === "--dry-run") {
       flags.dryRun = true;
+    } else if (token === "--require-all") {
+      flags.requireAll = true;
     } else if (token.startsWith("--")) {
       const key = token.slice(2);
       const val = args[i + 1];
@@ -505,6 +515,20 @@ export async function runCli(argv) {
       for (const err of report.errors) {
         console.error(`  - ${err}`);
       }
+    }
+    return report.ok ? 0 : 1;
+  }
+
+  if (command === "doctor") {
+    const report = inspectToolchains({
+      targetDir: flags.target || ".",
+      distribution: flags.dist,
+      requireAll: Boolean(flags.requireAll),
+    });
+    if (flags.json) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      console.log(formatDoctorReport(report));
     }
     return report.ok ? 0 : 1;
   }
