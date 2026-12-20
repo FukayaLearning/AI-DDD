@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0034-FEATURE.md sha256=6a74d35d3ab7448d45f01f6f5d3fc0c2ebfb87fadb3dc908ff1e6b533bf56cce locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0034-FEATURE.md sha256=456cdedf5fdb73199dc292b903cb3d7b9d9c61a388f5dc6b55752e4dcded6d39 locale=ja -->
 
 # ISS-0034-FEATURE: master への PR マージ時に Issue とロードマップを自動クローズする
 
