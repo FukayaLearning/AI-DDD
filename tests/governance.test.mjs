@@ -1061,6 +1061,25 @@ console.log("PASS: governance Scenario/UseCase 1-to-1 checks");
       badReport.errors.some((e) => e.includes("verification.profile")),
       JSON.stringify(badReport.errors)
     );
+
+    // Absolute and escaping paths in verification.docs are rejected
+    for (const badPath of ["/etc/passwd", "../outside.md", "docs/../../outside.md", "."]) {
+      writeFile(
+        dir,
+        "ai-ddd.config.json",
+        JSON.stringify({
+          schemaVersion: 2,
+          locale: { base: "en", supported: ["ja"] },
+          verification: { profile: "docs", docs: [badPath] },
+        })
+      );
+      const traversalReport = verifyProject(dir);
+      assert.equal(traversalReport.ok, false, `expected '${badPath}' to fail`);
+      assert.ok(
+        traversalReport.errors.some((e) => e.includes("[Invalid Verification Doc Path]")),
+        `expected [Invalid Verification Doc Path] for '${badPath}', got: ${JSON.stringify(traversalReport.errors)}`
+      );
+    }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

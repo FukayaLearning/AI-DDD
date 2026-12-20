@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=../../proposal.md sha256=ea50087e0015e772e84b49195414b7004cd2d5ea2dc90011acd9e6a1c6d44c16 locale=ja -->
+<!-- ai-ddd-translation: source=../../proposal.md sha256=cc0391db038e744b4ca067adcd4fa6d21b9e701c09705acc2aa5b90240b7dfb8 locale=ja -->
 
 # 提案 (Proposal)
 

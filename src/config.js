@@ -229,6 +229,7 @@ export function loadProjectConfig(targetDir) {
           `Invalid 'verification.profile': '${profile}' (expected 'ddd' or 'docs')`
         );
       }
+      const absTarget = path.resolve(targetDir);
       let docs = [];
       if (raw.verification.docs !== undefined) {
         if (!Array.isArray(raw.verification.docs)) {
@@ -239,10 +240,28 @@ export function loadProjectConfig(targetDir) {
         for (const item of raw.verification.docs) {
           if (typeof item !== "string" || item.trim() === "") {
             throw new Error(
-              `Invalid 'verification.docs' entry '${item}': expected a non-empty string`
+              `[Invalid Verification Doc Path] '${item}': expected a non-empty repository-relative path`
             );
           }
-          docs.push(item.trim());
+          const trimmed = item.trim();
+          const posixNormalized = trimmed.replace(/\\/g, "/");
+          if (
+            path.isAbsolute(trimmed) ||
+            path.posix.isAbsolute(posixNormalized) ||
+            /^[a-zA-Z]:/.test(posixNormalized)
+          ) {
+            throw new Error(
+              `[Invalid Verification Doc Path] '${trimmed}': absolute paths are not allowed`
+            );
+          }
+          const resolved = path.resolve(absTarget, posixNormalized);
+          const rel = path.relative(absTarget, resolved);
+          if (rel === "" || rel.startsWith("..") || path.isAbsolute(rel)) {
+            throw new Error(
+              `[Invalid Verification Doc Path] '${trimmed}': path must stay within the repository root`
+            );
+          }
+          docs.push(rel.replace(/\\/g, "/"));
         }
       }
       verification = { profile, docs };

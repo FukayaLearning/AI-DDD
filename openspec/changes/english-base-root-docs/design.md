@@ -12,7 +12,7 @@ The root `AI-DDD` repository itself does not yet have an `ai-ddd.config.json`, a
 - Standardize root repository docs (`README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/issue-rules.md`, `docs/issues/ISS-*.md`, `openspec/specs/*/spec.md`) onto English base (`en`) + stamped Japanese siblings (`ja`).
 - Reuse `ai-ddd verify` via a lightweight docs-only profile (`verification.profile: "docs"`) instead of maintaining a separate root-only script.
 - Allow `ISS-*.ja.md` siblings to coexist safely in `docs/issues/` without breaking `ai-ddd roadmap --check`.
-- Enforce glossary-aligned terminology and reject legacy "English master" / 「英語マスター」 wording via mechanical checks.
+- Enforce glossary-aligned terminology and reject legacy `English master` / `英語マスター` wording via mechanical checks.
 
 **Non-Goals:**
 - Translating archived changes under `openspec/changes/archive/`.
@@ -80,7 +80,7 @@ In `src/glossary.js` (or invoked from `verifyGlossary` / docs-profile verificati
 - During translation, reference `docs/glossary.md` / `docs/glossary.ja.md` term pairs (`USDM`, `Request`, `Issue`, `Requirement Specification`, `Design`, etc.) so every `.ja.md` sibling uses consistent Japanese terms.
 
 ### Decision 5: `AGENTS.md` and `CLAUDE.md` parity
-Per Parameter 1 (Option B), both `AGENTS.md` and `CLAUDE.md` get stamped `.ja.md` siblings (`AGENTS.ja.md`, `CLAUDE.ja.md`). Currently `AGENTS.md` and `CLAUDE.md` are identical (7,443 bytes each). Updating "English master" → "English base" in both keeps them identical, and stamping both `AGENTS.ja.md` and `CLAUDE.ja.md` ensures full parity under `ai-ddd verify --target .`.
+Per Parameter 1 (Option B), both `AGENTS.md` and `CLAUDE.md` get stamped `.ja.md` siblings (`AGENTS.ja.md`, `CLAUDE.ja.md`). Currently `AGENTS.md` and `CLAUDE.md` are identical (7,443 bytes each). Updating `English master` → `English base` in both keeps them identical, and stamping both `AGENTS.ja.md` and `CLAUDE.ja.md` ensures full parity under `ai-ddd verify --target .`.
 
 ## Risks / Trade-offs
 

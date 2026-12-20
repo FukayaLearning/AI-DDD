@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=../../design.md sha256=3d2a933591c71f5814319908558faad89872bdee97ea69a6f12d67ae83407981 locale=ja -->
+<!-- ai-ddd-translation: source=../../design.md sha256=cb45f2e5328b0df37d40c6778685154031698182f9de9b41a1af38dc9b923219 locale=ja -->
 
 # 設計 (Design)
 

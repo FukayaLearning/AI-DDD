@@ -53,7 +53,7 @@
 
 ### roadmap（生成物）
 
-- `docs/roadmap.md`（英語マスター）+ `docs/roadmap.ja.md` を `docs/issues/` から生成する。
+- `docs/roadmap.md`（英語基調）+ `docs/roadmap.ja.md` を `docs/issues/` から生成する。
 - 列: `ID` / `Category` / `Title` / `Agreed` / `Change` / `Status`
 - `done` と `rejected` は roadmap に出さない。
 - `ai-ddd roadmap --write` で生成し、`ai-ddd roadmap --check` で検査する。
@@ -87,7 +87,7 @@
 - [x] 1. 完了課題: roadmap から外す（`done` / `rejected` は roadmap に出さない）
 - [x] 2. チェーン宣言: proposal.md の `# Proposal` 直後に `Issue:` 行
 - [x] 3. 検査の置き場所: 別サブコマンド `ai-ddd roadmap --check`
-- [x] 4. roadmap の言語: 英語マスター + `roadmap.ja.md`
+- [x] 4. roadmap の言語: 英語基調 + `roadmap.ja.md`
 - [x] 5. roadmap の列構成: `ID` / `Category` / `Title` / `Agreed` / `Change` / `Status`
 - [x] 6. Status の値域: `ready` / `proposed` / `review` / `done` / `hold` / `rejected`
 - [x] 7. ID の確定タイミング: Issue 起票時に Type を付与し、以後凍結
@@ -99,7 +99,7 @@
 - [x] 13. 格納方式: `docs/issues/` フラット + front-matter（パス移動なし）
 - [x] 14. roadmap の役割: `docs/issues/` から生成されるビュー（手編集しない）
 - [x] 15. 合意の証跡: per-issue ファイルの追加コミット
-- [x] 16. per-issue ファイルの言語: `ISS-0013-CHORE` に切り出した（英語マスター + ja 兄弟）
+- [x] 16. per-issue ファイルの言語: `ISS-0013-CHORE` に切り出した（英語基調 + ja 兄弟）
 - [x] 17. `ISS2-` の切り替え条件: spec の `ISS2-10000` 定義に従う（必要時の再検討は不要）
 - [x] 18. 旧 ID の注記: なし
 

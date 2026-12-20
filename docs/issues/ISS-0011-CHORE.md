@@ -22,7 +22,7 @@ Standardize the AI-DDD repository's own documentation to English base (documents
 - `docs/issue-rules.md` and `docs/issues/ISS-*.md` contain Japanese bodies inside English filenames. In addition, `loadIssueFiles` reads all `docs/issues/*.md` files, so placing `ISS-*.ja.md` causes `roadmap --check` to fail.
 - `README.md` also has no `.ja.md` sibling.
 - Translation source (base document) SHA-256 stamping and staleness checks (such as self-checks via `ai-ddd verify`) are not applied to the root repository itself.
-- Remaining "英語マスター" ("English master") wording in places like `docs/glossary.ja.md` also needs to be aligned to "English base" (base document).
+- Remaining `英語マスター` (`English master`) wording in places like `docs/glossary.ja.md` also needs to be aligned to `English base` (base document).
 
 ## Expected State
 

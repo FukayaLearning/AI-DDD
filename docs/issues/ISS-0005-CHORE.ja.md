@@ -14,7 +14,7 @@
 
 ## 期待する姿
 
-- `docs/glossary.md`（英語マスター）と `docs/glossary.ja.md`（日本語版）を新設する。
+- `docs/glossary.md`（英語基調）と `docs/glossary.ja.md`（日本語版）を新設する。
 - メタ用語層（本リポジトリ固有）と BC ドメイン用語層（`docs/domain/ubiquitous-language.md`）の 2 層が存在することを明示し、どちらに何を載せるかを定義する。
 - 最低限 USDM、要求／課題／要件・仕様／設計 の 4 層用語を収録する。
 

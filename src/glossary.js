@@ -264,37 +264,47 @@ const DEPRECATED_LOCALE_PHRASES = [
 ];
 
 function collectActiveDocFiles(root) {
+  const absRoot = path.resolve(root);
+  const seen = new Set();
   const files = [];
+  const addFile = (abs) => {
+    const resolved = path.resolve(abs);
+    if (seen.has(resolved)) return;
+    if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) return;
+    seen.add(resolved);
+    files.push({
+      abs: resolved,
+      rel: path.relative(absRoot, resolved).replace(/\\/g, "/"),
+    });
+  };
+  const walkMarkdown = (dir, { skipArchiveChanges = false } = {}) => {
+    if (!fs.existsSync(dir)) return;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (skipArchiveChanges && entry.name === "archive") continue;
+        walkMarkdown(full);
+      } else if (entry.name.endsWith(".md")) {
+        addFile(full);
+      }
+    }
+  };
+
   for (const rel of [
     "README.md",
+    "README.ja.md",
     "AGENTS.md",
+    "AGENTS.ja.md",
     "CLAUDE.md",
-    "docs/glossary.md",
-    "docs/glossary.ja.md",
-    "docs/issue-rules.md",
+    "CLAUDE.ja.md",
   ]) {
-    const abs = path.join(root, rel);
-    if (fs.existsSync(abs) && fs.statSync(abs).isFile()) {
-      files.push({ abs, rel });
-    }
+    addFile(path.join(absRoot, rel));
   }
-  const specsDir = path.join(root, "openspec", "specs");
-  if (fs.existsSync(specsDir)) {
-    const walk = (dir) => {
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        const full = path.join(dir, entry.name);
-        if (entry.isDirectory()) {
-          walk(full);
-        } else if (entry.name.endsWith(".md")) {
-          files.push({
-            abs: full,
-            rel: path.relative(root, full).replace(/\\/g, "/"),
-          });
-        }
-      }
-    };
-    walk(specsDir);
-  }
+  walkMarkdown(path.join(absRoot, "docs"));
+  walkMarkdown(path.join(absRoot, "openspec", "specs"));
+  walkMarkdown(path.join(absRoot, "openspec", "changes"), { skipArchiveChanges: true });
+
+  files.sort((a, b) => a.rel.localeCompare(b.rel));
   return files;
 }
 

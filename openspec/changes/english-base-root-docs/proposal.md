@@ -9,7 +9,7 @@ While `docs/concept.md`, `docs/glossary.md`, and `docs/roadmap.md` already use E
 - Of the 11 main specs under `openspec/specs/*/spec.md`, 10 mix Japanese and English prose (only `change-evidence` is English-only), and none have `.ja.md` siblings.
 - `docs/issue-rules.md` and all 21 `docs/issues/ISS-*.md` files contain Japanese prose under English filenames. Because `loadIssueFiles` in `src/roadmap.js` reads every `*.md` file in `docs/issues/`, placing `ISS-*.ja.md` siblings currently breaks `ai-ddd roadmap --check`.
 - Root entry documents (`README.md`, `AGENTS.md`, `CLAUDE.md`) have no `.ja.md` siblings.
-- Legacy "English master" / 「英語マスター」 wording still remains in `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/glossary.ja.md`, `openspec/specs/issue-roadmap/spec.md`, `openspec/specs/project-glossary/spec.md`, and several issue files.
+- Legacy `English master` / `英語マスター` wording still remains in `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/glossary.ja.md`, `openspec/specs/issue-roadmap/spec.md`, `openspec/specs/project-glossary/spec.md`, and several issue files.
 - The root repository has no `ai-ddd.config.json` and no docs-only self-check profile in `ai-ddd verify` to mechanically detect missing, stale, or inconsistent translations.
 
 Standardizing root documents onto the same `base` (`en`) + `supported` (`["ja"]`) convention introduced by `ISS-0013-CHORE` (`base-and-supported-locales`) keeps the root repository self-consistent ("dogfooding") and enables mechanical translation freshness checks.
@@ -27,13 +27,13 @@ Standardizing root documents onto the same `base` (`en`) + `supported` (`["ja"]`
 - **Root self-check profile (`src/verifier.js`, `src/i18n.js`, `src/glossary.js`, `ai-ddd.config.json`)**:
   - Add optional `verification.profile: "docs"` support to `src/config.js` / `src/verifier.js` so `ai-ddd verify --target .` skips 4-layer DDD source checks on non-4-layer repositories and runs config validation, document translation completeness/freshness, glossary validation, and roadmap validation.
   - Extend `verifyTranslations` (via optional `verification.docs` include list or `docs` profile paths) to cover root markdown docs (`README.md`, `AGENTS.md`, `CLAUDE.md`), `docs/issue-rules.md`, `docs/concept.md`, `docs/glossary.md`, `docs/issues/ISS-*.md`, and `openspec/specs/*/spec.md` (excluding generated `docs/roadmap.md` / `docs/roadmap.ja.md`).
-  - Add a glossary-term consistency check in `src/glossary.js` (checking that canonical terms from `docs/glossary.md` / `docs/glossary.ja.md` are used consistently in `.ja.md` siblings without forbidden legacy phrases such as 「英語マスター」 / `English master`).
+  - Add a glossary-term consistency check in `src/glossary.js` (checking that canonical terms from `docs/glossary.md` / `docs/glossary.ja.md` are used consistently in `.ja.md` siblings without forbidden legacy phrases such as `英語マスター` / `English master`).
 - **Root repository documentation conversion (English base + stamped `.ja.md`)**:
   - Convert all 10 non-English-only `openspec/specs/*/spec.md` specs to English base and add stamped `spec.ja.md` siblings for all 11 specs (including `change-evidence`).
   - Convert `docs/issue-rules.md` to English base and add stamped `docs/issue-rules.ja.md`.
   - Batch-convert all 21 existing `docs/issues/ISS-*.md` files to English base (preserving YAML front-matter and exact IDs/dates/statuses/options) and add stamped `docs/issues/ISS-*.ja.md` siblings (no front-matter; `ai-ddd-translation` header at line 1).
   - Add stamped `README.ja.md`, `AGENTS.ja.md`, and `CLAUDE.ja.md` siblings for root English base docs.
-  - Replace remaining legacy "English master" / 「英語マスター」 wording with "English base" / 「英語基調（基調文書）」 in `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/glossary.ja.md`, and converted specs/issues.
+  - Replace remaining legacy `English master` / `英語マスター` wording with "English base" / 「英語基調（基調文書）」 in `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/glossary.ja.md`, and converted specs/issues.
   - Re-stamp `docs/concept.ja.md` and `docs/glossary.ja.md` if their base files change.
 - **Issue & CI tracking**:
   - Update `docs/issues/ISS-0011-CHORE.md` with decided parameters (`[x]`), `status: proposed` (and `change: english-base-root-docs`), and remove stale wording referring to `ISS-0013-CHORE` as uncompleted.
@@ -49,8 +49,8 @@ Standardizing root documents onto the same `base` (`en`) + `supported` (`["ja"]`
 ### Modified Capabilities
 
 - `localization`: Support a docs-only self-check profile (`verification.profile: "docs"` in `ai-ddd.config.json`) with configurable/root document roots (`README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/issue-rules.md`, `docs/concept.md`, `docs/glossary.md`, `docs/issues/*.md`, `openspec/specs/*/spec.md`, excluding generated `docs/roadmap.md`).
-- `issue-roadmap`: Exclude derived locale sibling files (`ISS-*.<locale>.md`) from `loadIssueFiles` base record parsing; document English base + stamped sibling rules for `docs/issues/ISS-*.md` and replace "English master" wording with "English base".
-- `project-glossary`: Replace "English master" / 「英語マスター」 wording with "English base" / 「英語基調」 and add mechanical terminology/legacy-phrase consistency verification against `docs/glossary.md` / `docs/glossary.ja.md`.
+- `issue-roadmap`: Exclude derived locale sibling files (`ISS-*.<locale>.md`) from `loadIssueFiles` base record parsing; document English base + stamped sibling rules for `docs/issues/ISS-*.md` and replace `English master` wording with "English base".
+- `project-glossary`: Replace `English master` / `英語マスター` wording with "English base" / 「英語基調」 and add mechanical terminology/legacy-phrase consistency verification against `docs/glossary.md` / `docs/glossary.ja.md`.
 
 ## Impact
 

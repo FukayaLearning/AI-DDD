@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0011-CHORE.md sha256=2b6ef6e9710d274f2181827af6078fc01812e7e333018b05b6b4f4b9ff1e36b8 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0011-CHORE.md sha256=decc7f756bf50cba400c8f20954736bf2afce78924fe0031ca064a0be348e6ba locale=ja -->
 
 # ISS-0011-CHORE: リポジトリ自身のドキュメントを英語基調にし、サポート言語派生（.ja.md 等）を整備する
 
@@ -13,7 +13,7 @@ AI-DDD リポジトリ自身のドキュメント各種を英語基調（`en` �
 - `docs/issue-rules.md` と `docs/issues/ISS-*.md` は英語ファイル名の中に日本語本文が入っている。また `loadIssueFiles` が `docs/issues/*.md` をすべて読むため、`ISS-*.ja.md` を置くと `roadmap --check` が失敗する。
 - `README.md` にも `.ja.md` がない。
 - 翻訳元（基調文書）の SHA-256 刻印と陳腐化検査（`ai-ddd verify` 等のセルフ検査）がルート自身に適用されていない。
-- `docs/glossary.ja.md` 等の一部に残っている「英語マスター」表記も「英語基調（基調文書）」へ整理する必要がある。
+- `docs/glossary.ja.md` 等の一部に残っている `英語マスター` 表記も「英語基調（基調文書）」へ整理する必要がある。
 
 ## 期待する姿
 

@@ -294,4 +294,67 @@ function makeFixture({
   }
 }
 
+// 15. Recursive scan covers docs/issues (*.md and *.ja.md), root .ja.md, and active changes (excluding archive)
+{
+  const dir = makeFixture({ master: DEFAULT_MASTER, ja: DEFAULT_JA });
+  try {
+    fs.mkdirSync(path.join(dir, "docs", "issues"), { recursive: true });
+    fs.mkdirSync(path.join(dir, "openspec", "changes", "active-chg"), { recursive: true });
+    fs.mkdirSync(path.join(dir, "openspec", "changes", "archive", "old-chg"), { recursive: true });
+
+    fs.writeFileSync(path.join(dir, "README.ja.md"), "英語マスター の旧表記\n", "utf8");
+    fs.writeFileSync(
+      path.join(dir, "docs", "issues", "ISS-0001-FEATURE.ja.md"),
+      "<!-- ai-ddd-translation: source=ISS-0001-FEATURE.md sha256=0000000000000000000000000000000000000000000000000000000000000000 locale=ja -->\n英語マスター\n",
+      "utf8"
+    );
+    fs.writeFileSync(
+      path.join(dir, "openspec", "changes", "active-chg", "proposal.md"),
+      "Uses English master terminology.\n",
+      "utf8"
+    );
+    fs.writeFileSync(
+      path.join(dir, "openspec", "changes", "archive", "old-chg", "proposal.md"),
+      "Historical English master and 英語マスター wording.\n",
+      "utf8"
+    );
+
+    const report = verifyGlossary(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some(
+        (e) =>
+          e.includes("[Deprecated Terminology]") &&
+          e.includes("README.ja.md") &&
+          e.includes("英語マスター")
+      ),
+      JSON.stringify(report.errors)
+    );
+    assert.ok(
+      report.errors.some(
+        (e) =>
+          e.includes("[Deprecated Terminology]") &&
+          e.includes("docs/issues/ISS-0001-FEATURE.ja.md") &&
+          e.includes("英語マスター")
+      ),
+      JSON.stringify(report.errors)
+    );
+    assert.ok(
+      report.errors.some(
+        (e) =>
+          e.includes("[Deprecated Terminology]") &&
+          e.includes("openspec/changes/active-chg/proposal.md") &&
+          e.includes("English master")
+      ),
+      JSON.stringify(report.errors)
+    );
+    assert.ok(
+      !report.errors.some((e) => e.includes("openspec/changes/archive/")),
+      `archived change should be excluded: ${JSON.stringify(report.errors)}`
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 console.log("PASS: glossary reference-integrity verification tests");
