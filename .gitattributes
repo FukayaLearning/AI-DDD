@@ -1,0 +1,7 @@
+# Generated artifacts collapsed in GitHub PR diffs (ISS-0023-CHORE)
+# Translation files (**/*.ja.md, openspec/specs/**/spec.*.md) are intentionally
+# NOT marked linguist-generated because humans review translation meaning.
+docs/roadmap.md linguist-generated=true
+docs/roadmap.ja.md linguist-generated=true
+docs/traceability/matrix.md linguist-generated=true
+examples/*/docs/traceability/matrix.md linguist-generated=true
