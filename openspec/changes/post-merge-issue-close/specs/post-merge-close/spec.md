@@ -1,0 +1,56 @@
+# Spec Delta
+
+## Purpose
+
+Deterministically archive merged OpenSpec changes, mark linked pre-issues `done`, re-stamp derived translation siblings, regenerate the roadmap, and open a follow-up PR with `Closes #N` when a pull request merges into `master` without depending on an AI agent.
+
+## ADDED Requirements
+
+### Requirement: Deterministic post-merge target identification
+`ai-ddd roadmap --close` MUST identify linked `ISS-<NNNN>-<TYPE>` / `ISS2-<NNNN>-<TYPE>` issues and active OpenSpec changes from the merged PR's changed file list first (`openspec/changes/<change>/`, excluding `archive/`, and its `proposal.md` `Issue:` line). Only when zero issue IDs are matched from changed `proposal.md` files, it MUST fall back to explicit `ISS-` / `ISS2-` IDs or GitHub closing keywords (`Closes #N`, `Fixes #N`, `Resolves #N`) in the PR title and body. When multiple issues or changes match, all matched items MUST be processed sequentially. When zero items match, the command MUST exit with code 0 and report `skipped: true`.
+
+#### Scenario: Change diff proposal identifies the target issue and change
+- **GIVEN** a merged PR modifies `openspec/changes/my-change/proposal.md` containing `Issue: ISS-0034-FEATURE`
+- **WHEN** `ai-ddd roadmap --close` runs
+- **THEN** it selects `my-change` and `ISS-0034-FEATURE` without relying on PR body text
+
+#### Scenario: PR without change diff falls back to PR title and body
+- **GIVEN** a merged PR has no files under `openspec/changes/` and its body contains `Closes #34`
+- **WHEN** `ai-ddd roadmap --close` runs
+- **THEN** it resolves GitHub Issue #34 to `ISS-0034-FEATURE` in `docs/issues/`
+
+#### Scenario: Multiple matched issues and changes are all processed
+- **GIVEN** a merged PR modifies two active changes linked to two distinct issues
+- **WHEN** `ai-ddd roadmap --close` runs
+- **THEN** both changes are archived and both issues are marked `done` sequentially
+
+#### Scenario: Unlinked PR skips cleanly
+- **GIVEN** a merged PR touches no active change and mentions no issue ID or closing keyword
+- **WHEN** `ai-ddd roadmap --close` runs
+- **THEN** it makes no file mutations, reports `skipped: true`, and exits with code 0
+
+### Requirement: Post-merge archiving, issue closure, translation re-stamping, and roadmap regeneration
+For each matched target, `ai-ddd roadmap --close` MUST move the active change directory to `openspec/changes/archive/<YYYY-MM-DD>-<change>/` without modifying `openspec/specs/`, update the base issue file's front-matter `status:` to `done` (leaving already `done` or `rejected` issues untouched), re-stamp any existing derived locale siblings (such as `.ja.md`) with the updated base SHA-256 hash, and regenerate `docs/roadmap.md` and `docs/roadmap.ja.md`. When `--dry-run` is passed, it MUST report planned actions without mutating files.
+
+#### Scenario: Active change is archived and issue is marked done
+- **GIVEN** active change `my-change` and issue `docs/issues/ISS-0034-FEATURE.md` (`status: review`) with stamped sibling `ISS-0034-FEATURE.ja.md`
+- **WHEN** `ai-ddd roadmap --close --date 2026-12-20` runs
+- **THEN** `openspec/changes/my-change` moves to `openspec/changes/archive/2026-12-20-my-change`, `status` becomes `done`, `ISS-0034-FEATURE.ja.md` is re-stamped, and `docs/roadmap.md` / `docs/roadmap.ja.md` omit the closed issue
+
+#### Scenario: Existing archive destination fails without overwriting
+- **GIVEN** `openspec/changes/archive/2026-12-20-my-change` already exists
+- **WHEN** `ai-ddd roadmap --close --date 2026-12-20` runs
+- **THEN** the command fails with exit code 1 and does not overwrite the existing archive directory
+
+#### Scenario: Dry run makes no mutations
+- **GIVEN** a valid matched change and issue
+- **WHEN** `ai-ddd roadmap --close --dry-run --json` runs
+- **THEN** it prints the planned actions and leaves all files unchanged
+
+### Requirement: Post-merge GitHub Actions follow-up PR pipeline
+The repository MUST provide `.github/workflows/post-merge-close.yml` triggered on `pull_request` (`types: [closed]`, `branches: [master]`) when `merged == true`, skipping follow-up PR branches (`chore/close-issue-*`). When `ai-ddd roadmap --close` produces changes, the workflow MUST verify with `roadmap --check` and `verify`, commit to `chore/close-issue-pr-<PR_NUMBER>`, open a PR targeting `master` with `Closes #<N>` for every closed GitHub Issue number, and enable auto-merge when `allow_auto_merge` is `true` (or merge directly when `master` is unprotected).
+
+#### Scenario: Post-merge workflow opens verified follow-up PR
+- **GIVEN** a PR linked to `ISS-0034-FEATURE` is merged into `master`
+- **WHEN** `.github/workflows/post-merge-close.yml` runs
+- **THEN** it executes `ai-ddd roadmap --close`, verifies repository checks, pushes `chore/close-issue-pr-<N>`, and opens a follow-up PR containing `Closes #34`
