@@ -6,7 +6,7 @@
 - [x] 1.3 Wire `ai-ddd roadmap --close` flags (`--changed-files`, `--pr-title`, `--pr-body-file`, `--date`, `--dry-run`, `--json`) and help text into `src/cli.js`.
 
 ## 2. GitHub Actions Pipeline & Docs
-- [ ] 2.1 Add `.github/workflows/post-merge-close.yml` with loop guard, PR metadata collection, `ai-ddd roadmap --close`, verification (`roadmap --check` + `verify`), follow-up PR creation with `Closes #N`, and auto-merge / direct-merge handling.
+- [x] 2.1 Add `.github/workflows/post-merge-close.yml` with loop guard, PR metadata collection, `ai-ddd roadmap --close`, verification (`roadmap --check` + `verify`), follow-up PR creation with `Closes #N`, and auto-merge / direct-merge handling.
 - [ ] 2.2 Update `docs/issue-rules.md` to document `openspec sync` before PR creation and automated post-merge archive/closure.
 
 ## 3. Tests & Verification
