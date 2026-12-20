@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0037-HOTFIX.md sha256=853d37446127e21b1d022cc99a03af6fffd9ac7091119adea10c64f17222b9ac locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0037-HOTFIX.md sha256=fc7a2873ba5fc52cbdd61fc883bc4d55024339910c641d3b624de6b20799e61b locale=ja -->
 
 # ISS-0037-HOTFIX: マージ後パイプラインが bot マージ時に GitHub Issue を明示クローズする
 

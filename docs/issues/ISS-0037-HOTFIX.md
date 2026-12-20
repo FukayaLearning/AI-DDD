@@ -1,6 +1,6 @@
 ---
 id: ISS-0037-HOTFIX
-status: proposed
+status: review
 category: BUG
 agreed: 2026-12-20
 change: hotfix-close-issue-on-bot-merge
