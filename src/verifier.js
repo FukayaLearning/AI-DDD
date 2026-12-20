@@ -2,7 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEFAULT_MAX_FILES_PER_DIR, loadProjectConfig } from "./config.js";
+import { verifyGlossary } from "./glossary.js";
 import { verifyTranslations, verifyUiCatalogs } from "./i18n.js";
+import { checkRoadmap } from "./roadmap.js";
 import { verifyIntegrationChecklists, verifyTestCaseIds } from "./test-spec.js";
 import { analyzeTraceability } from "./tracer.js";
 
@@ -529,6 +531,34 @@ export function verifyProject(targetDir) {
     };
   }
 
+  const loadedCfg = loadProjectConfig(absTarget);
+  if (loadedCfg.error) {
+    errors.push(`Invalid ${path.basename(loadedCfg.path)}: ${loadedCfg.error}`);
+  }
+  const localeConfig = loadedCfg.config?.locale ?? { base: "en", supported: [] };
+  if (loadedCfg.config?.verification?.profile === "docs") {
+    errors.push(
+      ...verifyTranslations(absTarget, localeConfig, warnings, {
+        extraPaths: loadedCfg.config.verification.docs,
+      })
+    );
+    const glossaryReport = verifyGlossary(absTarget);
+    if (!glossaryReport.skipped) {
+      errors.push(...glossaryReport.errors);
+    }
+    const roadmapReport = checkRoadmap(absTarget);
+    if (!roadmapReport.skipped) {
+      errors.push(...roadmapReport.errors);
+    }
+    return {
+      ok: errors.length === 0,
+      target: absTarget,
+      errors,
+      warnings,
+      stats: { filesChecked: 0, driverFilesChecked: 0, profile: "docs" },
+    };
+  }
+
   // 1. OpenSpec + Strategic DDD docs check
   const configPath = path.join(absTarget, "openspec", "config.yaml");
   if (!fs.existsSync(configPath)) {
@@ -545,16 +575,11 @@ export function verifyProject(targetDir) {
   if (!fs.existsSync(ulPath)) errors.push("Missing docs/domain/ubiquitous-language.md");
   if (!fs.existsSync(cmPath)) errors.push("Missing docs/domain/context-map.md");
 
-  const loadedCfg = loadProjectConfig(absTarget);
-  if (loadedCfg.error) {
-    errors.push(`Invalid ${path.basename(loadedCfg.path)}: ${loadedCfg.error}`);
-  }
   const projectSchemaVersion = loadedCfg.exists ? (loadedCfg.config?.schemaVersion ?? 1) : 1;
   const strictV2 = projectSchemaVersion >= 2;
   const v2Sink = strictV2 ? errors : warnings;
   const maxFilesPerDir =
     loadedCfg.config?.structure?.maxFilesPerDirectory ?? DEFAULT_MAX_FILES_PER_DIR;
-  const localeConfig = loadedCfg.config?.locale ?? { base: "en", supported: [] };
 
   const currentSchemaVer = readSchemaVersion(PLATFORM_SCHEMA_PATH) ?? 2;
   const targetSchemaVer = readSchemaVersion(

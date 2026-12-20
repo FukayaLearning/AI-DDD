@@ -9,30 +9,30 @@ title: Rename the issue open-questions section to parameters
 title_ja: 課題の「未決」セクションを「パラメーター」に改名する
 ---
 
-# ISS-0027-CHORE: 課題の「未決」セクションを「パラメーター」に改名する
+# ISS-0027-CHORE: Rename the issue open-questions section to parameters
 
-## 要求
+## Request
 
-課題の可変要素を「未決」ではなく「パラメーター」と呼びたい。決定後も「未決」という見出しが残ると、何が未決定なのかわかりにくい。
+Call the variable elements of an issue "Parameters" (`パラメーター`) instead of "Open Questions" (`未決`). Leaving an "Open Questions" heading even after decisions are made makes it hard to tell what is still undecided.
 
-## 課題
+## Problem
 
-- `docs/issues/ISS-*.md` と GitHub Issue 本文の多くが `## 未決` を使っている。
-- 人間が決定した後も `## 未決` の見出しが残り、決定済みなのか未決定なのか読み取りにくい。
-- `## 決定事項` を別に設けると、パラメーターと決定値の対応が分離する。
+- Many `docs/issues/ISS-*.md` files and GitHub Issue bodies use `## 未決`.
+- Even after a human makes decisions, the `## 未決` heading remains, making it hard to tell whether items are decided or undecided.
+- Adding a separate `## 決定事項` section separates each parameter from its chosen value.
 
-## 期待する姿
+## Expected State
 
-- 課題の可変要素を `## パラメーター` セクションにまとめる。
-- 各パラメーターは通し番号と選択肢を持ち、人間が決定した選択肢を `[x]` で記録する。
-- `docs/issue-rules.md`、`docs/issues/*.md`、`AGENTS.md`、`CLAUDE.md`、`README.md` の「未決」を「パラメーター」に統一する。
-- `docs/roadmap.md` / `docs/roadmap.ja.md` を再生成する。
+- Group an issue's variable elements under the `## パラメーター` section.
+- Each parameter has a sequential number and options, and records the human-chosen option with `[x]`.
+- Unify "未決" to "パラメーター" across `docs/issue-rules.md`, `docs/issues/*.md`, `AGENTS.md`, `CLAUDE.md`, and `README.md`.
+- Regenerate `docs/roadmap.md` / `docs/roadmap.ja.md`.
 
-## パラメーター
+## Parameters
 
-* [x] 1. 適用範囲: リポジトリ内の全 pre-issue と規約文書を一括で改名する（選択肢A）
+* [x] 1. Scope: Rename all pre-issues and policy documents in the repository in bulk (Option A)
 
-## 出典
+## Source
 
 - Issue: https://github.com/FukayaLearning/AI-DDD/issues/27
-- 合意日: 2026-12-07
+- Agreed date: 2026-12-07

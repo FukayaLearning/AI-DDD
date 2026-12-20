@@ -1,0 +1,186 @@
+<!-- ai-ddd-translation: source=spec.md sha256=e9d0b3d736029a47be4b22ba1370709d9a6bd1d95b62f36424c8d82b8ba235bf locale=ja -->
+
+# cli-installer 仕様
+
+## 目的
+OpenSpec（`ddd-driven`）、戦略的 DDD 文書、クリーンな 4 層言語スケルトン、配布形態別の結合テストハーネス、および静的ガバナンス検証を備えた新規・既存 Git リポジトリを初期化する Node.js CLI（`ai-ddd`）を定義する。
+
+## 要件
+
+### Requirement: Interactive and non-interactive project initialization
+CLI は、`typescript` / `python` / `go` / `rust`、配布形態 `docker` / `binary` / `library`、必須の基調ロケール（既定 `en`）、および 0 個以上の任意のサポートロケールに対応し、対話プロンプトと非対話フラグ（`--target`, `--name`, `--context`, `--context-code`, `--lang`, `--dist`, `--base-locale`, `--supported-locales`, レガシー `--locale`, `--tools`, `--global-schema`, `--yes`）を持つ `ai-ddd init` コマンドを提供 SHALL する。
+
+#### Scenario: Non-interactive initialization creates runnable clean skeleton
+- **GIVEN** 空または既存のターゲットディレクトリ
+- **WHEN** `ai-ddd init --target <dir> --name <name> --context <ctx> --lang typescript --dist docker --yes` を実行する
+- **THEN** `<dir>` に `openspec/schemas/ddd-driven/`、`openspec/config.yaml`（`schema: ddd-driven`）、AI ツール設定、`docs/domain/`、`docs/testing/` テスト仕様スケルトン、`Result<T, E>` とテストケース ID を持つモジュール分割 4 層スケルトン、単体/C1 カバレッジ設定、Mock+Playwright テストハーネス、Docker 結合テスト足場、および `locale: { base: "en", supported: [] }` の `ai-ddd.config.json` が配置され、`ai-ddd verify` が成功する
+
+#### Scenario: Global schema deployment option
+- **GIVEN** `ai-ddd init` に `--global-schema` を指定した
+- **WHEN** 初期化を実行する
+- **THEN** `ddd-driven` スキーマは `${XDG_DATA_HOME:-~/.local/share}/openspec/schemas/ddd-driven` にもインストールされる
+
+#### Scenario: Non-English locale initialization
+- **GIVEN** `ai-ddd init` に `--locale ja` を指定した
+- **WHEN** 初期化を実行する
+- **THEN** `--base-locale en --supported-locales ja` として扱われ、`locale: { base: "en", supported: ["ja"] }` を記録し、刻印済み `docs/domain/*.ja.md` と `en`/`ja` メッセージカタログを生成し、Web UI は既定で基調ロケール `en` を描画し `APP_LOCALE=ja` で `ja` へ切り替わる
+
+#### Scenario: Multi-supported locales initialization
+- **GIVEN** `--base-locale en --supported-locales ja,fr` を指定した
+- **WHEN** 初期化を実行する
+- **THEN** `ai-ddd.config.json` に `locale: { base: "en", supported: ["ja", "fr"] }` が記録され、永続文書向けの刻印済み `*.ja.md` と `*.fr.md`、`presentation/i18n/` の `en`/`ja`/`fr` カタログが生成され、Web UI は既定で `en` を描画しつつ `ja`/`fr` へ切替可能となる
+
+#### Scenario: Non-English base locale initialization
+- **GIVEN** `--base-locale ja --supported-locales en` を指定した
+- **WHEN** 初期化を実行する
+- **THEN** `ai-ddd.config.json` に `locale: { base: "ja", supported: ["en"] }` が記録され、基調 `.md` 文書は `ja` で生成され、刻印済み `*.en.md` 派生翻訳が生成され、Web UI は既定で `ja` を描画しつつ `en` へ切替可能となる
+
+#### Scenario: Conflicting locale flags are rejected without writing files
+- **GIVEN** `--locale ja` が `--base-locale` または `--supported-locales` と併用された
+- **WHEN** `ai-ddd init` を実行する
+- **THEN** ファイルを一切書き込まず終了コード 1 で終了し、競合するフラグを報告する
+
+#### Scenario: Invalid locale code is rejected
+- **GIVEN** `--base-locale`、`--supported-locales`、`--locale` に不正な BCP 47 タグ（`--base-locale ""` のような明示的空値を含む）が含まれるか、`--supported-locales` が基調ロケールを含む
+- **WHEN** `ai-ddd init` を実行する
+- **THEN** ファイルを一切書き込まず終了コード 1 で終了し、不正または衝突したロケールを報告する
+
+#### Scenario: Interactive initialization prompts for base and supported locales
+- **GIVEN** 言語フラグなしで `ai-ddd init` を実行する対話 TTY セッション
+- **WHEN** 初期化がプロジェクトオプションを入力要求する
+- **THEN** 必須の基調ロケール（既定 `en`）と任意のカンマ区切りサポートロケール（既定空）を入力要求し、不正な BCP 47 タグ・不正 CSV・基調ロケール衝突があれば即時にエラーを表示して再入力を求める（`none` または空入力はサポートロケールなし）
+
+### Requirement: Static architecture and coverage governance verification
+CLI は、レイヤー依存違反、インラインカバレッジ除外コメント、`infrastructure/drivers/` 内の条件分岐、または DDD モデル整合違反を検出した場合に非ゼロで終了する `ai-ddd verify --target <dir>` コマンドを提供 SHALL する。モデル整合検査は、集約・値オブジェクトのフィールドカプセル化、ドメインイベント送出または record-only 明示の存在、およびユビキタス言語用語とドメイン識別子の整合をカバー SHALL する。
+
+#### Scenario: Layer boundary violation is rejected
+- **GIVEN** `domain` が `application`/`infrastructure`/`presentation` をインポートしている（または `application` が `infrastructure`/`presentation`、`presentation` が `infrastructure` をインポートしている）
+- **WHEN** `ai-ddd verify --target <dir>` を実行する
+- **THEN** 終了コード 1 で失敗し、違反ファイルと依存先を報告する
+
+#### Scenario: Inline coverage suppression and driver branching are rejected
+- **GIVEN** ソース内のインラインカバレッジ抑止ディレクティブ（`v8 ignore`, `istanbul ignore`, `pragma: no cover`, `#[coverage(off)]`）または `infrastructure/drivers/` 内の `if`/`switch`/`match`/三項演算子分岐
+- **WHEN** `ai-ddd verify --target <dir>` を実行する
+- **THEN** 終了コード 1 で失敗し、違反したルールを特定する
+
+#### Scenario: Aggregate or value-object encapsulation violation is reported
+- **GIVEN** Go または Rust で可変状態を公開フィールドとして露出している集約または値オブジェクト
+- **WHEN** `ai-ddd verify --target <dir>` を実行する
+- **THEN** 終了コード 1 で失敗し、集約・ファクトリ境界を回避する型とフィールドを報告する
+
+#### Scenario: Domain events without a dispatch or record-only declaration are reported
+- **GIVEN** イベントを記録するが送出/outbox 経路も record-only の明示宣言もない集約
+- **WHEN** `ai-ddd verify --target <dir>` を実行する
+- **THEN** 終了コード 1 で失敗し、集約と欠落したイベントライフサイクルを報告する
+
+#### Scenario: Ubiquitous-language term mismatch is reported
+- **GIVEN** `docs/domain/ubiquitous-language.md` で宣言されているがソースツリー内のドメイン識別子として現れない用語
+- **WHEN** `ai-ddd verify --target <dir>` を実行する
+- **THEN** 終了コード 1 で失敗し、不一致の用語を報告する
+
+### Requirement: Verification evidence completeness check
+CLI は、アクティブ変更の `[verify]` タスクで `README.md` または（`check.sh` と `result.txt`）もしくは `review.md` が欠落している場合に非ゼロで終了する `ai-ddd evidence --check [--change <name>] [--target <dir>] [--json]` を提供 SHALL する。`README.md` は `Task:`、`Commit:`、`Files:`、`Result:` ラベルを含め SHALL する。`openspec/changes/archive/` 配下の変更は無視 SHALL する。
+
+#### Scenario: Missing evidence fails the check
+- **GIVEN** `evidence/<task-id>/README.md` のないアクティブ変更の `[verify]` タスク
+- **WHEN** `ai-ddd evidence --check --change <name>` を実行する
+- **THEN** 終了コード 1 で終了し、タスク ID と欠落パスを報告する
+
+#### Scenario: Complete evidence passes the check
+- **GIVEN** 対象変更の全 `[verify]` タスクが必須証跡ファイルとラベルを持つ
+- **WHEN** `ai-ddd evidence --check --change <name>` を実行する
+- **THEN** 終了コード 0 で終了し、検証済みタスク数を報告する
+
+#### Scenario: Archived changes are not checked
+- **GIVEN** 証跡規約導入前のアーカイブ済み変更
+- **WHEN** `--change` なしで `ai-ddd evidence --check` を実行する
+- **THEN** アーカイブ済み変更は無視され失敗しない
+
+### Requirement: Distributed copy drift detection
+プラットフォームの検証（`npm run verify:examples`）は、各リファレンスサンプルに配置された `ddd-driven` スキーマ・テンプレートおよび各 AI ツール向け `ddd-workflow` スキルが、ルートの原本と内容一致することを検査し、差分があれば失敗 MUST する。
+
+#### Scenario: Example schema diverges from the root schema
+- **GIVEN** `examples/go/openspec/schemas/ddd-driven/templates/tasks.md` がルートの `schemas/ddd-driven/templates/tasks.md` と異なる
+- **WHEN** `npm run verify:examples` を実行する
+- **THEN** コマンドは非ゼロで終了し、差分のあるファイルと原本のパスを報告する
+
+### Requirement: Generated configuration rules are YAML-safe strings
+`ai-ddd init` は、生成する `openspec/config.yaml` の `rules` 配下の全スカラー値を YAML 安全なクォート済み文字列として出力 SHALL する。これにより `: ` や `#` などを含むルール文がマッピングやコメントではなく文字列要素としてパースされ、`rules.tasks` が `openspec` CLI から文字列配列として読める。
+
+#### Scenario: Rules containing a colon are parsed as strings
+- **GIVEN** `rules.tasks` に `Order TDD strictly: ...` のような文を含む `ai-ddd init` 生成プロジェクト
+- **WHEN** 生成プロジェクト内で `openspec new change <name>` または `openspec instructions tasks --change <name> --json` を実行する
+- **THEN** "Rules for 'tasks' must be an array of strings" 警告は出ず、`rules.tasks` 配列が適用される
+
+#### Scenario: Distributed example configurations stay YAML-safe
+- **GIVEN** `examples/{typescript,python,go,rust}/openspec/config.yaml` のリファレンス実装
+- **WHEN** `npm run verify:examples` を実行する
+- **THEN** 各サンプルの `rules` スカラーはクォートされ、`rules.tasks` は文字列配列としてパースされ、生成器出力からの乖離があればドリフトが報告される
+
+### Requirement: Generated project configuration carries verification evidence rules
+`ai-ddd init` は、生成する `openspec/config.yaml`（`rules.tasks` と `operations.apply.guidance`）および `AGENTS.md` に `[verify]` 検証証跡規約を含め SHALL する。
+
+#### Scenario: Generated configuration carries evidence rules
+- **GIVEN** 任意の言語・配布形態で `ai-ddd init` が完了した
+- **WHEN** 生成された `openspec/config.yaml` を検査する
+- **THEN** `rules.tasks` と `operations.apply.guidance` に `[verify]` タグ、`evidence/<task-id>/` レイアウト（`Task:`/`Commit:`/`Files:`/`Result:` を持つ `README.md`、および `check.sh` + `result.txt` または `review.md`）、証跡をタスクとコミットする要件、アーカイブ時の保持が記載されている
+
+#### Scenario: Generated AGENTS.md carries evidence convention
+- **GIVEN** `ai-ddd init` が完了した
+- **WHEN** 生成された `AGENTS.md` を検査する
+- **THEN** `[verify]` タグ、`evidence/<task-id>/` レイアウト、タスクとのコミット、`ai-ddd evidence --check` コマンドが記載されている
+
+### Requirement: Roadmap generation and verification command
+CLI は `ai-ddd roadmap --write --target <dir>` で `docs/issues/` から `docs/roadmap.md` と `docs/roadmap.ja.md` を生成 SHALL する。`ai-ddd roadmap --check --target <dir>` は roadmap と課題ファイルの整合を検査し、違反があれば終了コード 1 で失敗 SHALL する。`--json` 指定時は結果を JSON で標準出力に出力 SHALL する。`docs/issues/` が存在しない場合は検査をスキップ SHALL する。
+
+#### Scenario: Roadmap is generated
+- **GIVEN** `docs/issues/` に合意済み課題ファイルがある
+- **WHEN** `ai-ddd roadmap --write --target <dir>` を実行する
+- **THEN** `docs/roadmap.md` と `docs/roadmap.ja.md` が生成され、コマンドは終了コード 0 で終了する
+
+#### Scenario: Inconsistent roadmap fails the check
+- **GIVEN** `docs/issues/` に重複した課題ID がある
+- **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
+- **THEN** コマンドは終了コード 1 で失敗し、重複した ID を報告する
+
+#### Scenario: Missing roadmap directory is skipped
+- **GIVEN** `docs/issues/` を持たないプロジェクト
+- **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
+- **THEN** コマンドは終了コード 0 で終了し、検査をスキップする
+
+### Requirement: Base branch sync check for the roadmap command
+`ai-ddd roadmap --check --target <dir> --base <ref>` は、現在のブランチが `<ref>` を含まない場合に終了コード 1 で失敗 SHALL する。`--base` が指定されない場合は既存の roadmap 検査のみを実行 SHALL する。対象が Git 管理下でない場合は base 検査をスキップ SHALL する。
+
+#### Scenario: Branch behind the base fails
+- **GIVEN** `feat/example` ブランチが `origin/master` の最新コミットを含んでいない
+- **WHEN** `ai-ddd roadmap --check --target <dir> --base origin/master` を実行する
+- **THEN** コマンドは終了コード 1 で失敗し、base ブランチの取り込みが必要であることを報告する
+
+#### Scenario: Up-to-date branch passes
+- **GIVEN** `feat/example` ブランチが `origin/master` を含む
+- **WHEN** `ai-ddd roadmap --check --target <dir> --base origin/master` を実行する
+- **THEN** コマンドは roadmap 検査を実行し、違反がなければ終了コード 0 で終了する
+
+#### Scenario: Non-Git target skips the base check
+- **GIVEN** Git 管理下でないターゲットディレクトリ
+- **WHEN** `ai-ddd roadmap --check --target <dir> --base origin/master` を実行する
+- **THEN** base 検査はスキップされ、roadmap 検査の結果のみで終了する
+
+### Requirement: Glossary reference-integrity verification command
+
+CLI は `ai-ddd glossary --check [--target <dir>] [--json]` を提供 SHALL する。英語版・日本語版の存在、翻訳ヘッダの有無と陳腐化、相対リンクの解決、用語ID の一致、必須用語の存在を検査し、違反があれば終了コード 1 で失敗 MUST する。`docs/glossary.md` を持たないプロジェクトでは終了コード 0 でスキップ SHALL する。`--json` は結果を JSON で標準出力に出力 SHALL する。
+
+#### Scenario: Valid glossary passes
+- **GIVEN** `docs/glossary.md` と `docs/glossary.ja.md` が整合している
+- **WHEN** `ai-ddd glossary --check --target <dir>` を実行する
+- **THEN** コマンドは終了コード 0 で終了し、検査した用語数を報告する
+
+#### Scenario: Project without glossary is skipped
+- **GIVEN** `docs/glossary.md` を持たない生成プロジェクト
+- **WHEN** `ai-ddd glossary --check --target <dir>` を実行する
+- **THEN** コマンドは終了コード 0 で終了し、検査をスキップする
+
+#### Scenario: JSON output reports violations
+- **GIVEN** 用語ID が英語版と日本語版で一致しない
+- **WHEN** `ai-ddd glossary --check --target <dir> --json` を実行する
+- **THEN** 標準出力に `ok: false` と違反の配列を含む JSON が出力され、終了コードは 1 になる

@@ -2,32 +2,32 @@
 
 ## Purpose
 
-レビュー依頼前に base ブランチの最新変更を取り込み、生成 roadmap の再生成と鮮度検査を機械的に担保する。
+Ensure the latest changes from the base branch are merged before review, and mechanically verify regeneration and freshness of the generated roadmap.
 
 ## Requirements
 
 ### Requirement: CI pre-review gate
-リポジトリは、pull request 時に base ブランチを取り込み、`ai-ddd roadmap --check --base <ref>`、roadmap の再生成と差分検査、`npm test`、`npm run verify:examples` を実行する GitHub Actions ワークフローを持た MUST する。同期漏れ、生成物の陳腐化、またはテスト失敗がある場合、ワークフローは失敗 MUST する。
+The repository MUST have a GitHub Actions workflow that, on pull requests, fetches the base branch and runs `ai-ddd roadmap --check --base <ref>`, roadmap regeneration and diff check, `npm test`, and `npm run verify:examples`. If the branch is behind, generated artifacts are stale, or tests fail, the workflow MUST fail.
 
 #### Scenario: Stale roadmap fails the gate
-- **GIVEN** PR ブランチで `docs/issues/` が変更されているが `docs/roadmap.md` が再生成されていない
-- **WHEN** PR の CI が `ai-ddd roadmap --write` を実行して差分を検査する
-- **THEN** ワークフローは失敗し、再生成が必要であることを報告する
+- **GIVEN** a PR branch modifies `docs/issues/` without regenerating `docs/roadmap.md`
+- **WHEN** PR CI runs `ai-ddd roadmap --write` and checks for a diff
+- **THEN** the workflow fails and reports that regeneration is required
 
 #### Scenario: Branch behind the base fails the gate
-- **GIVEN** PR ブランチが base ブランチの最新コミットを含んでいない
-- **WHEN** PR の CI が `ai-ddd roadmap --check --base origin/<base>` を実行する
-- **THEN** ワークフローは失敗し、base ブランチの取り込みが必要であることを報告する
+- **GIVEN** a PR branch does not contain the latest commit of the base branch
+- **WHEN** PR CI runs `ai-ddd roadmap --check --base origin/<base>`
+- **THEN** the workflow fails and reports that the base branch must be merged
 
 #### Scenario: Up-to-date branch passes the gate
-- **GIVEN** PR ブランチが base ブランチを含み、roadmap が最新である
-- **WHEN** PR の CI が検査を実行する
-- **THEN** ワークフローは成功する
+- **GIVEN** a PR branch contains the base branch and the roadmap is up to date
+- **WHEN** PR CI runs the checks
+- **THEN** the workflow succeeds
 
 ### Requirement: Pre-review sync documentation
-プロジェクトの文書（`AGENTS.md` / `CLAUDE.md` / `README.md`）は、レビュー依頼前に base ブランチを取り込み、`ai-ddd roadmap --write` で roadmap を再生成し、`ai-ddd roadmap --check --base <ref>` で検査する手順を記載 MUST する。
+Project documentation (`AGENTS.md`, `CLAUDE.md`, `README.md`) MUST describe how to merge the base branch, regenerate the roadmap with `ai-ddd roadmap --write`, and verify with `ai-ddd roadmap --check --base <ref>` before requesting review.
 
 #### Scenario: Author follows the documented step
-- **GIVEN** レビュー依頼前の開発者
-- **WHEN** 文書の手順に従う
-- **THEN** base ブランチの取り込み、roadmap の再生成、`--base` 検査が実行できる
+- **GIVEN** a developer preparing to request review
+- **WHEN** they follow the documented steps
+- **THEN** they can merge the base branch, regenerate the roadmap, and run the `--base` check

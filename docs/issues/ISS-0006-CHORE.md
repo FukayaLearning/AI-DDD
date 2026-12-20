@@ -11,41 +11,41 @@ title_ja: AI-DDD のコンセプトを docs/concept.md にまとめる
 
 # ISS-0006-CHORE: Document the AI-DDD concept in docs/concept.md
 
-## 要求
+## Request
 
-AI-DDD の考え方を、ソフトウェア工学者にわかりやすく伝える文書がほしい。README の機能一覧だけでは設計思想が伝わらない。
+We want a document that clearly explains the AI-DDD approach to software engineers. A feature list in the README alone does not convey the design philosophy.
 
-## 課題
+## Issue
 
-設計思想（なぜ 5 段階か、なぜ C1 100% か、なぜ人間レビューを archive 後に集約するのか）が `README.md` の機能記述と `skills/ddd-workflow/SKILL.md` の制約リストに分散し、意図が追えない。
+The design philosophy (why 5 stages, why C1 100%, why human review is consolidated after archive) is scattered across feature descriptions in `README.md` and constraint lists in `skills/ddd-workflow/SKILL.md`, making the intent hard to follow.
 
-## 期待する姿
+## Expected State
 
-`docs/concept.md`（英語マスター）と `docs/concept.ja.md`（日本語版）に、少なくとも以下をまとめる。
+In `docs/concept.md` (English base) and `docs/concept.ja.md` (Japanese sibling), cover at least the following:
 
-1. **主目的**: AI の効率化ではなく、人間のレビューコストを削減することが主目的であること
-2. **層の整理**: 要求 > 課題 > 要件・仕様 > 設計 を区別し、上位から下位へ下りる流れ
-3. **課題ID とロードマップ**: Issue は確定前の想法、確定したらリポジトリで課題ID を採番して管理する住み分け
-4. **人間レビューの位置**: apply -> archive 完了後のプルリクエスト 1 点に集約し、ベースブランチへのマージを合意ゲートとする
-5. **差し戻しの原則**: 作業を取り消さず、後続の変更と修正プルリクエストで前に進ませる
-6. **プロトタイプ駆動**: 検証済み実物から仕様を作るため、コストをかけてもアイデアとの齟齬を構造的に消す
+1. **Primary goal**: Reducing human review cost — not merely speeding up AI — is the primary goal
+2. **Layer separation**: Distinguish Request > Issue > Requirement & Specification > Design, flowing top-down from higher to lower layers
+3. **Issue IDs and roadmap**: Separate responsibilities so GitHub Issues hold pre-agreement ideas while agreed items are assigned Issue IDs and managed in the repository
+4. **Position of human review**: Consolidate review into a single pull request after apply -> archive completes, using the merge into the base branch as the agreement gate
+5. **Forward-only rework principle**: Never undo work; move forward with follow-up changes and fix pull requests
+6. **Prototype-driven**: Generate specifications from verified working artifacts to structurally eliminate divergence from the idea, even at higher upfront cost
 
-## パラメーター
+## Parameters
 
-* [x] 1. `README.md` と `docs/concept.md` の役割分担: README=How、concept=Why とし、README から concept へリンクする（選択肢A）
-  * [x] 選択肢A: README=How、concept=Why とし、README から concept へリンクする(推奨:README は入口、concept は評価者が手法の妥当性を判断する材料になるため)
-  * [ ] 選択肢B: README に統合する(備考:文書が肥大化し、評価者と利用者の関心が混ざる)
-  * [ ] 選択肢C: 独立サイトにする(備考:リポジトリ外の管理になり、陳腐化しやすい)
-* [x] 2. 読者像: 評価者（ソフトウェア工学者）を主対象にする（選択肢A）
-  * [x] 選択肢A: 評価者（ソフトウェア工学者）を主対象にする(推奨:要求が「ソフトウェア工学者にわかりやすく伝える」ため)
-  * [ ] 選択肢B: 新規利用者を主対象にする(備考:README と重複しやすい)
-  * [ ] 選択肢C: 維持メンテナを主対象にする(備考:AGENTS/skills と重複しやすい)
-* [x] 3. `examples/*` の説明: 実証として 1 節に留め、詳細は `examples/*/README` へ委譲する（選択肢A）
-  * [x] 選択肢A: 実証として 1 節に留め、詳細は `examples/*/README` へ委譲する(推奨:本書の焦点がぼけず、コードの陳腐化に追随する必要も減るため)
-  * [ ] 選択肢B: 4 言語の実装詳細をすべて含める(備考:本書が肥大化し、コードの陳腐化に追随する必要がある)
-  * [ ] 選択肢C: 含めない(備考:手法の実証が伝わらない)
+* [x] 1. Role split between `README.md` and `docs/concept.md`: README=How, concept=Why, linking from README to concept (Option A)
+  * [x] Option A: README=How, concept=Why, linking from README to concept (Recommended: README is the entry point, while concept helps evaluators judge the validity of the method)
+  * [ ] Option B: Merge into README (Note: Document becomes bloated and mixes evaluator and user concerns)
+  * [ ] Option C: Separate standalone site (Note: Managed outside the repository and prone to going stale)
+* [x] 2. Target audience: Primary audience is evaluators (software engineers) (Option A)
+  * [x] Option A: Primary audience is evaluators (software engineers) (Recommended: Matches the request to "clearly explain to software engineers")
+  * [ ] Option B: Primary audience is new users (Note: Tends to overlap with README)
+  * [ ] Option C: Primary audience is maintainers (Note: Tends to overlap with AGENTS/skills)
+* [x] 3. Explanation of `examples/*`: Keep it to one section as empirical evidence and delegate details to `examples/*/README` (Option A)
+  * [x] Option A: Keep it to one section as empirical evidence and delegate details to `examples/*/README` (Recommended: Keeps the document focused and reduces the need to chase code staleness)
+  * [ ] Option B: Include full implementation details for all 4 languages (Note: Document becomes bloated and must keep up with code changes)
+  * [ ] Option C: Omit them (Note: Fails to show empirical evidence of the method)
 
-## 出典
+## Source
 
 - Issue: https://github.com/FukayaLearning/AI-DDD/issues/6
-- 合意日: 2026-11-30
+- Agreed date: 2026-11-30

@@ -590,4 +590,28 @@ function initGitRepo(dir) {
   }
 }
 
+// 31. Derived locale sibling issue files (e.g. .ja.md, .pt-BR.md) are skipped
+{
+  const dir = makeValidRepo();
+  try {
+    fs.writeFileSync(
+      path.join(dir, "docs", "issues", "ISS-0010-FEATURE.ja.md"),
+      "<!-- ai-ddd-translation: source=ISS-0010-FEATURE.md sha256=0000000000000000000000000000000000000000000000000000000000000000 locale=ja -->\n\n# 日本語\n",
+      "utf8"
+    );
+    fs.writeFileSync(
+      path.join(dir, "docs", "issues", "ISS-0010-FEATURE.pt-BR.md"),
+      "<!-- ai-ddd-translation: source=ISS-0010-FEATURE.md sha256=0000000000000000000000000000000000000000000000000000000000000000 locale=pt-BR -->\n\n# Português\n",
+      "utf8"
+    );
+    const loaded = loadIssueFiles(dir);
+    assert.equal(loaded.errors.length, 0, JSON.stringify(loaded.errors));
+    assert.equal(loaded.issues.length, 1);
+    const report = checkRoadmap(dir);
+    assert.equal(report.ok, true, JSON.stringify(report.errors));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 console.log("PASS: roadmap front-matter, issue ID, generation, check, and base sync tests");

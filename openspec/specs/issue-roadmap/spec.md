@@ -2,97 +2,102 @@
 
 ## Purpose
 
-合意済みの課題をリポジトリ内の 1 課題 1 ファイルで記録し、課題ID・状態・対応変更を機械検証可能にするとともに、そこから roadmap を生成して人間が優先順位と進捗を把握できるようにする。
+Record agreed issues one file per issue in the repository so issue IDs, statuses, and corresponding changes are machine-verifiable, and generate a roadmap so humans can track priorities and progress.
 
 ## Requirements
 
 ### Requirement: Issue identifier format
-課題ID は `ISS-<NNNN>-<TYPE>` 形式 MUST とする。`NNNN` は GitHub Issue 番号のゼロ埋め 4 桁、`TYPE` は `CHORE` / `FEATURE` / `HOTFIX` のいずれか MUST。`TYPE` は Issue 起票時に付与し、以後変更してはならない（MUST NOT）。Issue 番号が 9999 を超える場合は `ISS2-<NNNN>-<TYPE>` 名前空間へ移行 MUST する。重要度（Rank）は ID に含めてはならない（MUST NOT）。
+Issue IDs MUST use the `ISS-<NNNN>-<TYPE>` format. `NNNN` MUST be the zero-padded 4-digit GitHub Issue number, and `TYPE` MUST be one of `CHORE` / `FEATURE` / `HOTFIX`. `TYPE` is assigned at Issue creation and MUST NOT be changed thereafter. Issue numbers exceeding 9999 MUST move to the `ISS2-<NNNN>-<TYPE>` namespace. Priority (Rank) MUST NOT be included in the ID.
 
 #### Scenario: Issue number becomes a zero-padded identifier
-- **GIVEN** GitHub Issue #10 を起票し、作業種別を `FEATURE` と判定した
-- **WHEN** 課題をリポジトリへ取り込む
-- **THEN** 課題ID は `ISS-0010-FEATURE` となる
+- **GIVEN** GitHub Issue #10 is created and classified as `FEATURE`
+- **WHEN** the issue is imported into the repository
+- **THEN** the issue ID becomes `ISS-0010-FEATURE`
 
 #### Scenario: Type is frozen after creation
-- **GIVEN** `ISS-0010-FEATURE` として起票済みの課題
-- **WHEN** 作業の性質が `HOTFIX` に変わった
-- **THEN** ID は変更せず、作業種別の変更は新しい課題の起票として扱う
+- **GIVEN** an issue created as `ISS-0010-FEATURE`
+- **WHEN** the nature of the work changes to `HOTFIX`
+- **THEN** the ID is not changed; changing the type is handled by opening a new issue
 
 #### Scenario: Number overflow moves to the ISS2 namespace
-- **GIVEN** Issue 番号が 10000 の課題
-- **WHEN** 課題ID を採番する
-- **THEN** ID は `ISS2-10000-<TYPE>` となり、既存の `ISS-` ID と衝突しない
+- **GIVEN** an issue with Issue number 10000
+- **WHEN** the issue ID is assigned
+- **THEN** the ID becomes `ISS2-10000-<TYPE>`, avoiding collision with existing `ISS-` IDs
 
 ### Requirement: Per-issue files are the source of truth
-合意済みの課題は `docs/issues/ISS-<NNNN>-<TYPE>.md` として 1 課題 1 ファイルで記録 MUST する。ディレクトリはフラットとし、Status 変更のためにパスを移動してはならない（MUST NOT）。各ファイルは front-matter に `id` / `status` / `category` / `agreed` / `change` / `source` を持た MUST する。`rank` はファイルに持たない（MUST NOT）。
+Agreed issues MUST be recorded as one file per issue at `docs/issues/ISS-<NNNN>-<TYPE>.md`. The directory MUST be flat, and paths MUST NOT be moved when status changes. Each base file MUST carry YAML front-matter with `id`, `status`, `category`, `agreed`, `change`, and `source` (and MUST NOT carry `rank`). When derived locale siblings (e.g., `docs/issues/ISS-<NNNN>-<TYPE>.ja.md`) exist, they MUST NOT duplicate YAML front-matter and MUST carry an `ai-ddd-translation` header on line 1 referencing the base issue file.
 
 #### Scenario: Agreed issue is recorded as one file
-- **GIVEN** 人間が `ISS-0010-FEATURE` の着手を明示的に指示した
-- **WHEN** 課題をリポジトリへ取り込む
-- **THEN** `docs/issues/ISS-0010-FEATURE.md` が追加され、front-matter に ID・状態・カテゴリ・合意日・出典 Issue が記録される
+- **GIVEN** a human explicitly instructs starting `ISS-0010-FEATURE`
+- **WHEN** the issue is recorded in the repository
+- **THEN** `docs/issues/ISS-0010-FEATURE.md` is added with English prose and front-matter recording ID, status, category, agreed date, and source Issue
 
 #### Scenario: Status change edits only that issue's file
-- **GIVEN** `docs/issues/ISS-0010-FEATURE.md` の `status` が `ready`
-- **WHEN** 変更を起票して `proposed` に進める
-- **THEN** そのファイルの `status` 行だけが変更され、他の課題ファイルやパスは変更されない
+- **GIVEN** `docs/issues/ISS-0010-FEATURE.md` has `status: ready`
+- **WHEN** a change is proposed and status advances to `proposed`
+- **THEN** only that file's `status` (and `change`) lines are updated (and its `.ja.md` sibling is re-stamped if present); no other issue files or paths move
+
+#### Scenario: Derived issue sibling is ignored by roadmap loader
+- **GIVEN** `docs/issues/` contains both `ISS-0011-CHORE.md` (with front-matter) and `ISS-0011-CHORE.ja.md` (with `ai-ddd-translation` header and no front-matter)
+- **WHEN** `ai-ddd roadmap --check --target .` runs
+- **THEN** `loadIssueFiles` skips `ISS-0011-CHORE.ja.md` and validates only the base `ISS-0011-CHORE.md` record
 
 ### Requirement: Status and category value domains
-`status` は `ready` / `proposed` / `review` / `done` / `hold` / `rejected` のいずれか MUST。`category` は `BUG` / `QUAL` / `DOC` / `LOC` / `ARCH` / `TOOL` のいずれか MUST。`agreed` は ISO 8601 の日付（`YYYY-MM-DD`）MUST。`change` は `proposed` 以降で対応する変更名を持た MUST する。
+`status` MUST be one of `ready` / `proposed` / `review` / `done` / `hold` / `rejected`. `category` MUST be one of `BUG` / `QUAL` / `DOC` / `LOC` / `ARCH` / `TOOL`. `agreed` MUST be an ISO 8601 date (`YYYY-MM-DD`). `change` MUST hold the corresponding change name from `proposed` onward.
 
 #### Scenario: Invalid status is rejected
-- **GIVEN** front-matter の `status` が `doing` である
-- **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、ファイルと不正な値を報告する
+- **GIVEN** front-matter `status` is `doing`
+- **WHEN** `ai-ddd roadmap --check --target <dir>` runs
+- **THEN** the command fails with exit code 1 and reports the file and invalid value
 
 #### Scenario: Proposed issue without a change is rejected
-- **GIVEN** `status: proposed` だが `change` が空の課題ファイル
-- **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、対応変更の欠落を報告する
+- **GIVEN** an issue file with `status: proposed` and empty `change`
+- **WHEN** `ai-ddd roadmap --check --target <dir>` runs
+- **THEN** the command fails with exit code 1 and reports the missing change
 
 ### Requirement: Roadmap is generated from issue files
-`docs/roadmap.md`（英語マスター）と `docs/roadmap.ja.md` は `docs/issues/` から生成 MUST する。列は `ID` / `Category` / `Title` / `Agreed` / `Change` / `Status` MUST。`done` と `rejected` の課題は roadmap に出力してはならない（MUST NOT）。roadmap は生成物であり、手編集してはならない（MUST NOT）。
+`docs/roadmap.md` (English base) and `docs/roadmap.ja.md` MUST be generated from `docs/issues/`. Columns MUST be `ID`, `Category`, `Title`, `Agreed`, `Change`, and `Status`. `done` and `rejected` issues MUST NOT appear in the roadmap. The roadmap is a generated artifact and MUST NOT be edited by hand.
 
 #### Scenario: Roadmap lists active issues only
-- **GIVEN** `docs/issues/` に `ready` / `proposed` / `done` の課題がある
-- **WHEN** `ai-ddd roadmap --write --target <dir>` を実行する
-- **THEN** `docs/roadmap.md` には `ready` と `proposed` の行だけが出力され、`done` の行は出力されない
+- **GIVEN** `docs/issues/` contains `ready`, `proposed`, and `done` issues
+- **WHEN** `ai-ddd roadmap --write --target <dir>` runs
+- **THEN** `docs/roadmap.md` lists only `ready` and `proposed` rows and omits `done` rows
 
 #### Scenario: Generated roadmap is refreshed after regeneration
-- **GIVEN** 2 つのブランチがそれぞれ別の課題ファイルを追加し、`docs/roadmap.md` が競合した
-- **WHEN** マージ後に `ai-ddd roadmap --write --target <dir>` を実行する
-- **THEN** `docs/roadmap.md` は現在の `docs/issues/` の内容から再生成され、手作業のマージなしに整合する
+- **GIVEN** two branches add different issue files and `docs/roadmap.md` conflicts
+- **WHEN** `ai-ddd roadmap --write --target <dir>` runs after merging
+- **THEN** `docs/roadmap.md` is regenerated from current `docs/issues/` contents and stays consistent without manual merging
 
 ### Requirement: Roadmap consistency check
-`ai-ddd roadmap --check --target <dir>` は、ID 形式（`ISS-` / `ISS2-`）、ファイル名と `id` の一致、ID の重複、`status` / `category` の値域、`agreed` の日付形式、`proposed` 以降の `change` の存在、proposal.md が宣言する ISS の存在、既存 `REQ-` / `SCN-` / `UT-` / `IT-` との衝突、および `docs/roadmap.md` の鮮度を検査 MUST し、違反があれば終了コード 1 で失敗 MUST する。`docs/issues/` が存在しないプロジェクトでは検査をスキップ MUST する。
+`ai-ddd roadmap --check --target <dir>` MUST check ID format (`ISS-` / `ISS2-`), filename-to-`id` match, ID uniqueness, `status` / `category` value domains, `agreed` date format, `change` existence from `proposed` onward, existence of `ISS` declared in `proposal.md`, collisions with existing `REQ-` / `SCN-` / `UT-` / `IT-`, and freshness of `docs/roadmap.md`. It MUST fail with exit code 1 on any violation. Projects without `docs/issues/` MUST be skipped.
 
 #### Scenario: Orphan proposal reference is rejected
-- **GIVEN** proposal.md が `Issue: ISS-0010-FEATURE` を宣言しているが `docs/issues/ISS-0010-FEATURE.md` が存在しない
-- **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、孤立した ISS 参照を報告する
+- **GIVEN** `proposal.md` declares `Issue: ISS-0010-FEATURE` but `docs/issues/ISS-0010-FEATURE.md` does not exist
+- **WHEN** `ai-ddd roadmap --check --target <dir>` runs
+- **THEN** the command fails with exit code 1 and reports the orphan ISS reference
 
 #### Scenario: Projects without a roadmap are skipped
-- **GIVEN** `docs/issues/` を持たない生成プロジェクト
-- **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
-- **THEN** コマンドは終了コード 0 で終了し、roadmap 検査を行わない
+- **GIVEN** a generated project without `docs/issues/`
+- **WHEN** `ai-ddd roadmap --check --target <dir>` runs
+- **THEN** the command exits with code 0 and performs no roadmap checks
 
 ### Requirement: Proposal declares its source issue
-roadmap を使うプロジェクトの proposal.md は、`# Proposal` の直後に `Issue: ISS-<NNNN>-<TYPE>` の 1 行を置か MUST する。1 課題は 1 要求・1 変更に対応 MUST し、1 要求は複数の `REQ-` を持ってよい。独立した要求が 2 つ出てきた場合は、課題を分割 MUST する。
+`proposal.md` in roadmap-managed projects MUST place a single line `Issue: ISS-<NNNN>-<TYPE>` immediately after `# Proposal`. One issue MUST map to one requirement and one change; one requirement MAY have multiple `REQ-` IDs. When two independent requirements emerge, the issue MUST be split.
 
 #### Scenario: Proposal carries the issue line
-- **GIVEN** `ISS-0010-FEATURE` に対応する変更
-- **WHEN** proposal.md を作成する
-- **THEN** `# Proposal` の直後に `Issue: ISS-0010-FEATURE` の 1 行が存在する
+- **GIVEN** a change corresponding to `ISS-0010-FEATURE`
+- **WHEN** `proposal.md` is created
+- **THEN** a single line `Issue: ISS-0010-FEATURE` appears immediately after `# Proposal`
 
 #### Scenario: Two independent requirements split the issue
-- **GIVEN** 1 つの課題から性能と監査性という独立した 2 要求が出てきた
-- **WHEN** 変更を起票する
-- **THEN** 課題を 2 つに分割し、それぞれが 1 要求・1 変更に対応する
+- **GIVEN** two independent requirements (performance and auditability) emerge from one issue
+- **WHEN** changes are proposed
+- **THEN** the issue is split into two, each mapping to one requirement and one change
 
 ### Requirement: Migration of existing issue identifiers
-既存の課題ID（`ISS-<TYPE>-<NNN>` 形式）は新しい形式へ移行 MUST する。旧 ID は破棄し、対応表を保持してはならない（MUST NOT）。既存の Issue タイトルは新しい ID に更新 MUST する。
+Existing issue IDs (`ISS-<TYPE>-<NNN>` format) MUST be migrated to the new format. Old IDs MUST be discarded without retaining a mapping table. Existing Issue titles MUST be updated to the new IDs.
 
 #### Scenario: Existing issue titles are rewritten
-- **GIVEN** タイトルが `ISS-QUAL-003: ...` である Issue #10
-- **WHEN** 移行を実施する
-- **THEN** タイトルは `ISS-0010-FEATURE: ...` に更新され、旧 ID はリポジトリにも Issue タイトルにも残らない
+- **GIVEN** Issue #10 titled `ISS-QUAL-003: ...`
+- **WHEN** migration runs
+- **THEN** the title is updated to `ISS-0010-FEATURE: ...`, and the old ID no longer remains in the repository or Issue title

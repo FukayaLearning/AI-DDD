@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "context": {
+    "name": "ai-ddd-platform",
+    "code": "AID"
+  },
+  "locale": {
+    "base": "en",
+    "supported": ["ja"]
+  },
+  "verification": {
+    "profile": "docs",
+    "docs": [
+      "README.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "docs/concept.md",
+      "docs/glossary.md",
+      "docs/issue-rules.md",
+      "docs/issues",
+      "openspec/specs"
+    ]
+  }
+}

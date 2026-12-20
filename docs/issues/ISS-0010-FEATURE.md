@@ -11,117 +11,117 @@ title_ja: docs/roadmap.md と課題ID 体系を整備し、ai-ddd で検査す�
 
 # ISS-0010-FEATURE: docs/roadmap.md and issue ID system, verified by ai-ddd
 
-## 要求
+## Request
 
-着手する課題をリポジトリ内で管理したい。Issue を変更の起点にしたくない。何の種類の課題かを番号からわかるようにしたい。
+We want to manage issues to work on inside the repository. We do not want GitHub Issues to be the starting point of changes. We want the issue type to be recognizable from its number.
 
-## 課題
+## Issue
 
-- 課題を管理する場所がない。GitHub Issue は人間が起票し、内容も変更・削除されうるため、実施根拠を Issue に依存すると再現性が失われる。
-- Issue 番号だけでは課題の種類が人間に伝わらない。
-- 検討中の想法と、合意済みで着手してよい課題が同じ場所に混ざる。
-- 単一の `roadmap.md` に Status を持たせると、別々の課題を扱うブランチ同士で競合する。
+- There is no place to manage issues. GitHub Issues are filed by humans and can be edited or deleted, so relying on them as the basis for implementation loses reproducibility.
+- An Issue number alone does not tell a human what kind of issue it is.
+- Pre-agreement ideas and agreed, startable issues get mixed in the same place.
+- Putting Status inside a single `roadmap.md` causes merge conflicts between branches working on separate issues.
 
-## 住み分け
+## Separation of Responsibilities
 
-- GitHub Issue = 確定前の想法・アイデア・検討の場。人間が起票する。
-- `docs/issues/ISS-<NNNN>-<TYPE>.md` = 人間が明示的に「着手してよい」と合意したものだけ。検討中の情報はファイルを作らない。
-- 合意のシグナルは、チャットまたは Issue コメントでの明示的な実行指示とする。
-- per-issue ファイルの追加コミットが合意の証跡。Issue は出典としての補助情報（変更・削除されうるため）。
-- `docs/roadmap.md` は `docs/issues/` から生成されるビューであり、手編集しない。生成物なので競合は再生成で解消する。
-- 課題は要求に昇華できていない途中段階の情報。対話で磨き上げて要求に昇華させる。
+- GitHub Issue = Forum for pre-agreement ideas, drafts, and discussion. Filed by humans.
+- `docs/issues/ISS-<NNNN>-<TYPE>.md` = Only items humans explicitly agreed are ready to start. Do not create files for items still under discussion.
+- The agreement signal is an explicit execution instruction in chat or an Issue comment.
+- The commit adding the per-issue file is the agreement evidence. The Issue is supplementary source information (since it can be edited or deleted).
+- `docs/roadmap.md` is a view generated from `docs/issues/` and must not be edited by hand. Because it is generated, conflicts are resolved by regenerating.
+- An issue is an intermediate stage not yet refined into a request. Refine it into a request through dialogue.
 
-## 期待する姿
+## Expected State
 
-### 課題ID
+### Issue ID
 
 `ISS-<NNNN>-<TYPE>`
 
-- `NNNN`: GitHub Issue 番号のゼロ埋め 4 桁（例: Issue #10 → `0010`）
-- `TYPE`: 作業種別。Issue 起票時に付与し、以後凍結する。
-  - `FEATURE`: 利用者から見える振る舞い・能力が増える
-  - `HOTFIX`: 既存の振る舞いの不具合を修正する
-  - `CHORE`: それ以外（文書・翻訳・規約・ツール整備）
-- 例: `ISS-0010-FEATURE`
-- Issue 番号が 4 桁を超えた場合は `ISS2-...` 名前空間へ移行する。
+- `NNNN`: Zero-padded 4-digit GitHub Issue number (e.g., Issue #10 → `0010`)
+- `TYPE`: Work type. Assigned when the Issue is filed and frozen thereafter.
+  - `FEATURE`: Adds user-visible behavior or capability
+  - `HOTFIX`: Fixes a defect in existing behavior
+  - `CHORE`: Everything else (docs, translation, conventions, tooling)
+- Example: `ISS-0010-FEATURE`
+- When Issue numbers exceed 4 digits, migrate to the `ISS2-...` namespace.
 
-### Rank（重要度）
+### Rank (Priority)
 
-- GitHub Issue のラベルで管理する: `rank:critical` / `rank:high` / `rank:medium` / `rank:low`
-- ID にも per-issue ファイルにも持たない。優先度は計画属性であり変動するため、ID に埋めると参照と証跡が陳腐化する。
+- Managed via GitHub Issue labels: `rank:critical` / `rank:high` / `rank:medium` / `rank:low`
+- Not stored in the ID or per-issue file. Priority is a planning attribute that changes, so embedding it in the ID makes references and evidence go stale.
 
-### 正（source of truth）: `docs/issues/`
+### Source of truth: `docs/issues/`
 
-- フラットなディレクトリに 1 課題 1 ファイルを置く: `docs/issues/ISS-0010-FEATURE.md`
-- パスの移動はしない。Status 変更はその課題のファイル 1 行の編集で済むため、他の課題のブランチと競合しない。
+- Place one file per issue in a flat directory: `docs/issues/ISS-0010-FEATURE.md`
+- Never move file paths. Changing Status edits a single line in that issue's file, avoiding conflicts with other issue branches.
 - front-matter: `id` / `status` / `category` / `agreed` / `change` / `source` / `title` / `title_ja`
 - `status`: `ready` / `proposed` / `review` / `done` / `hold` / `rejected`
 - `category`: `BUG` / `QUAL` / `DOC` / `LOC` / `ARCH` / `TOOL`
-- `rank` は持たない（GitHub ラベルが正）。
-- 本文に 要求・課題・期待する姿・パラメーター（決定値）を記録する。
+- Does not store `rank` (GitHub labels are authoritative).
+- Record Request, Issue, Expected State, and Parameters (decided values) in the body.
 
-### roadmap（生成物）
+### roadmap (generated artifact)
 
-- `docs/roadmap.md`（英語マスター）+ `docs/roadmap.ja.md` を `docs/issues/` から生成する。
-- 列: `ID` / `Category` / `Title` / `Agreed` / `Change` / `Status`
-- `done` と `rejected` は roadmap に出さない。
-- `ai-ddd roadmap --write` で生成し、`ai-ddd roadmap --check` で検査する。
-- 生成物は手編集しない。競合したら再生成で解消する（`docs/traceability/matrix.md` と同じパターン）。
+- Generate `docs/roadmap.md` (English base) + `docs/roadmap.ja.md` from `docs/issues/`.
+- Columns: `ID` / `Category` / `Title` / `Agreed` / `Change` / `Status`
+- Omit `done` and `rejected` from the roadmap.
+- Generate with `ai-ddd roadmap --write` and verify with `ai-ddd roadmap --check`.
+- Do not edit generated artifacts by hand. Resolve conflicts by regenerating (same pattern as `docs/traceability/matrix.md`).
 
-### トレース連鎖
+### Traceability Chain
 
-`ISS-0010-FEATURE --> proposal.md が宣言 --> REQ-<CTX>-NNN --> SCN- --> UT-/IT- --> @implements`
+`ISS-0010-FEATURE --> declared by proposal.md --> REQ-<CTX>-NNN --> SCN- --> UT-/IT- --> @implements`
 
-- proposal.md の `# Proposal` 直後に `Issue: ISS-0010-FEATURE` の 1 行を置く。
-- 1 課題 = 1 要求 = 1 変更
-- 1 要求 = N 要件（`REQ-`）
-- 独立した要求が 2 つ出てきたら、課題を分割する
+- Place the single line `Issue: ISS-0010-FEATURE` immediately after `# Proposal` in proposal.md.
+- 1 Issue = 1 Request = 1 Change
+- 1 Request = N Requirements (`REQ-`)
+- When 2 independent requests emerge, split the issue
 
-### 検査（`ai-ddd roadmap --check`）
+### Verification (`ai-ddd roadmap --check`)
 
-- 別サブコマンドとして新設する（`trace --check` とは分離。ルートの specs は REQ ID を持たないため同居できない）。
-- 検査項目:
-  - ID 形式（`ISS-` / `ISS2-`）、ファイル名と front-matter の `id` の一致
-  - ID の重複
-  - `status` と `category` の値域
-  - `agreed` の日付形式
-  - `proposed` 以降で `change` が存在する
-  - proposal.md が宣言する ISS が `docs/issues/` に存在する
-  - 既存 `REQ-` / `SCN-` / `UT-` / `IT-` との衝突がない
-  - `docs/roadmap.md` が最新である（生成物の鮮度）
-- CLI は共通機能として提供し、`docs/issues/` が無いプロジェクトではスキップする。
+- Add as a separate subcommand (separate from `trace --check`; root specs do not have REQ IDs, so they cannot coexist).
+- Checks:
+  - ID format (`ISS-` / `ISS2-`), and match between filename and front-matter `id`
+  - Duplicate IDs
+  - Allowed values for `status` and `category`
+  - Date format of `agreed`
+  - Presence of `change` for `proposed` and later statuses
+  - ISS declared by proposal.md exists in `docs/issues/`
+  - No collision with existing `REQ-` / `SCN-` / `UT-` / `IT-`
+  - `docs/roadmap.md` is up to date (generated artifact freshness)
+- Provided as a common CLI feature; skipped in projects without `docs/issues/`.
 
-## パラメーター
+## Parameters
 
-- [x] 1. 完了課題: roadmap から外す（`done` / `rejected` は roadmap に出さない）
-- [x] 2. チェーン宣言: proposal.md の `# Proposal` 直後に `Issue:` 行
-- [x] 3. 検査の置き場所: 別サブコマンド `ai-ddd roadmap --check`
-- [x] 4. roadmap の言語: 英語マスター + `roadmap.ja.md`
-- [x] 5. roadmap の列構成: `ID` / `Category` / `Title` / `Agreed` / `Change` / `Status`
-- [x] 6. Status の値域: `ready` / `proposed` / `review` / `done` / `hold` / `rejected`
-- [x] 7. ID の確定タイミング: Issue 起票時に Type を付与し、以後凍結
-- [x] 8. 適用範囲: CLI は共通機能、roadmap の利用は任意
-- [x] 9. hotfix: Issue を必須にする
-- [x] 10. 4 桁超過: `ISS2-...` 名前空間へ移行
-- [x] 11. Issue を持たない課題: Issue 起票を必須にする
-- [x] 12. 既存 8 件の移行: 旧 ID を破棄し、新 ID のみにする（対応表は残さない）
-- [x] 13. 格納方式: `docs/issues/` フラット + front-matter（パス移動なし）
-- [x] 14. roadmap の役割: `docs/issues/` から生成されるビュー（手編集しない）
-- [x] 15. 合意の証跡: per-issue ファイルの追加コミット
-- [x] 16. per-issue ファイルの言語: `ISS-0013-CHORE` に切り出した（英語マスター + ja 兄弟）
-- [x] 17. `ISS2-` の切り替え条件: spec の `ISS2-10000` 定義に従う（必要時の再検討は不要）
-- [x] 18. 旧 ID の注記: なし
+- [x] 1. Completed issues: Omit from roadmap (`done` / `rejected` are omitted from roadmap)
+- [x] 2. Chain declaration: `Issue:` line immediately after `# Proposal` in proposal.md
+- [x] 3. Check location: Separate subcommand `ai-ddd roadmap --check`
+- [x] 4. Roadmap language: English base + `roadmap.ja.md`
+- [x] 5. Roadmap columns: `ID` / `Category` / `Title` / `Agreed` / `Change` / `Status`
+- [x] 6. Allowed Status values: `ready` / `proposed` / `review` / `done` / `hold` / `rejected`
+- [x] 7. When ID is frozen: Assign Type when filing the Issue and freeze thereafter
+- [x] 8. Scope of application: Common CLI feature; roadmap usage is optional
+- [x] 9. hotfix: Require an Issue
+- [x] 10. Exceeding 4 digits: Migrate to the `ISS2-...` namespace
+- [x] 11. Issues without a GitHub Issue: Require filing an Issue
+- [x] 12. Migrating the 8 existing items: Discard old IDs and keep only new IDs (no mapping table kept)
+- [x] 13. Storage layout: Flat `docs/issues/` + front-matter (no path moves)
+- [x] 14. Role of roadmap: Generated view from `docs/issues/` (no manual edits)
+- [x] 15. Agreement evidence: Commit adding the per-issue file
+- [x] 16. Language of per-issue files: Split out into `ISS-0013-CHORE` (English base + ja sibling)
+- [x] 17. `ISS2-` switchover condition: Follow the `ISS2-10000` definition in the spec (no need to revisit when reached)
+- [x] 18. Notes on old IDs: None
 
-## 議論の経緯（要点）
+## Discussion Summary (Key Points)
 
-- 採番主体は 人間 / AI / CLI / GitHub を比較。Number は GitHub の自動採番を採用し、max+1 の手作業と AI の推測を排除した。
-- Rank は ID に埋めると優先度変更のたびに ID・参照・コミット済み証跡が動くため不採用。GitHub ラベルへ逃がした。
-- 単一 `roadmap.md` に Status を持つとブランチ間で競合するため、1 課題 1 ファイルのフラット構造にした。Status は front-matter の 1 行で、他の課題と競合しない。
-- `roadmap.md` は `docs/issues/` から生成するビューにし、手編集の競合を排除した。
-- 1 課題 = 1 要求 = 1 変更とし、独立要求が出たら課題を分割する。チェーンを線形にして機械検証と人間レビューを単純化する。
+- Compared human / AI / CLI / GitHub as the numbering authority. Adopted GitHub auto-numbering for Number to eliminate manual max+1 and AI guesswork.
+- Rejected embedding Rank in IDs because every priority change would move IDs, references, and committed evidence. Moved to GitHub labels.
+- Adopted a flat one-file-per-issue layout because keeping Status in a single `roadmap.md` causes branch conflicts. Status is one line in front-matter and does not conflict with other issues.
+- Made `roadmap.md` a generated view from `docs/issues/` to eliminate manual edit conflicts.
+- Enforced 1 Issue = 1 Request = 1 Change; split issues when independent requests emerge. Keeps the chain linear to simplify mechanical verification and human review.
 
-## 出典
+## Source
 
 - Issue: https://github.com/FukayaLearning/AI-DDD/issues/10
-- 合意日: 2026-11-30
-- 備考: 合意の証跡は per-issue ファイルの追加コミットに置く（Issue は変更・削除されうるため補助情報）
+- Agreed date: 2026-11-30
+- Note: Agreement evidence resides in the commit adding the per-issue file (the Issue is supplementary because it can be edited or deleted)

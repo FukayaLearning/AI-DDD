@@ -9,37 +9,37 @@ title: Check pull request scope and size
 title_ja: PR のスコープとサイズを検査する
 ---
 
-# ISS-0025-FEATURE: PR のスコープとサイズを検査する
+# ISS-0025-FEATURE: Check pull request scope and size
 
-## 要求
-1 PR = 1 変更を守り、レビュー負荷の上限を機械で可視化したい。
+## Request
+Enforce 1 PR = 1 change and mechanically surface upper bounds on review load.
 
-## 課題
-- 「1 課題 = 1 要求 = 1 変更」は方針だが、PR が複数の変更や無関係な修正を含んでも CI は検出しない。
-- PR #14 は大きな差分で、レビュー担当が本質的な変更と付随変更を切り分ける負荷がある。
-- 変更ファイル数・行数の上限がなく、レビュー時間が PR サイズに比例して増える。
+## Problem
+- "1 issue = 1 requirement = 1 change" is policy, yet CI does not detect when a PR includes multiple changes or unrelated edits.
+- PR #14 was a large diff, placing burden on reviewers to separate substantive changes from incidental ones.
+- There is no cap on changed files or lines, so review time grows proportionally with PR size.
 
-## 期待する姿
-- PR が 2 つ以上の active/archive 変更を含む場合に CI で失敗する。
-- 変更ファイル数・行数の閾値（例: 50 files / 2000 lines）を超えた場合に警告する。
-- AGENTS.md / PR テンプレートに「1 PR = 1 変更」と例外手続きを明記する。
-- まずは警告から始め、運用が安定したら失敗に切り替える。
+## Expected State
+- Fail in CI when a PR contains 2 or more active/archived changes.
+- Warn when changed file or line counts exceed thresholds (e.g., 50 files / 2000 lines).
+- Document "1 PR = 1 change" and the exception procedure in AGENTS.md / the PR template.
+- Start with warnings and switch to failures once operation stabilizes.
 
-## パラメーター
+## Parameters
 
-* [ ] 1. 閾値の初期値（files / lines）
-  * [ ] 選択肢A: 50 files / 2000 lines(推奨:PR #14 の規模を踏まえ、警告の初期値として現実的だから)
-  * [ ] 選択肢B: 20 files / 500 lines(備考:小さな変更でも警告が多く出る)
-  * [ ] 選択肢C: 100 files / 5000 lines(備考:大きな PR を見逃す)
-* [ ] 2. 複数変更を含む PR を許容する例外条件
-  * [ ] 選択肢A: 例外を設けない(備考:依存する変更を分割できない場合に運用が止まる)
-  * [ ] 選択肢B: PR 本文に理由を記載し、`review:exception` ラベルで許可する(推奨:例外を明示的に記録し、監査できるため)
-  * [ ] 選択肢C: 常に許容する(備考:1 PR = 1 変更の方針が形骸化する)
-* [ ] 3. GitHub API 依存を避け、ローカルの git diff で判定できるか
-  * [ ] 選択肢A: ローカルの `git diff` で判定する(推奨:再現性が高く、API 障害の影響を受けないため)
-  * [ ] 選択肢B: GitHub API で判定する(備考:PR のメタデータに依存し、再現性が下がる)
-  * [ ] 選択肢C: 両方を併用する(備考:保守が複雑になる)
+* [ ] 1. Initial threshold values (files / lines)
+  * [ ] Option A: 50 files / 2000 lines (Recommended: realistic as an initial warning threshold given the scale of PR #14)
+  * [ ] Option B: 20 files / 500 lines (Note: triggers frequent warnings even on small changes)
+  * [ ] Option C: 100 files / 5000 lines (Note: misses large PRs)
+* [ ] 2. Exception criteria for allowing a PR with multiple changes
+  * [ ] Option A: No exceptions (Note: blocks operation when dependent changes cannot be split)
+  * [ ] Option B: Record the reason in the PR body and allow with the `review:exception` label (Recommended: explicitly records and audits exceptions)
+  * [ ] Option C: Always allow (Note: hollows out the 1 PR = 1 change policy)
+* [ ] 3. Whether evaluation can rely on local `git diff` to avoid GitHub API dependency
+  * [ ] Option A: Evaluate using local `git diff` (Recommended: high reproducibility and unaffected by API outages)
+  * [ ] Option B: Evaluate using the GitHub API (Note: depends on PR metadata and reduces reproducibility)
+  * [ ] Option C: Use both together (Note: complicates maintenance)
 
-## 出典
-- 起票元: 2026-12-02 のレビュー負荷レビュー
-- 合意日: 2026-12-03
+## Source
+- Origin: 2026-12-02 review-load review
+- Agreed date: 2026-12-03

@@ -247,6 +247,8 @@ export function verifyGlossary(targetDir) {
     verifyFileLinks(jaPath, jaRel, root, errors);
   }
 
+  checkDeprecatedLocalizationPhrases(root, errors);
+
   return {
     ok: errors.length === 0,
     skipped: false,
@@ -254,4 +256,68 @@ export function verifyGlossary(targetDir) {
     terms: { english: englishIds.size, japanese: japaneseIds.size },
     errors,
   };
+}
+
+const DEPRECATED_LOCALE_PHRASES = [
+  { label: "英語マスター", regex: /英語マスター/ },
+  { label: "English master", regex: /\bEnglish master\b/i },
+];
+
+function collectActiveDocFiles(root) {
+  const absRoot = path.resolve(root);
+  const seen = new Set();
+  const files = [];
+  const addFile = (abs) => {
+    const resolved = path.resolve(abs);
+    if (seen.has(resolved)) return;
+    if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) return;
+    seen.add(resolved);
+    files.push({
+      abs: resolved,
+      rel: path.relative(absRoot, resolved).replace(/\\/g, "/"),
+    });
+  };
+  const walkMarkdown = (dir, { skipArchiveChanges = false } = {}) => {
+    if (!fs.existsSync(dir)) return;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (skipArchiveChanges && entry.name === "archive") continue;
+        walkMarkdown(full);
+      } else if (entry.name.endsWith(".md")) {
+        addFile(full);
+      }
+    }
+  };
+
+  for (const rel of [
+    "README.md",
+    "README.ja.md",
+    "AGENTS.md",
+    "AGENTS.ja.md",
+    "CLAUDE.md",
+    "CLAUDE.ja.md",
+  ]) {
+    addFile(path.join(absRoot, rel));
+  }
+  walkMarkdown(path.join(absRoot, "docs"));
+  walkMarkdown(path.join(absRoot, "openspec", "specs"));
+  walkMarkdown(path.join(absRoot, "openspec", "changes"), { skipArchiveChanges: true });
+
+  files.sort((a, b) => a.rel.localeCompare(b.rel));
+  return files;
+}
+
+export function checkDeprecatedLocalizationPhrases(root, errors = []) {
+  for (const { abs, rel } of collectActiveDocFiles(root)) {
+    const content = stripCodeBlocks(fs.readFileSync(abs, "utf8"));
+    for (const phrase of DEPRECATED_LOCALE_PHRASES) {
+      if (phrase.regex.test(content)) {
+        errors.push(
+          `[Deprecated Terminology] ${rel}: contains deprecated phrase '${phrase.label}' (use 'English base' / '英語基調')`
+        );
+      }
+    }
+  }
+  return errors;
 }

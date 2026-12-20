@@ -9,38 +9,38 @@ title: Check issue status against undecided parameters and archived changes
 title_ja: 課題 status・パラメーター・変更 archive の整合を検査する
 ---
 
-# ISS-0022-FEATURE: 課題 status・パラメーター・変更 archive の整合を検査する
+# ISS-0022-FEATURE: Check issue status against undecided parameters and archived changes
 
-## 要求
-`ready` の課題に決定前のパラメーターが残っていないこと、`proposed`/`review` の変更が archive 済みでないこと、`done` の変更が archive 済みであることを機械で確認したい。
+## Request
+Verify mechanically that `ready` issues have no undecided parameters remaining, that `proposed`/`review` changes are not already archived, and that `done` changes are archived.
 
-## 課題
-- 現行 `ai-ddd roadmap --check` は front-matter の値域と change の存在だけを見る。
-- ISS-0010 は `proposed` だが変更は archive 済み、ISS-0015/0017 は `review` だが archive 済み。機械では検出できない。
-- ISS-0005〜0012 は `ready` だがパラメーターチェックボックスが残っている。
-- 着手可能と表示された課題が実は決定前のパラメーターを抱えていると、提案・実装のやり直しが発生する。
+## Problem
+- The current `ai-ddd roadmap --check` only checks front-matter value domains and the existence of `change`.
+- ISS-0010 is `proposed` even though its change is archived, and ISS-0015/0017 are `review` even though they are archived. This cannot be detected mechanically.
+- ISS-0005 through ISS-0012 are `ready` but still have unchecked parameter checkboxes.
+- When an issue marked ready to start still carries undecided parameters, proposals and implementations end up being reworked.
 
-## 期待する姿
-- `ai-ddd roadmap --check` に以下を追加する:
-  - `status: ready` の課題本文に `パラメーター` セクションの未チェック項目（`- [ ]`）が残っていないこと。
-  - `status: proposed` / `review` の `change` が active（archive でない）であること。
-  - `status: done` の `change` が archive 済みであること。
-- 違反は終了コード 1 で、ファイル・項目・期待状態を報告する。
-- `--json` で機械可読な結果を返す。
+## Expected State
+- Add the following to `ai-ddd roadmap --check`:
+  - Issues with `status: ready` must have no unchecked items (`- [ ]`) remaining in the `Parameters` (`パラメーター`) section.
+  - The `change` of issues with `status: proposed` / `review` must be active (not archived).
+  - The `change` of issues with `status: done` must be archived.
+- Report violations with exit code 1, identifying the file, item, and expected state.
+- Return machine-readable results with `--json`.
 
-## パラメーター
+## Parameters
 
-* [ ] 1. `ready` 以外（`hold` など）の決定前パラメーターの扱い
-  * [ ] 選択肢A: `ready` のみ検査する(推奨:着手可能と表示する課題だけを対象にし、検査の意図を明確にできるため)
-  * [ ] 選択肢B: すべての status で決定前パラメーターを検査する(備考:検討中の課題まで失敗し、運用が回らない)
-* [ ] 2. `change` が空の `done` を許容するか（文書のみの課題）
-  * [ ] 選択肢A: 許容する(推奨:文書のみの課題を完了にでき、不要な変更を強制しないため)
-  * [ ] 選択肢B: 許容しない(備考:文書のみの課題にダミー変更が必要になる)
-* [ ] 3. 既存課題の stale status を今回の移行でどう扱うか（手動修正 / 祖父条項）
-  * [ ] 選択肢A: 手動で修正する(推奨:一度だけの移行で、機械的な祖父条項を持ち込まないため)
-  * [ ] 選択肢B: 祖父条項を設ける(備考:stale status が残り、検査の信頼性が下がる)
-  * [ ] 選択肢C: 検査を導入しない(備考:stale status を検出できない)
+* [ ] 1. Handling of undecided parameters for statuses other than `ready` (such as `hold`)
+  * [ ] Option A: Check `ready` only (Recommended: targets only issues marked ready to start, keeping the check's intent clear)
+  * [ ] Option B: Check undecided parameters for all statuses (Note: fails on issues still under consideration and breaks normal operation)
+* [ ] 2. Whether to allow `done` with an empty `change` (documentation-only issues)
+  * [ ] Option A: Allow it (Recommended: lets documentation-only issues be completed without forcing unnecessary changes)
+  * [ ] Option B: Disallow it (Note: requires dummy changes for documentation-only issues)
+* [ ] 3. How to handle stale statuses on existing issues during this migration (manual fix / grandfather clause)
+  * [ ] Option A: Fix manually (Recommended: one-time migration without introducing a mechanical grandfather clause)
+  * [ ] Option B: Introduce a grandfather clause (Note: leaves stale statuses behind and lowers trust in the check)
+  * [ ] Option C: Do not introduce the check (Note: stale statuses cannot be detected)
 
-## 出典
-- 起票元: 2026-12-02 のレビュー負荷レビュー
-- 合意日: 2026-12-02
+## Source
+- Origin: 2026-12-02 review-load review
+- Agreed date: 2026-12-02

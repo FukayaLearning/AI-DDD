@@ -1,77 +1,77 @@
 # test-specification Specification
 
 ## Purpose
-設計段階で試験計画を立案し、結合テスト仕様書（正常系＋体系的に導出した異常系）と単体テスト仕様書を維持することで、カバレッジ達成ではなく仕様・設計の検証をテストの目的とする。
+Plan testing during design and maintain integration test specs (normal paths plus systematically derived abnormal paths) and unit test specs so tests verify specs and design rather than merely chasing coverage.
 
 ## Requirements
 
 ### Requirement: Test plan artifact at design time
-`ddd-driven` の変更は、`specs` と `design` の完了後かつ `tasks` の前に `test-plan.md` を作成 MUST する。試験計画は、対象範囲、試験レベル（単体・結合）、試験環境、開始・終了条件、非機能試験の要否、および本変更で追加・変更・廃止する試験ケース ID の一覧を含め MUST する。
+A `ddd-driven` change MUST create `test-plan.md` after `specs` and `design` and before `tasks`. The test plan MUST include scope, test levels (unit/integration), test environment, entry/exit criteria, whether non-functional tests are needed, and the list of test case IDs added, modified, or retired by the change.
 
 #### Scenario: Tasks are blocked until the test plan exists
-- **GIVEN** `proposal`・`specs`・`design` が完了し `test-plan.md` が未作成の変更
-- **WHEN** `openspec status --change <name>` を実行する
-- **THEN** `test-plan` が作成可能（ready）、`tasks` が未解決依存（blocked）として表示される
+- **GIVEN** a change where `proposal`, `specs`, and `design` are complete and `test-plan.md` does not yet exist
+- **WHEN** `openspec status --change <name>` runs
+- **THEN** `test-plan` is shown as ready and `tasks` is shown as blocked
 
 ### Requirement: Integration test specification with normal-path cases
-各 capability の結合テスト仕様書は、すべての Scenario について、GIVEN を前提条件、WHEN を操作手順、THEN を期待結果とする正常系 `IT-` ケースを 1 件以上定義 MUST する。各ケースは利用者が観測できる振る舞い（画面・応答・永続化結果）を期待結果として記載する。
+Each capability's integration test specification MUST define at least one normal-path `IT-` case per Scenario, mapping GIVEN to preconditions, WHEN to steps, and THEN to expected results. Each case states user-observable behavior (UI, response, persisted state) as the expected result.
 
 #### Scenario: Scenario becomes an integration test case
-- **GIVEN** `SCN-ORD-001-01`（有効な下書き注文の作成）
-- **WHEN** 結合テスト仕様書を作成する
-- **THEN** 前提条件・操作手順・期待結果がシナリオの GIVEN/WHEN/THEN と対応する `IT-` ケースが存在し、配布形態の実バイナリ／コンテナ／ライブラリに対して実行される
+- **GIVEN** `SCN-ORD-001-01` (creating a valid draft order)
+- **WHEN** the integration test specification is authored
+- **THEN** an `IT-` case exists whose preconditions, steps, and expected result match the Scenario's GIVEN/WHEN/THEN and runs against the real distributed binary/container/library
 
 ### Requirement: Systematic abnormal-path derivation
-結合テスト仕様書は capability ごとに異常系導出チェックリスト（入力値の境界・不正値、不正な状態遷移、外部依存の障害〈タイムアウト・拒否・利用不可〉、永続化障害、重複・競合操作、対象未存在、ロケール別表示）の全項目について、`IT-` ケースを定義するか、非該当理由を明記 MUST する。各ケースには適用した試験設計技法を記載する。
+Per capability, the integration test specification MUST address every item in the abnormal-path derivation checklist (input boundaries/invalid values, invalid state transitions, external dependency failures [timeout/rejection/unavailable], persistence failures, duplicate/concurrent operations, missing targets, and per-locale rendering) by defining an `IT-` case or stating a non-applicability rationale. Each case records the test design technique used.
 
 #### Scenario: Unaddressed checklist item is rejected
-- **GIVEN** 結合テスト仕様書で「外部依存の障害」項目にケースも非該当理由も記載されていない
-- **WHEN** `ai-ddd verify --target <dir>` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、未対応のチェックリスト項目と仕様書ファイルを報告する
+- **GIVEN** the "external dependency failure" checklist item has neither an `IT-` case nor a non-applicability rationale
+- **WHEN** `ai-ddd verify --target <dir>` runs
+- **THEN** the command fails with exit code 1 and reports the unaddressed checklist item and spec file
 
 #### Scenario: External dependency failure is tested end-to-end
-- **GIVEN** 決済サービスが拒否応答を返すよう設定した結合テスト環境
-- **WHEN** 利用者が下書き注文を確定する
-- **THEN** 結合テストは画面にエラーが表示され注文が `Draft` のまま保存されていることを検証する
+- **GIVEN** an integration test environment where the payment service returns a rejection
+- **WHEN** a user confirms a draft order
+- **THEN** the integration test verifies an error is shown in the UI and the order remains saved as `Draft`
 
 ### Requirement: Unit test specification per design element
-単体テスト仕様書は、層・モジュールごとに設計要素（値オブジェクト、集約の不変条件と状態遷移、集約のカプセル化、Factory の生成/再構築分離、Entity の同一性、ドメインイベントのライフサイクル、マッパー、ゲートウェイのエラー変換、Presentation の分岐）を列挙し、各 `UT-` ケースについて試験設計技法・入力・期待結果・期待結果の根拠（対応する `REQ`/`SCN` または設計判断）を記載 MUST する。
+The unit test specification MUST enumerate design elements per layer/module (value objects, aggregate invariants and state transitions, aggregate encapsulation, Factory create/reconstitute separation, Entity identity, domain-event lifecycle, mappers, gateway error conversion, and Presentation branches), and record the test design technique, inputs, expected result, and rationale (corresponding `REQ`/`SCN` or design decision) for each `UT-` case.
 
 #### Scenario: Unit test case documents its rationale
-- **GIVEN** `Quantity` 値オブジェクト（1..100）
-- **WHEN** 単体テスト仕様書を作成する
-- **THEN** 境界値分析により 0・1・100・101 を入力とする `UT-` ケースが、期待結果と根拠となる要求 ID とともに記載される
+- **GIVEN** a `Quantity` value object (1..100)
+- **WHEN** the unit test specification is authored
+- **THEN** `UT-` cases using boundary value analysis for inputs 0, 1, 100, and 101 are listed with expected results and requirement ID rationale
 
 ### Requirement: Coverage as an exit criterion, not the objective
-試験計画の終了条件は、全試験ケースの合格、トレーサビリティ検査の合格、C1 100% の 3 条件をすべて含め MUST する。試験仕様書に対応しないテスト（ケース ID を持たないテスト）は、カバレッジ計上の有無にかかわらず違反として報告 MUST する。
+Test plan exit criteria MUST include all three conditions: all test cases passing, traceability check passing, and 100% C1 coverage. Tests without a corresponding test specification entry (no test case ID) MUST be reported as violations regardless of coverage contribution.
 
 #### Scenario: Coverage-only test without a test case ID
-- **GIVEN** 分岐を通過させるだけでケース ID を持たない単体テストが存在する
-- **WHEN** `ai-ddd verify --target <dir>` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、試験仕様書に紐付かないテストを報告する
+- **GIVEN** a unit test that only executes branches without carrying a test case ID
+- **WHEN** `ai-ddd verify --target <dir>` runs
+- **THEN** the command fails with exit code 1 and reports the unlinked test
 
 ### Requirement: Model integrity test cases
-各リファレンス実装は、集約および値オブジェクトのカプセル化、Factory の新規生成と再構築の分離、Entity の同一性比較、値オブジェクトの自己検証、およびドメインイベントのライフサイクルを検証する `UT-` ケースを保持 MUST する。これらを欠く coverage-only のテストは違反として報告 MUST する。
+Each reference implementation MUST maintain `UT-` cases verifying aggregate and value-object encapsulation, Factory create vs. reconstitute separation, Entity identity equality, value-object self-validation, and domain-event lifecycle. Coverage-only tests lacking these MUST be reported as violations.
 
 #### Scenario: External mutation and forged value objects are rejected
-- **GIVEN** 集約または値オブジェクトの不正な外部構築・書き換えを試みるテスト
-- **WHEN** 単体テストを実行する
-- **THEN** 言語の可視性・型・ファクトリ検証のいずれかにより拒否され、テストがその拒否を検証している
+- **GIVEN** a test attempting unauthorized external construction or mutation of an aggregate or value object
+- **WHEN** unit tests run
+- **THEN** the language's visibility, type, or factory validation rejects it and the test verifies that rejection
 
 #### Scenario: Creation and reconstitution are tested separately
-- **GIVEN** `Order` の新規生成 API と再構築 API
-- **WHEN** 新規生成（`Draft`・`version = 0`・イベント空に固定）と、永続化状態（`Confirmed`/`Cancelled`・`version`）からの再構築および不変条件違反の再構築を試みる
-- **THEN** 新規生成では遷移後状態の直接指定ができず、再構築では不変条件違反（不正な明細・負の `version` 等）が拒否され、整合する再構築のみが未発行イベント空で成功することをテストが検証している
+- **GIVEN** `Order`'s create API and reconstitute API
+- **WHEN** tests attempt new creation (fixed to `Draft`, `version = 0`, empty events), reconstitution from persisted states (`Confirmed`/`Cancelled`, `version`), and reconstitution with invariant violations
+- **THEN** tests verify creation forbids directly specifying transitioned states, invalid reconstitution (invalid lines, negative `version`, etc.) is rejected, and only valid reconstitution succeeds with empty uncommitted events
 
 #### Scenario: Domain-event lifecycle is verified
-- **GIVEN** 確定または取消後の集約
-- **WHEN** イベント発行経路または記録のみの方針を検証する
-- **THEN** 発行経路では発行後のイベントクリアが、記録のみの方針では仕様・設計の宣言がテストまたは検証で確認されている
+- **GIVEN** an aggregate after confirmation or cancellation
+- **WHEN** testing either event dispatch or record-only policy
+- **THEN** tests/verification confirm event clearing after dispatch or explicit spec/design declaration for record-only policy
 
 #### Scenario: Entity identity equality is verified
-- **GIVEN** 同一 `OrderId` を持つが状態の異なる 2 つの `Order`
-- **WHEN** 等価性を検証する
-- **THEN** 同一性比較により等しいと判定され、全属性比較による不一致が発生しないことをテストが検証している
+- **GIVEN** two `Order` instances sharing the same `OrderId` but with different states
+- **WHEN** equality is checked
+- **THEN** tests verify identity equality returns true rather than failing on full-attribute comparison
 
 ### Requirement: Verification claims are backed by captured evidence
 When a task asserts that schema validation, tests, coverage, traceability, or drift checks passed, the change SHALL include `evidence/<task-id>/result.txt` with the exact command and exit code, or `review.md` with per-file observations for non-executable checks. Prose-only assertions in `tasks.md` or commit messages SHALL NOT be accepted as verification evidence.

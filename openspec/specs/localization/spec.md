@@ -1,116 +1,142 @@
 # localization Specification
 
 ## Purpose
-英語をマスター言語とした上で、ユーザー指定言語の翻訳成果物（仕様書・設計書・試験仕様書・ドメイン文書）と Web UI 表示言語を管理し、翻訳の陳腐化を検出できるようにする。
+Manage derived-language translation artifacts (specs, design docs, test specs, domain docs) and Web UI display languages on top of a configured base language, and detect stale or inconsistent translations mechanically.
 
 ## Requirements
 
 ### Requirement: Project locale configuration
-`ai-ddd` で初期化されたプロジェクトは、必須の基調言語（`locale.base`、有効な BCP 47 言語タグ、既定 `en`）と、任意のサポート言語リスト（`locale.supported`、0 個以上の重複しない有効な BCP 47 言語タグ、`base` を含めない）を設定ファイルに記録 SHALL する。旧形式（`master` / `user`）の設定ファイルも読み込み時に新形式へ自動変換して互換を維持 SHALL する。
+A project initialized with `ai-ddd` SHALL record a required base language (`locale.base`, any valid BCP 47 tag, default `en`) and an optional list of supported languages (`locale.supported`, zero or more unique valid BCP 47 tags excluding `base`) in `ai-ddd.config.json`. Legacy `{ master, user }` configs SHALL remain readable by automatic conversion to `{ base, supported }`.
 
 #### Scenario: Locale is recorded at initialization
-- **GIVEN** 空のターゲットディレクトリ
-- **WHEN** `ai-ddd init --base-locale en --supported-locales ja,fr ... --yes` を実行する
-- **THEN** プロジェクト設定に `locale.base: "en"` と `locale.supported: ["ja", "fr"]` が記録され、生成された `AGENTS.md` と OpenSpec 設定の context に「基調言語 `en` で文書を作成し、`ja`・`fr` の派生翻訳を併置する」旨が記載される
+- **GIVEN** an empty target directory
+- **WHEN** `ai-ddd init --base-locale en --supported-locales ja,fr ... --yes` runs
+- **THEN** the project config records `locale.base: "en"` and `locale.supported: ["ja", "fr"]`, and generated `AGENTS.md` and OpenSpec config context instruct authoring in base locale `en` with derived translations for `ja` and `fr`
 
 #### Scenario: Default locale is English only
-- **GIVEN** 言語フラグを指定しない非対話初期化（`--yes`）
-- **WHEN** 初期化が完了する
-- **THEN** `locale.base` は `en`、`locale.supported` は `[]` として記録され、派生翻訳ファイルは要求されない
+- **GIVEN** non-interactive initialization (`--yes`) without locale flags
+- **WHEN** initialization completes
+- **THEN** `locale.base` is `en`, `locale.supported` is `[]`, and no derived translation files are required
 
 #### Scenario: Legacy locale configuration remains readable
-- **GIVEN** `ai-ddd.config.json` に旧形式 `{ "master": "en", "user": "ja" }` が記録された既存プロジェクト
-- **WHEN** `ai-ddd verify --target <dir>` を実行する
-- **THEN** 設定は内部的に `base: "en"`、`supported: ["ja"]` として扱われ、検査が継続する
+- **GIVEN** an existing project whose `ai-ddd.config.json` contains legacy `{ "master": "en", "user": "ja" }`
+- **WHEN** `ai-ddd verify --target <dir>` runs
+- **THEN** the config is interpreted as `base: "en"`, `supported: ["ja"]`, and verification continues
 
 #### Scenario: BCP 47 extension tags are accepted
-- **GIVEN** `en-US-u-ca-gregory` や `de-DE-u-co-phonebk` のような有効な BCP 47 拡張タグ
-- **WHEN** `ai-ddd init` または `ai-ddd verify` がロケールを検証する
-- **THEN** `Intl.getCanonicalLocales()` により受理・正規化される
+- **GIVEN** valid BCP 47 extension tags such as `en-US-u-ca-gregory` or `de-DE-u-co-phonebk`
+- **WHEN** `ai-ddd init` or `ai-ddd verify` validates the locale
+- **THEN** `Intl.getCanonicalLocales()` accepts and canonicalizes them
 
 #### Scenario: Malformed new locale configuration is rejected
-- **GIVEN** `ai-ddd.config.json` に不正な新形式 `locale`（例: `{ "supported": "ja" }`、非オブジェクトの `locale`、空の `{}`、または `base` と `master` の混在）が記録されている
-- **WHEN** `ai-ddd verify --target <dir>` を実行する
-- **THEN** 旧形式 `{ master, user }` へフォールバックせず、終了コード 1 で失敗して不正な設定を報告する
+- **GIVEN** `ai-ddd.config.json` contains malformed `locale` config (e.g., `{ "supported": "ja" }`, non-object `locale`, empty `{}`, or mixing `base` and `master`)
+- **WHEN** `ai-ddd verify --target <dir>` runs
+- **THEN** it does not fall back to legacy `{ master, user }`, fails with exit code 1, and reports the invalid config
 
 ### Requirement: Translated artifacts alongside base-language documents
-`locale.supported` に 1 つ以上の言語が含まれる場合、ワークフローは基調言語（`locale.base`）の基調文書を先に作成し、全サポート言語の翻訳ファイルを作成 MUST する。変更内成果物（`proposal`・`specs`・`design`・`test-plan`）は変更ディレクトリ内の `i18n/<locale>/` に同じ相対パスで、永続文書（メイン仕様・`docs/domain/`・試験仕様書）は同じディレクトリに `<basename>.<locale>.md` として置く。翻訳は ID・識別子・GIVEN/WHEN/THEN 構造を基調文書と一致させ MUST する。基調言語自身を派生先として置いてはならない（MUST NOT）。
+When `locale.supported` contains one or more languages, the workflow MUST author base documents in `locale.base` first and create translated files for every supported language. Change artifacts (`proposal`, `specs`, `design`, `test-plan`) live under `i18n/<locale>/` inside the change directory with matching relative paths; persistent documents (main specs, `docs/domain/`, test specs) sit alongside the base file as `<basename>.<locale>.md`. Translations MUST match base IDs, identifiers, and GIVEN/WHEN/THEN structure. The base language itself MUST NOT appear as a derived target.
 
 #### Scenario: Japanese translation is created for each change artifact
-- **GIVEN** `base: "en"`、`supported: ["ja"]` のプロジェクトで変更の `proposal.md` と `specs/<context>/<capability>/spec.md` が作成された
-- **WHEN** 成果物作成ステップが完了する
-- **THEN** 変更ディレクトリに `i18n/ja/proposal.md` と `i18n/ja/specs/<context>/<capability>/spec.md` が存在し、Requirement / Scenario の ID と英語識別子が基調文書と一致する
+- **GIVEN** a project with `base: "en"` and `supported: ["ja"]` where `proposal.md` and `specs/<context>/<capability>/spec.md` are created
+- **WHEN** the artifact authoring step completes
+- **THEN** `i18n/ja/proposal.md` and `i18n/ja/specs/<context>/<capability>/spec.md` exist with matching Requirement/Scenario IDs and English identifiers
 
 #### Scenario: Derived translations are created for every supported locale
-- **GIVEN** `base: "en"`、`supported: ["ja", "fr"]` のプロジェクトで変更の `proposal.md` と `specs/<context>/<capability>/spec.md` が作成された
-- **WHEN** 成果物作成ステップが完了する
-- **THEN** 変更ディレクトリに `i18n/ja/` と `i18n/fr/` のそれぞれに `proposal.md` と `specs/<context>/<capability>/spec.md` が存在し、Requirement / Scenario の ID と英語識別子が基調文書と一致する
+- **GIVEN** a project with `base: "en"` and `supported: ["ja", "fr"]` where `proposal.md` and `specs/<context>/<capability>/spec.md` are created
+- **WHEN** the artifact authoring step completes
+- **THEN** both `i18n/ja/` and `i18n/fr/` contain `proposal.md` and `specs/<context>/<capability>/spec.md` with matching IDs and identifiers
 
 #### Scenario: Persistent documents keep sibling translations
-- **GIVEN** `base: "en"`、`supported: ["ja"]` のプロジェクトで変更がアーカイブされメイン仕様が更新された
-- **WHEN** 翻訳同期ステップが完了する
-- **THEN** `openspec/specs/<context>/<capability>/spec.ja.md` と `docs/domain/ubiquitous-language.ja.md` が基調文書と同じディレクトリに存在し、最新基調文書のハッシュを記録している
+- **GIVEN** a project with `base: "en"` and `supported: ["ja"]` where a change is archived and main specs are updated
+- **WHEN** the translation sync step completes
+- **THEN** `openspec/specs/<context>/<capability>/spec.ja.md` and `docs/domain/ubiquitous-language.ja.md` sit beside their base files with the latest base content hashes
 
 #### Scenario: Non-English base language uses English as a derived sibling
-- **GIVEN** `base: "ja"`、`supported: ["en"]` のプロジェクトで変更がアーカイブされメイン仕様が更新された
-- **WHEN** 翻訳同期ステップが完了する
-- **THEN** `openspec/specs/<context>/<capability>/spec.md` が `ja` の基調文書となり、同じディレクトリに `spec.en.md` が最新基調文書のハッシュ付きで存在する
+- **GIVEN** a project with `base: "ja"` and `supported: ["en"]` where a change is archived and main specs are updated
+- **WHEN** the translation sync step completes
+- **THEN** `openspec/specs/<context>/<capability>/spec.md` is the `ja` base document and `spec.en.md` sits beside it with the latest base hash
 
 #### Scenario: OpenSpec validation ignores translation files
-- **GIVEN** 基調文書 `spec.md` と派生翻訳 `spec.ja.md` を含む変更
-- **WHEN** `openspec validate --strict` を実行する
-- **THEN** 基調仕様のみが検証対象となり、翻訳ファイルによる重複・形式エラーは発生しない
+- **GIVEN** a change containing base `spec.md` and derived `spec.ja.md`
+- **WHEN** `openspec validate --strict` runs
+- **THEN** only the base spec is validated and no duplication or format errors occur from translation files
 
 ### Requirement: Stale translation detection
-各翻訳ファイルは `ai-ddd-translation` ヘッダに翻訳元の基調文書の内容ハッシュを記録 SHALL し、`ai-ddd verify` は基調文書ハッシュと一致しない翻訳、対応する基調文書が存在しない孤立翻訳、パスとヘッダの言語不一致、および `locale.base` と同じ言語の冗長な派生翻訳を違反として報告 MUST する。`locale.supported` のいずれかの言語で必須翻訳が欠落している場合も違反とする。
+Each translation file SHALL record its base document content hash in an `ai-ddd-translation` header. `ai-ddd verify` MUST report mismatched hashes, orphan translations whose base does not exist, path/header locale mismatches, and redundant derived translations matching `locale.base`. Missing required translations for any locale in `locale.supported` are also violations.
 
-#### Scenario: Master edited without updating translation
-- **GIVEN** 基調文書 `design.md` 更新後に `i18n/ja/design.md` の記録ハッシュが更新されていない
-- **WHEN** `ai-ddd verify --target <dir>` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、陳腐化した翻訳ファイルと翻訳元の基調文書を報告する
+#### Scenario: Base edited without updating translation
+- **GIVEN** base `design.md` was updated without updating the recorded hash in `i18n/ja/design.md`
+- **WHEN** `ai-ddd verify --target <dir>` runs
+- **THEN** the command fails with exit code 1 and reports the stale translation file and its base document
 
 #### Scenario: Required translation is missing
-- **GIVEN** `base: "en"`、`supported: ["ja", "fr"]` のプロジェクトで `docs/domain/ubiquitous-language.fr.md` が存在しない
-- **WHEN** `ai-ddd verify --target <dir>` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、欠落している翻訳ファイルを報告する
+- **GIVEN** a project with `base: "en"` and `supported: ["ja", "fr"]` where `docs/domain/ubiquitous-language.fr.md` is missing
+- **WHEN** `ai-ddd verify --target <dir>` runs
+- **THEN** the command fails with exit code 1 and reports the missing translation file
 
 #### Scenario: Redundant translation for the base locale is rejected
-- **GIVEN** `base: "en"` のプロジェクトに `docs/domain/ubiquitous-language.en.md` が置かれている
-- **WHEN** `ai-ddd verify --target <dir>` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、基調言語と同一の冗長な派生翻訳を報告する
+- **GIVEN** a project with `base: "en"` containing `docs/domain/ubiquitous-language.en.md`
+- **WHEN** `ai-ddd verify --target <dir>` runs
+- **THEN** the command fails with exit code 1 and reports the redundant derived translation
 
 ### Requirement: Localized Web UI
-Presentation 層の Web UI は、すべての表示文言をロケール別メッセージカタログから取得 SHALL する。基調言語（`locale.base`）のカタログは常に必須とし、Web UI は既定で基調言語を表示 MUST する。`locale.supported` の全言語分のカタログを保持し、すべての派生カタログは基調言語カタログとキー集合が一致 MUST する。HTML の言語属性は表示中のロケールと一致 MUST し、実行時に基調言語および全サポート言語へ切替可能 SHALL とする。
+The Presentation layer Web UI SHALL load all display text from per-locale message catalogs. The base-locale (`locale.base`) catalog is always required and MUST be rendered by default. Catalogs for every locale in `locale.supported` MUST exist and match the base catalog's key set. The HTML `lang` attribute MUST match the active locale, and runtime switching between the base locale and all supported locales SHALL be supported.
 
 #### Scenario: UI renders in the configured locale
-- **GIVEN** `base: "en"`、`supported: ["ja", "fr"]` で初期化した Web UI
-- **WHEN** 既定設定および各サポート言語（`ja`・`fr`）で画面を表示する
-- **THEN** 既定では `<html lang="en">` と英語カタログ文言が表示され、切替時は指定したサポート言語のカタログ文言と `<html lang>` が表示される
+- **GIVEN** a Web UI initialized with `base: "en"` and `supported: ["ja", "fr"]`
+- **WHEN** rendered with defaults and with each supported locale (`ja`, `fr`)
+- **THEN** the default renders `<html lang="en">` with English catalog strings, and switching renders the chosen locale's strings and `<html lang>`
 
 #### Scenario: Catalog key mismatch is rejected
-- **GIVEN** 基調言語カタログに存在するキーがサポート言語カタログに欠落している、またはサポート言語のカタログファイル自体が存在しない
-- **WHEN** `ai-ddd verify --target <dir>` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、欠落キーまたは不足カタログを報告する
+- **GIVEN** a key in the base catalog is missing from a supported-locale catalog, or the supported-locale catalog file is missing
+- **WHEN** `ai-ddd verify --target <dir>` runs
+- **THEN** the command fails with exit code 1 and reports the missing key or catalog
 
 ### Requirement: Web UI catalogs track base catalog hashes
-各 `presentation/i18n/` は `translations.lock.json` で派生カタログが追従する基調カタログの SHA-256 ハッシュを記録 SHALL する。`ai-ddd verify` は欠落・参照元不一致・ハッシュ不一致を違反として報告 MUST し、`ai-ddd i18n stamp` は同ファイルを更新 SHALL する。`locale.supported` 外の派生翻訳・カタログは警告（`[Unsupported Translation Locale]`）のみ出力 SHALL する。
+Each `presentation/i18n/` directory SHALL record the SHA-256 hash of the base catalog tracked by each derived catalog in `translations.lock.json`. `ai-ddd verify` MUST report missing entries, source mismatches, and hash mismatches, and `ai-ddd i18n stamp` SHALL update the file. Derived translations and catalogs outside `locale.supported` SHALL emit only a non-blocking `[Unsupported Translation Locale]` warning.
 
 #### Scenario: Base catalog change without re-stamping lock is rejected
-- **GIVEN** `presentation/i18n/translations.lock.json` に記録済みの基調カタログが後から変更され、再 stamp されていない
-- **WHEN** `ai-ddd verify --target <dir>` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、`[Stale Catalog Translation]` を報告する
+- **GIVEN** a base catalog recorded in `presentation/i18n/translations.lock.json` is edited without re-stamping
+- **WHEN** `ai-ddd verify --target <dir>` runs
+- **THEN** the command fails with exit code 1 and reports `[Stale Catalog Translation]`
 
 #### Scenario: Missing catalog hash entry is rejected
-- **GIVEN** `locale.supported` にサポート言語がある（または派生カタログが存在する）状態で `translations.lock.json` または対象ロケールのエントリが存在しない
-- **WHEN** `ai-ddd verify --target <dir>` を実行する
-- **THEN** コマンドは終了コード 1 で失敗し、`[Missing Catalog Hash]` を報告する
+- **GIVEN** `locale.supported` is non-empty (or a derived catalog exists) while `translations.lock.json` or the locale entry is missing
+- **WHEN** `ai-ddd verify --target <dir>` runs
+- **THEN** the command fails with exit code 1 and reports `[Missing Catalog Hash]`
 
 #### Scenario: Stamping a Web UI catalog updates translations.lock.json
-- **GIVEN** `presentation/i18n/` 配下に基調カタログと派生カタログが存在する
-- **WHEN** `ai-ddd i18n stamp --target <dir> <catalog-file>` を実行する
-- **THEN** 同じディレクトリの `translations.lock.json` に対象 `<locale>` の `source`（基調カタログファイル名）と最新 `sha256` が書き込まれ、後続の `ai-ddd verify` が成功する（文言変更が不要な場合の意図的な追従確認・エラー回避手段としても機能する）
+- **GIVEN** base and derived catalogs exist under `presentation/i18n/`
+- **WHEN** `ai-ddd i18n stamp --target <dir> <catalog-file>` runs
+- **THEN** `translations.lock.json` in the same directory is updated with `<locale>`'s `source` and latest `sha256`, and subsequent `ai-ddd verify` succeeds
 
 #### Scenario: Unsupported locale translation or catalog emits warning without failing
-- **GIVEN** `locale.supported` が `["ja"]` のプロジェクトに、最新のハッシュを持つ `docs/domain/ubiquitous-language.fr.md` またはキー整合かつハッシュ記録済みの `fr.ts` カタログが存在する
-- **WHEN** `ai-ddd verify --target <dir>` を実行する
-- **THEN** コマンドは終了コード 0 で成功し、警告として `[Unsupported Translation Locale]` を出力する
+- **GIVEN** a project with `locale.supported: ["ja"]` containing a freshly stamped `docs/domain/ubiquitous-language.fr.md` or key-matched, hash-recorded `fr.ts` catalog
+- **WHEN** `ai-ddd verify --target <dir>` runs
+- **THEN** the command exits with code 0 and emits an `[Unsupported Translation Locale]` warning
+
+### Requirement: Docs-only verification profile for non-4-layer repositories
+`ai-ddd.config.json` MAY specify `verification.profile: "docs"` along with an optional `verification.docs` array of repository-relative file or directory paths. When `verification.profile` is `"docs"`, `ai-ddd verify --target <dir>` MUST skip 4-layer DDD source, branchless driver, coverage exclusion, model integrity, traceability, and test-spec checks, and MUST instead verify `ai-ddd.config.json`, document translation completeness and freshness against `locale.base` for every locale in `locale.supported`, the platform glossary (if `docs/glossary.md` exists), and the issue roadmap (if `docs/issues/` exists).
+
+#### Scenario: Docs-only profile passes on a root repository without 4-layer src
+- **GIVEN** a repository with `ai-ddd.config.json` setting `locale: { base: "en", supported: ["ja"] }` and `verification.profile: "docs"` covering `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/concept.md`, `docs/glossary.md`, `docs/issue-rules.md`, `docs/issues`, and `openspec/specs`
+- **WHEN** all configured base docs have fresh, properly stamped `.ja.md` siblings and glossary/roadmap checks pass
+- **THEN** `ai-ddd verify --target .` exits with code 0 without requiring a 4-layer `src/` directory
+
+#### Scenario: Docs-only profile catches stale root sibling translation
+- **GIVEN** a repository using `verification.profile: "docs"` where `README.md` was modified after `README.ja.md` was stamped
+- **WHEN** `ai-ddd verify --target .` is executed
+- **THEN** the command fails with exit code 1 and reports `[Stale Translation] README.ja.md`
+
+#### Scenario: Generated roadmap files are excluded from translation header checks
+- **GIVEN** a repository using `verification.profile: "docs"` containing generated `docs/roadmap.md` and `docs/roadmap.ja.md`
+- **WHEN** `ai-ddd verify --target .` is executed
+- **THEN** `docs/roadmap.ja.md` is not flagged for a missing `ai-ddd-translation` header (its freshness is checked by `roadmap --check`)
+
+### Requirement: Root repository docs follow English base with Japanese siblings
+The AI-DDD root repository MUST configure `locale: { base: "en", supported: ["ja"] }` and maintain English base documents (`<name>.md`) with stamped Japanese siblings (`<name>.ja.md`) for `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/concept.md`, `docs/glossary.md`, `docs/issue-rules.md`, `docs/issues/ISS-*.md`, and all `openspec/specs/*/spec.md`.
+
+#### Scenario: All root specs have stamped Japanese siblings
+- **GIVEN** the 11 main specs under `openspec/specs/*/spec.md`
+- **WHEN** `ai-ddd verify --target .` is executed
+- **THEN** every `spec.md` is written in English and every `spec.ja.md` carries a valid, fresh `ai-ddd-translation` header with `locale=ja`
