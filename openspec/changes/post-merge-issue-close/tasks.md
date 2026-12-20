@@ -3,7 +3,7 @@
 ## 1. CLI Implementation
 - [x] 1.1 Export `findProposalIssueLine` from `src/roadmap.js` for reuse by post-merge logic.
 - [x] 1.2 Implement `src/post-merge.js` (`closeMergedPr`) covering deterministic target identification, fallback parsing, multiple-item handling, archiving (`--skip-specs`), `status: done` update, locale sibling re-stamping, roadmap regeneration, and `--dry-run`.
-- [ ] 1.3 Wire `ai-ddd roadmap --close` flags (`--changed-files`, `--pr-title`, `--pr-body-file`, `--date`, `--dry-run`, `--json`) and help text into `src/cli.js`.
+- [x] 1.3 Wire `ai-ddd roadmap --close` flags (`--changed-files`, `--pr-title`, `--pr-body-file`, `--date`, `--dry-run`, `--json`) and help text into `src/cli.js`.
 
 ## 2. GitHub Actions Pipeline & Docs
 - [ ] 2.1 Add `.github/workflows/post-merge-close.yml` with loop guard, PR metadata collection, `ai-ddd roadmap --close`, verification (`roadmap --check` + `verify`), follow-up PR creation with `Closes #N`, and auto-merge / direct-merge handling.
