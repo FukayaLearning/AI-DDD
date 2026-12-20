@@ -7,4 +7,4 @@
 - [x] 1.4 [verify] Run `node tests/roadmap.test.mjs` and record evidence under `evidence/1.4/`.
 
 ## 2. Sync and Final Verification
-- [ ] 2.1 [verify] Sync `issue-roadmap` delta spec, add `i18n/ja/` translations, mark `ISS-0022-FEATURE` as `review`, run `roadmap --check`, `glossary --check`, `verify`, and `evidence --check`, recording evidence under `evidence/2.1/`.
+- [x] 2.1 [verify] Sync `issue-roadmap` delta spec, add `i18n/ja/` translations, mark `ISS-0022-FEATURE` as `review`, run `roadmap --check`, `glossary --check`, `verify`, and `evidence --check`, recording evidence under `evidence/2.1/`.

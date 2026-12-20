@@ -1,6 +1,6 @@
 ---
 id: ISS-0022-FEATURE
-status: proposed
+status: review
 category: TOOL
 agreed: 2026-12-02
 change: roadmap-status-integrity

@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0022-FEATURE.md sha256=76f6a64e885c627821dcc3ff5c8d9e3299d9ee4b42c02282c7c89a30b028bdb7 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0022-FEATURE.md sha256=3c29acca95a075c411d12d92be66898b5aad1cc5ef246fdfaee8f024c920396c locale=ja -->
 
 # ISS-0022-FEATURE: 課題 status・パラメーター・変更 archive の整合を検査する
 

@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=dd3513ff08a9d0110c27e1b39f19dc6cdadf20b66e47b9987751592451210952 locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=3c9c928500ac049fde738c4efd8723002267841e3f52816d648e7e3fec70ebfe locale=ja -->
 
 # issue-roadmap 仕様
 
@@ -45,7 +45,7 @@
 - **THEN** `loadIssueFiles` は `ISS-0011-CHORE.ja.md` をスキップし、基調ファイル `ISS-0011-CHORE.md` のみを検証する
 
 ### Requirement: Status and category value domains
-`status` は `ready` / `proposed` / `review` / `done` / `hold` / `rejected` のいずれか MUST。`category` は `BUG` / `QUAL` / `DOC` / `LOC` / `ARCH` / `TOOL` のいずれか MUST。`agreed` は ISO 8601 の日付（`YYYY-MM-DD`）MUST。`change` は `proposed` 以降で対応する変更名を持た MUST する。
+`status` は `ready` / `proposed` / `review` / `done` / `hold` / `rejected` のいずれか MUST。`category` は `BUG` / `QUAL` / `DOC` / `LOC` / `ARCH` / `TOOL` のいずれか MUST。`agreed` は ISO 8601 の日付（`YYYY-MM-DD`）MUST。`change` は `proposed` から `review` まで対応する変更名を持た MUST する。`done` 課題は文書のみの課題のために `change` を空にしてよい（MAY）。
 
 #### Scenario: Invalid status is rejected
 - **GIVEN** front-matter の `status` が `doing` である
@@ -56,6 +56,32 @@
 - **GIVEN** `status: proposed` だが `change` が空の課題ファイル
 - **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
 - **THEN** コマンドは終了コード 1 で失敗し、対応変更の欠落を報告する
+
+#### Scenario: Done issue without a change is allowed
+- **GIVEN** `status: done` かつ `change` が空の課題ファイル
+- **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
+- **THEN** 変更欠落エラーは報告されない
+
+### Requirement: Issue status integrity against parameters and archive state
+`ai-ddd roadmap --check --target <dir>` は課題パラメーターと OpenSpec 変更ディレクトリ間の status 整合性を検査 MUST する:
+- `status: ready` の課題は `## Parameters` / `## パラメーター` セクション内に未チェックの最上位項目（`- [ ]` / `* [ ]`）があってはならない（MUST NOT）。インデントされた未選択オプション行は無視する（MUST）。`hold` など他の status は検査しない。
+- `status: proposed` または `status: review` の課題は `openspec/changes/<change>` の active な変更を参照 MUST する（archive 済みの変更は不可）。
+- `status: done` で非空の `change` を持つ課題は `openspec/changes/archive/` の archive 済み変更を参照 MUST する（active な変更は不可）。
+
+#### Scenario: Ready issue with undecided parameter is rejected
+- **GIVEN** `status: ready` で `## Parameters` 配下に `* [ ] 1. ...` が残る課題ファイル
+- **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
+- **THEN** 終了コード 1 で失敗し `[Undecided Parameters]` を報告する
+
+#### Scenario: Proposed issue referencing an archived change is rejected
+- **GIVEN** `status: proposed` で `change` が `openspec/changes/archive/` のみに存在する課題ファイル
+- **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
+- **THEN** 終了コード 1 で失敗し `[Archived Change]` を報告する
+
+#### Scenario: Done issue referencing an active change is rejected
+- **GIVEN** `status: done` で `change` が `openspec/changes/<change>` のみに存在する課題ファイル
+- **WHEN** `ai-ddd roadmap --check --target <dir>` を実行する
+- **THEN** 終了コード 1 で失敗し `[Unarchived Change]` を報告する
 
 ### Requirement: Roadmap is generated from issue files
 `docs/roadmap.md`（英語基調）と `docs/roadmap.ja.md` は `docs/issues/` から生成 MUST する。列は `ID` / `Category` / `Title` / `Agreed` / `Change` / `Status` MUST。`done` と `rejected` の課題は roadmap に出力してはならない（MUST NOT）。roadmap は生成物であり、手編集してはならない（MUST NOT）。
