@@ -1,7 +1,7 @@
 # Tasks
 
 ## 1. Implementation
-- [ ] 1.1 Create `src/leakage.js` with `DEFAULT_LEAKAGE_RULES`, `findSpecFiles`, and `checkSpecLeakage`.
+- [x] 1.1 Create `src/leakage.js` with `DEFAULT_LEAKAGE_RULES`, `findSpecFiles`, and `checkSpecLeakage`.
 - [ ] 1.2 Integrate `checkSpecLeakage` into `verifyProject` in `src/verifier.js`.
 - [ ] 1.3 Add unit tests in `tests/leakage.test.mjs` and include it in `tests/run-all.mjs`.
 - [ ] 1.4 [verify] Run `node tests/leakage.test.mjs` and `npm run verify:examples`, recording evidence under `evidence/1.4/`.
