@@ -1,0 +1,3 @@
+PASS: PR scope and size check tests
+PASS: PR scope check succeeded (1 change(s), 12 file(s), 321 line(s))
+EXIT_CODE=0
