@@ -1,7 +1,7 @@
 # Tasks
 
 ## 1. Implementation
-- [ ] 1.1 Create `src/doctor.js` with `inspectToolchains` and `formatDoctorReport`.
+- [x] 1.1 Create `src/doctor.js` with `inspectToolchains` and `formatDoctorReport`.
 - [ ] 1.2 Add `ai-ddd doctor` subcommand and `--require-all` / `--dist` / `--json` flags in `src/cli.js`.
 - [ ] 1.3 Update `tests/run-all.mjs` to detect missing toolchains (warn by default, fail with `--require-all`) and add `tests/doctor.test.mjs`.
 - [ ] 1.4 [verify] Run `node tests/doctor.test.mjs` and `node bin/ai-ddd.js doctor`, recording evidence under `evidence/1.4/`.
