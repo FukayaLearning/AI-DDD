@@ -1,7 +1,7 @@
 # Tasks
 
 ## 1. Implementation
-- [ ] 1.1 Add `findUndecidedParameters` and `classifyChangeLocation` checks to `checkRoadmap` in `src/roadmap.js`.
+- [x] 1.1 Add `findUndecidedParameters` and `classifyChangeLocation` checks to `checkRoadmap` in `src/roadmap.js`.
 - [ ] 1.2 Add unit tests for undecided parameters, archived proposed/review changes, unarchived done changes, and empty-change done issues in `tests/roadmap.test.mjs`.
 - [ ] 1.3 Migrate existing `docs/issues/` statuses manually (`hold` for open-parameter issues, synced `[x]` for decided ones), re-stamp `.ja.md` siblings, and regenerate roadmap.
 - [ ] 1.4 [verify] Run `node tests/roadmap.test.mjs` and record evidence under `evidence/1.4/`.

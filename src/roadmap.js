@@ -227,16 +227,38 @@ export function findProposalIssueLine(content) {
   return null;
 }
 
-function changeExists(root, change) {
+export function findUndecidedParameters(body) {
+  const lines = String(body || "").split(/\r?\n/);
+  const headingRe = /^##\s+(?:Parameters|パラメーター)\s*$/i;
+  const start = lines.findIndex((line) => headingRe.test(line.trim()));
+  if (start === -1) return [];
+  const undecided = [];
+  for (let i = start + 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^##\s+/.test(line)) break;
+    // Match only top-level unchecked items; indented unchosen options preserve discussion history.
+    const match = /^[-*]\s+\[ \]\s+(.*)$/.exec(line);
+    if (match) {
+      undecided.push(match[1].trim());
+    }
+  }
+  return undecided;
+}
+
+export function classifyChangeLocation(root, change) {
   const changesDir = path.join(root, "openspec", "changes");
-  if (fs.existsSync(path.join(changesDir, change))) return true;
+  const active = fs.existsSync(path.join(changesDir, change));
+  let archived = false;
   const archiveDir = path.join(changesDir, "archive");
   if (fs.existsSync(archiveDir)) {
     for (const entry of fs.readdirSync(archiveDir)) {
-      if (entry === change || entry.endsWith(`-${change}`)) return true;
+      if (entry === change || entry.endsWith(`-${change}`)) {
+        archived = true;
+        break;
+      }
     }
   }
-  return false;
+  return { active, archived };
 }
 
 function checkBaseSync(root, base) {
@@ -321,12 +343,39 @@ export function checkRoadmap(targetDir, { base } = {}) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(issue.agreed)) {
       errors.push(`[Invalid Agreed Date] ${issue.fileName}: '${issue.agreed}' must be YYYY-MM-DD`);
     }
-    if (issue.status === "proposed" || issue.status === "review" || issue.status === "done") {
+    if (issue.status === "ready") {
+      const undecided = findUndecidedParameters(issue.body);
+      if (undecided.length > 0) {
+        errors.push(
+          `[Undecided Parameters] ${issue.fileName}: status 'ready' has ${undecided.length} undecided parameter(s) (${undecided.join("; ")}); expected all top-level parameters checked or status 'hold'`
+        );
+      }
+    }
+    if (issue.status === "proposed" || issue.status === "review") {
       if (!issue.change) {
         errors.push(
           `[Missing Change] ${issue.fileName}: status '${issue.status}' requires a change`
         );
-      } else if (!changeExists(root, issue.change)) {
+      } else {
+        const loc = classifyChangeLocation(root, issue.change);
+        if (!loc.active && loc.archived) {
+          errors.push(
+            `[Archived Change] ${issue.fileName}: status '${issue.status}' expects active change '${issue.change}', but it is archived`
+          );
+        } else if (!loc.active) {
+          errors.push(
+            `[Missing Change Directory] ${issue.fileName}: change '${issue.change}' not found`
+          );
+        }
+      }
+    }
+    if (issue.status === "done" && issue.change) {
+      const loc = classifyChangeLocation(root, issue.change);
+      if (loc.active && !loc.archived) {
+        errors.push(
+          `[Unarchived Change] ${issue.fileName}: status 'done' expects archived change '${issue.change}', but it is still active`
+        );
+      } else if (!loc.archived) {
         errors.push(
           `[Missing Change Directory] ${issue.fileName}: change '${issue.change}' not found`
         );
