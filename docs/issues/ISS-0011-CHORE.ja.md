@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0011-CHORE.md sha256=decc7f756bf50cba400c8f20954736bf2afce78924fe0031ca064a0be348e6ba locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0011-CHORE.md sha256=b59a5671d404a6698fc9b832aa9fd17f199c13e6bab6a76d5da427fc6faea6a2 locale=ja -->
 
 # ISS-0011-CHORE: リポジトリ自身のドキュメントを英語基調にし、サポート言語派生（.ja.md 等）を整備する
 

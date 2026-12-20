@@ -1,6 +1,6 @@
 ---
 id: ISS-0011-CHORE
-status: review
+status: done
 category: LOC
 agreed: 2026-11-30
 change: english-base-root-docs
