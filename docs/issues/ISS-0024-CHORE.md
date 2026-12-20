@@ -1,6 +1,6 @@
 ---
 id: ISS-0024-CHORE
-status: proposed
+status: review
 category: TOOL
 agreed: 2026-12-02
 change: toolchain-doctor
