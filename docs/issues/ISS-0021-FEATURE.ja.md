@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0021-FEATURE.md sha256=bedea424c4d8efb3ba1cf8653373e16ac52ac749bba5f51f8fb30a59a3734d0c locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0021-FEATURE.md sha256=48238dad68e7083644bdac7f7a81eaeb01553637e7e1b49fa654e303169b3067 locale=ja -->
 
 # ISS-0021-FEATURE: 仕様の実装漏洩を機械検査する
 

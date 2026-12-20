@@ -11,7 +11,7 @@
 | ISS-0018-FEATURE | TOOL | Generate a human review guide and PR body from change artifacts | 2026-12-02 | - | ready |
 | ISS-0019-FEATURE | TOOL | Extend the pre-review CI gate with artifact completeness checks | 2026-12-02 | - | ready |
 | ISS-0020-FEATURE | QUAL | Verify evidence freshness and reproducibility, and generate index.md | 2026-12-02 | - | ready |
-| ISS-0021-FEATURE | QUAL | Mechanically detect implementation leakage in specifications | 2026-12-02 | - | ready |
+| ISS-0021-FEATURE | QUAL | Mechanically detect implementation leakage in specifications | 2026-12-02 | spec-leakage-check | proposed |
 | ISS-0022-FEATURE | TOOL | Check issue status against undecided parameters and archived changes | 2026-12-02 | - | ready |
 | ISS-0023-CHORE | TOOL | Reduce generated-artifact diff noise in pull requests | 2026-12-02 | - | ready |
 | ISS-0024-CHORE | TOOL | Detect local verification toolchain gaps before CI | 2026-12-02 | - | ready |
