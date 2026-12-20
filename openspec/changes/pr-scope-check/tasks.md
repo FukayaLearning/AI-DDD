@@ -1,7 +1,7 @@
 # Tasks
 
 ## 1. Implementation
-- [ ] 1.1 Create `src/pr-scope.js` with `extractChangesFromPaths`, `parseNumstat`, `evaluatePrScope`, and `analyzePrScope`.
+- [x] 1.1 Create `src/pr-scope.js` with `extractChangesFromPaths`, `parseNumstat`, `evaluatePrScope`, and `analyzePrScope`.
 - [ ] 1.2 Add `ai-ddd pr-scope` subcommand to `src/cli.js`.
 - [ ] 1.3 Add unit tests in `tests/pr-scope.test.mjs` and wire them into `tests/run-all.mjs`.
 - [ ] 1.4 [verify] Run `node tests/pr-scope.test.mjs` and `node bin/ai-ddd.js pr-scope --base origin/master`, recording evidence under `evidence/1.4/`.
