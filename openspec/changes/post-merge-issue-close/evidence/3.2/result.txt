@@ -1,0 +1,82 @@
+$ node bin/ai-ddd.js roadmap --check --target .
+PASS: Roadmap verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (22 issues, 1 proposals)
+
+$ node bin/ai-ddd.js glossary --check --target .
+PASS: Glossary verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (41 English terms, 41 Japanese terms)
+
+$ node bin/ai-ddd.js verify --target .
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (0 source files, 0 driver files checked)
+
+$ node tests/post-merge.test.mjs
+Running post-merge.test.mjs...
+  PASS: archives only matched change, marks issue done, re-stamps .ja.md, and refreshes roadmap
+  PASS: falls back to PR body closing keywords when no change diff is present
+  PASS: processes multiple matched changes and issues sequentially
+  PASS: skips cleanly when no issue or active change matches
+  PASS: fails without overwriting when archive destination already exists
+  PASS: supports --dry-run via CLI without mutating files
+All 6 post-merge tests passed.
+
+$ npm test
+npm notice run ai-ddd@0.1.0 test
+npm notice run node tests/run-all.mjs
+=== 1. CLI & Skeleton Tests ===
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: /opt/nvm/versions/node/v22.23.5/bin/node /home/antigravity/FukayaLearning/AI-DDD/bin/ai-ddd.js init --target /tmp/ai-ddd-ts-CYV62v --name billing-ctx --context billing --lang typescript --dist binary --yes
+Init failed: spawnSync openspec ENOENT
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at runNodeCli (file:///home/antigravity/FukayaLearning/AI-DDD/tests/cli.test.mjs:13:10)
+    at file:///home/antigravity/FukayaLearning/AI-DDD/tests/cli.test.mjs:37:17
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  status: 1,
+  signal: null,
+  output: [ null, '', 'Init failed: spawnSync openspec ENOENT\n' ],
+  pid: 24177,
+  stdout: '',
+  stderr: 'Init failed: spawnSync openspec ENOENT\n'
+}
+
+Node.js v22.23.5
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: /opt/nvm/versions/node/v22.23.5/bin/node /home/antigravity/FukayaLearning/AI-DDD/tests/cli.test.mjs
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at file:///home/antigravity/FukayaLearning/AI-DDD/tests/run-all.mjs:10:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 24170,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v22.23.5
+FAILED (exit 1)
+
+$ npm run verify:examples
+npm notice run ai-ddd@0.1.0 verify:examples
+npm notice run node scripts/check-drift.mjs && node bin/ai-ddd.js verify --target examples/typescript && node bin/ai-ddd.js verify --target examples/python && node bin/ai-ddd.js verify --target examples/go && node bin/ai-ddd.js verify --target examples/rust
+PASS: Zero drift across 4 examples (schemas/ddd-driven & ddd-workflow skills).
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/typescript (24 source files, 2 driver files checked)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/python (61 source files, 5 driver files checked)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/go (24 source files, 2 driver files checked)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/rust (61 source files, 5 driver files checked)
+
+EXIT_CODE=1

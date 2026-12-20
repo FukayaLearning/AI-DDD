@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=issue-rules.md sha256=9c069dbf7a6acdc36ee790629ad5df5c0a8e157648410cb5a6d629dfd78323d5 locale=ja -->
+<!-- ai-ddd-translation: source=issue-rules.md sha256=78178f6379543a39ecd8e1198172d7402beee2cc06d89da2a3fbdfe5487bb3e6 locale=ja -->
 
 # GitHub Issue / pre-issue ルール
 
@@ -17,7 +17,8 @@
 - pre-issue を追加・更新したら、対応する GitHub Issue の**本文**も同じ内容に更新する。コメント追加だけで済ませない。
 - GitHub Issue 本文の「パラメーター」も pre-issue と同じ形式・番号に揃える。
 - GitHub Issue のタイトルは `ISS-<NNNN>-<TYPE>: <title_ja>` とする。
-- 完了時は pre-issue の `status` を `done` にし、GitHub Issue を close する。
+- PR 作成前は `openspec archive` ではなく `openspec sync` を実行し、レビュー指摘を `openspec update change` で対応できるようにする。
+- PR が `master` にマージされたら、`.github/workflows/post-merge-close.yml` が `ai-ddd roadmap --close` を実行し、当該 PR の active change の archive、pre-issue の `status: done` 更新、派生翻訳ファイル（`.ja.md` 等）の再刻印、`docs/roadmap.md` / `docs/roadmap.ja.md` の再生成、`Closes #N` 付き後続 PR の作成を行う。
 
 ## 3. pre-issue の front-matter
 
