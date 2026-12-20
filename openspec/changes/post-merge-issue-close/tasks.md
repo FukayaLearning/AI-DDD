@@ -2,7 +2,7 @@
 
 ## 1. CLI Implementation
 - [x] 1.1 Export `findProposalIssueLine` from `src/roadmap.js` for reuse by post-merge logic.
-- [ ] 1.2 Implement `src/post-merge.js` (`closeMergedPr`) covering deterministic target identification, fallback parsing, multiple-item handling, archiving (`--skip-specs`), `status: done` update, locale sibling re-stamping, roadmap regeneration, and `--dry-run`.
+- [x] 1.2 Implement `src/post-merge.js` (`closeMergedPr`) covering deterministic target identification, fallback parsing, multiple-item handling, archiving (`--skip-specs`), `status: done` update, locale sibling re-stamping, roadmap regeneration, and `--dry-run`.
 - [ ] 1.3 Wire `ai-ddd roadmap --close` flags (`--changed-files`, `--pr-title`, `--pr-body-file`, `--date`, `--dry-run`, `--json`) and help text into `src/cli.js`.
 
 ## 2. GitHub Actions Pipeline & Docs
