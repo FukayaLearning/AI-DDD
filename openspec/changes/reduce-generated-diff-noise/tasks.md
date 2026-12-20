@@ -2,7 +2,7 @@
 
 ## 1. Implementation
 - [x] 1.1 Add repository-root `.gitattributes` marking generated artifacts with `linguist-generated=true` while leaving translation files uncollapsed.
-- [ ] 1.2 Add `.github/pull_request_template.md` documenting that generated files are collapsed and diff review is delegated to source files and CI regeneration checks.
+- [x] 1.2 Add `.github/pull_request_template.md` documenting that generated files are collapsed and diff review is delegated to source files and CI regeneration checks.
 - [ ] 1.3 [verify] Verify `git check-attr linguist-generated` behavior and "do not edit" headers on existing generated files, recording evidence under `evidence/1.3/`.
 
 ## 2. Final Verification
