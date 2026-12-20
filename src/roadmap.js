@@ -214,7 +214,7 @@ function findActiveProposals(root) {
   return results;
 }
 
-function findProposalIssueLine(content) {
+export function findProposalIssueLine(content) {
   const lines = content.split(/\r?\n/);
   const headingIndex = lines.findIndex((line) => line.trim() === "# Proposal");
   if (headingIndex === -1) return null;

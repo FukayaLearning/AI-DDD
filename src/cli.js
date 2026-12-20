@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
@@ -13,6 +14,7 @@ import { analyzeTraceability, writeTraceabilityMatrix } from "./tracer.js";
 import { verifyProject } from "./verifier.js";
 import { verifyEvidence } from "./evidence.js";
 import { checkRoadmap, loadIssueFiles, writeRoadmap } from "./roadmap.js";
+import { closeMergedPr } from "./post-merge.js";
 import { verifyGlossary } from "./glossary.js";
 
 const VALID_LANGS = new Set(["typescript", "python", "go", "rust"]);
@@ -58,6 +60,12 @@ Options for 'trace':
 Options for 'roadmap':
   --target <dir>            Target repository path (default: .)
   --write                   Generate docs/roadmap.md and docs/roadmap.ja.md from docs/issues/
+  --close                   Archive merged PR changes, mark issues done, re-stamp translations, and refresh roadmap
+  --changed-files <file>    Newline-separated list of files changed by the merged PR (used with --close)
+  --pr-title <text>         Merged PR title for fallback issue detection (used with --close)
+  --pr-body-file <file>     Merged PR body file for fallback issue detection (used with --close)
+  --date <YYYY-MM-DD>       Archive date prefix override (default: UTC today, used with --close)
+  --dry-run                 Report planned --close actions without mutating files
   --check                   Fail with exit code 1 if the roadmap is inconsistent (default)
   --base <ref>              Also fail if the current branch does not contain <ref> (Git only)
   --json                    Print JSON output
@@ -97,6 +105,10 @@ function parseFlags(args) {
       flags.includeChanges = true;
     } else if (token === "--write") {
       flags.write = true;
+    } else if (token === "--close") {
+      flags.close = true;
+    } else if (token === "--dry-run") {
+      flags.dryRun = true;
     } else if (token.startsWith("--")) {
       const key = token.slice(2);
       const val = args[i + 1];
@@ -369,6 +381,44 @@ export async function runCli(argv) {
 
   if (command === "roadmap") {
     const targetDir = flags.target || ".";
+
+    if (flags.close) {
+      const changedFiles = flags["changed-files"]
+        ? fs
+            .readFileSync(flags["changed-files"], "utf8")
+            .split(/\r?\n/)
+            .filter((line) => line.trim() !== "")
+        : [];
+      const prBody = flags["pr-body-file"]
+        ? fs.readFileSync(flags["pr-body-file"], "utf8")
+        : "";
+      const result = closeMergedPr(targetDir, {
+        changedFiles,
+        prTitle: flags["pr-title"] || "",
+        prBody,
+        date: flags.date,
+        dryRun: Boolean(flags.dryRun),
+      });
+      if (flags.json) {
+        console.log(JSON.stringify(result, null, 2));
+      } else if (!result.ok) {
+        console.error(`FAIL: Post-merge close failed for ${result.root}:`);
+        for (const err of result.errors) {
+          console.error(`  - ${err}`);
+        }
+      } else if (result.skipped) {
+        console.log(`SKIP: No linked issues or active changes matched in ${result.root}`);
+      } else {
+        const prefix = result.dryRun ? "DRY-RUN" : "CLOSED";
+        console.log(
+          `${prefix}: ${result.archivedChanges.length} change(s) archived, ${result.updatedIssues.length} issue(s) marked done, ${result.stampedTranslations.length} translation(s) re-stamped`
+        );
+        for (const warn of result.warnings) {
+          console.warn(`  ! ${warn}`);
+        }
+      }
+      return result.ok ? 0 : 1;
+    }
 
     if (flags.write) {
       const loaded = loadIssueFiles(targetDir);

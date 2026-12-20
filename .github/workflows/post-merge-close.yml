@@ -1,0 +1,117 @@
+name: Post-merge issue and roadmap close
+
+on:
+  pull_request:
+    branches: [master]
+    types: [closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  close-merged-pr:
+    if: github.event.pull_request.merged == true && !startsWith(github.head_ref, 'chore/close-issue-')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      BASE_BRANCH: ${{ github.base_ref }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Checkout base branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Collect merged PR metadata
+        run: |
+          gh pr view "$PR_NUMBER" --repo "$REPO" --json title,body,files > "$RUNNER_TEMP/pr.json"
+          jq -r '.files[].path' "$RUNNER_TEMP/pr.json" > "$RUNNER_TEMP/files.txt"
+          jq -r '.body // ""' "$RUNNER_TEMP/pr.json" > "$RUNNER_TEMP/body.md"
+          TITLE="$(jq -r '.title // ""' "$RUNNER_TEMP/pr.json")"
+          {
+            echo "PR_TITLE<<__EOF_PR_TITLE__"
+            echo "$TITLE"
+            echo "__EOF_PR_TITLE__"
+          } >> "$GITHUB_ENV"
+
+      - name: Run deterministic post-merge closure
+        id: close
+        run: |
+          node bin/ai-ddd.js roadmap --close \
+            --target . \
+            --changed-files "$RUNNER_TEMP/files.txt" \
+            --pr-title "$PR_TITLE" \
+            --pr-body-file "$RUNNER_TEMP/body.md" \
+            --json > "$RUNNER_TEMP/close-result.json"
+          cat "$RUNNER_TEMP/close-result.json"
+          SKIPPED="$(jq -r '.skipped' "$RUNNER_TEMP/close-result.json")"
+          if [ "$SKIPPED" = "true" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Verify repository state
+        if: steps.close.outputs.changed == 'true'
+        run: |
+          node bin/ai-ddd.js roadmap --check --target .
+          node bin/ai-ddd.js glossary --check --target .
+          node bin/ai-ddd.js verify --target .
+
+      - name: Open and merge follow-up PR
+        if: steps.close.outputs.changed == 'true'
+        run: |
+          BRANCH="chore/close-issue-pr-${PR_NUMBER}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add -A
+          SUMMARY="$(jq -r '[(.matchedIssues // [])[] , (.matchedChanges // [])[]] | join(", ")' "$RUNNER_TEMP/close-result.json")"
+          git commit -m "chore(issues,openspec): close ${SUMMARY} after PR #${PR_NUMBER}"
+          git push --force-with-lease origin "$BRANCH"
+
+          {
+            echo "Automated post-merge closure for PR #${PR_NUMBER}."
+            echo ""
+            jq -r '.githubIssueNumbers[]? | "Closes #\(.)"' "$RUNNER_TEMP/close-result.json"
+            echo ""
+            echo "### Archived changes"
+            jq -r '(.archivedChanges // []) | if length == 0 then "- (none)" else .[] | "- `\(.from)` -> `\(.to)`" end' "$RUNNER_TEMP/close-result.json"
+            echo ""
+            echo "### Updated issues"
+            jq -r '(.updatedIssues // []) | if length == 0 then "- (none)" else .[] | "- `\(.id)` (`\(.from)` -> `\(.to)`)" end' "$RUNNER_TEMP/close-result.json"
+            echo ""
+            echo "### Re-stamped translations"
+            jq -r '(.stampedTranslations // []) | if length == 0 then "- (none)" else .[] | "- `\(.)`" end' "$RUNNER_TEMP/close-result.json"
+          } > "$RUNNER_TEMP/followup-body.md"
+
+          PR_URL="$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json url --jq '.[0].url // empty')"
+          if [ -z "$PR_URL" ]; then
+            PR_URL="$(gh pr create \
+              --repo "$REPO" \
+              --base "$BASE_BRANCH" \
+              --head "$BRANCH" \
+              --title "chore(issues,openspec): close ${SUMMARY} after PR #${PR_NUMBER}" \
+              --body-file "$RUNNER_TEMP/followup-body.md")"
+          fi
+          echo "Follow-up PR: $PR_URL"
+
+          AUTO_MERGE="$(gh api "repos/${REPO}" --jq '.allow_auto_merge')"
+          if [ "$AUTO_MERGE" = "true" ]; then
+            gh pr merge "$PR_URL" --auto --merge --delete-branch
+          else
+            gh pr merge "$PR_URL" --merge --delete-branch || echo "::warning::Could not immediately merge $PR_URL; please review and merge manually or enable allow_auto_merge."
+          fi
