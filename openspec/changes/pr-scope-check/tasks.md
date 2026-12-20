@@ -7,4 +7,4 @@
 - [x] 1.4 [verify] Run `node tests/pr-scope.test.mjs` and `node bin/ai-ddd.js pr-scope --base origin/master`, recording evidence under `evidence/1.4/`.
 
 ## 2. Final Verification
-- [ ] 2.1 [verify] Add `i18n/ja/` translations, mark `ISS-0025-FEATURE` as `review`, run `roadmap --check`, `glossary --check`, `verify`, and `evidence --check`, recording evidence under `evidence/2.1/`.
+- [x] 2.1 [verify] Add `i18n/ja/` translations, mark `ISS-0025-FEATURE` as `review`, run `roadmap --check`, `glossary --check`, `verify`, and `evidence --check`, recording evidence under `evidence/2.1/`.
