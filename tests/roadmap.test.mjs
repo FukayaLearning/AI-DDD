@@ -20,7 +20,7 @@ function makeTempDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), "ai-ddd-roadmap-"));
 }
 
-function writeIssue(dir, fileName, fields = {}) {
+function writeIssue(dir, fileName, fields = {}, body = null) {
   const issuesDir = path.join(dir, "docs", "issues");
   fs.mkdirSync(issuesDir, { recursive: true });
   const data = {
@@ -38,7 +38,7 @@ function writeIssue(dir, fileName, fields = {}) {
   for (const [key, value] of Object.entries(data)) {
     lines.push(`${key}: ${value}`);
   }
-  lines.push("---", "", `# ${data.id}: ${data.title}`);
+  lines.push("---", "", body ?? `# ${data.id}: ${data.title}`);
   fs.writeFileSync(path.join(issuesDir, fileName), lines.join("\n"));
 }
 
