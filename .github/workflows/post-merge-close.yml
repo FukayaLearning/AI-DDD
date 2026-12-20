@@ -115,3 +115,36 @@ jobs:
           else
             gh pr merge "$PR_URL" --merge --delete-branch || echo "::warning::Could not immediately merge $PR_URL; please review and merge manually or enable allow_auto_merge."
           fi
+
+          # GITHUB_TOKEN merges do not reliably trigger GitHub's built-in Closes #N auto-close.
+          PR_STATE="$(gh pr view "$PR_URL" --repo "$REPO" --json state --jq '.state')"
+          if [ "$PR_STATE" = "MERGED" ]; then
+            jq -r '.githubIssueNumbers[]?' "$RUNNER_TEMP/close-result.json" | while read -r ISSUE_NUM; do
+              [ -n "$ISSUE_NUM" ] || continue
+              gh issue close "$ISSUE_NUM" --repo "$REPO" --comment "Closed by automated post-merge PR ${PR_URL} (for PR #${PR_NUMBER})."
+            done
+          else
+            echo "::warning::Follow-up PR $PR_URL is in state '${PR_STATE}'; linked issues remain open until merged."
+          fi
+
+  close-issues-after-followup-merge:
+    if: github.event.pull_request.merged == true && startsWith(github.head_ref, 'chore/close-issue-')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Explicitly close Issues referenced in merged follow-up PR
+        run: |
+          gh pr view "$PR_NUMBER" --repo "$REPO" --json body --jq '.body // ""' \
+            | grep -E '^Closes #[0-9]+$' \
+            | sed -E 's/^Closes #([0-9]+)$/\1/' \
+            | sort -un \
+            | while read -r ISSUE_NUM; do
+                [ -n "$ISSUE_NUM" ] || continue
+                STATE="$(gh issue view "$ISSUE_NUM" --repo "$REPO" --json state --jq '.state')"
+                if [ "$STATE" = "OPEN" ]; then
+                  gh issue close "$ISSUE_NUM" --repo "$REPO" --comment "Closed by merged automated follow-up PR #${PR_NUMBER}."
+                fi
+              done
