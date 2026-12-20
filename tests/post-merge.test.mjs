@@ -216,6 +216,56 @@ test("fails without overwriting when archive destination already exists", () => 
   fs.rmSync(root, { recursive: true, force: true });
 });
 
+test("makes no partial mutations when a second target archive destination collides", () => {
+  const root = setupFixture();
+  const beforeRoadmap = fs.readFileSync(path.join(root, "docs/roadmap.md"), "utf8");
+  const beforeJa = fs.readFileSync(path.join(root, "docs/issues/ISS-0034-FEATURE.ja.md"), "utf8");
+  // First target (post-merge-close) is free; second target (unrelated-active) already exists.
+  writeFile(root, "openspec/changes/archive/2026-12-20-unrelated-active/marker.txt", "keep");
+
+  const res = closeMergedPr(root, {
+    changedFiles: [
+      "openspec/changes/post-merge-close/proposal.md",
+      "openspec/changes/unrelated-active/proposal.md",
+    ],
+    date: "2026-12-20",
+  });
+
+  assert.equal(res.ok, false);
+  assert.equal(res.archivedChanges.length, 0);
+  assert.equal(res.updatedIssues.length, 0);
+  assert.equal(res.stampedTranslations.length, 0);
+  assert.equal(res.errors.some((e) => e.includes("2026-12-20-unrelated-active")), true);
+
+  // Neither change moved
+  assert.equal(fs.existsSync(path.join(root, "openspec/changes/post-merge-close")), true);
+  assert.equal(
+    fs.existsSync(path.join(root, "openspec/changes/archive/2026-12-20-post-merge-close")),
+    false
+  );
+  assert.equal(fs.existsSync(path.join(root, "openspec/changes/unrelated-active")), true);
+  assert.equal(
+    fs.readFileSync(
+      path.join(root, "openspec/changes/archive/2026-12-20-unrelated-active/marker.txt"),
+      "utf8"
+    ),
+    "keep"
+  );
+
+  // Issues, translations, and roadmap remained untouched
+  const issue34 = loadIssueFiles(root).issues.find((i) => i.id === "ISS-0034-FEATURE");
+  const issue35 = loadIssueFiles(root).issues.find((i) => i.id === "ISS-0035-CHORE");
+  assert.equal(issue34.status, "review");
+  assert.equal(issue35.status, "proposed");
+  assert.equal(
+    fs.readFileSync(path.join(root, "docs/issues/ISS-0034-FEATURE.ja.md"), "utf8"),
+    beforeJa
+  );
+  assert.equal(fs.readFileSync(path.join(root, "docs/roadmap.md"), "utf8"), beforeRoadmap);
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
 test("supports --dry-run via CLI without mutating files", () => {
   const root = setupFixture();
   const changedFile = writeFile(

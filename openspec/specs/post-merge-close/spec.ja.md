@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=00750c24f998b1a831de9c26c942dc46bb4d61cebaa6ddb2a24dbd6082137a53 locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=ee0bc51c30c92e5fac08564cbf7f2ebe8d4978302c32b2a086e5801c84fcdeac locale=ja -->
 
 # post-merge-close 仕様
 
@@ -39,10 +39,10 @@
 - **WHEN** `ai-ddd roadmap --close --date 2026-12-20` を実行する
 - **THEN** `openspec/changes/my-change` が `openspec/changes/archive/2026-12-20-my-change` へ移動し、`status` が `done` になり、`ISS-0034-FEATURE.ja.md` が再刻印され、`docs/roadmap.md` / `docs/roadmap.ja.md` から除外される
 
-#### Scenario: 既存の archive 先がある場合は上書きせず失敗する
-- **GIVEN** `openspec/changes/archive/2026-12-20-my-change` が既に存在する
+#### Scenario: 既存の archive 先がある場合は上書きせず部分更新も起こさず失敗する
+- **GIVEN** 1 件目の archive 先は空きで、2 件目の archive 先（`openspec/changes/archive/2026-12-20-<change>`）が既に存在する 2 つの一致 change がある
 - **WHEN** `ai-ddd roadmap --close --date 2026-12-20` を実行する
-- **THEN** 既存ディレクトリを上書きせず終了コード 1 で失敗する
+- **THEN** いかなる change の移動・Issue 更新・翻訳再刻印・ロードマップ再生成も行わずに終了コード 1 で失敗する
 
 #### Scenario: dry run はファイル変更を行わない
 - **GIVEN** 有効な対象 change と Issue が存在する

@@ -12,3 +12,4 @@
 ## 3. Tests & Verification
 - [x] 3.1 Add unit/integration tests in `tests/post-merge.test.mjs` and register them in `tests/run-all.mjs`.
 - [x] 3.2 [verify] Run `npm test`, `npm run verify:examples`, `node bin/ai-ddd.js roadmap --check --target .`, `node bin/ai-ddd.js glossary --check --target .`, and `node bin/ai-ddd.js verify --target .`, and record evidence under `openspec/changes/post-merge-issue-close/evidence/3.2/`.
+- [x] 3.3 Preflight all archive destinations before mutating any change, issue, translation, or roadmap, and add a multi-target collision regression test (PR #35 review feedback).

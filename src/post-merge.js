@@ -232,7 +232,7 @@ export function closeMergedPr(
   const archiveDir = path.join(changesDir, "archive");
   const issueById = new Map(loaded.issues.map((issue) => [issue.id, issue]));
 
-  const archivedChanges = [];
+  const plannedArchives = [];
   for (const change of targets.changes) {
     const src = path.join(changesDir, change);
     const dst = path.join(archiveDir, `${date}-${change}`);
@@ -242,18 +242,10 @@ export function closeMergedPr(
       );
       continue;
     }
-    if (!dryRun) {
-      fs.mkdirSync(archiveDir, { recursive: true });
-      fs.renameSync(src, dst);
-    }
-    archivedChanges.push({
-      change,
-      from: `openspec/changes/${change}`,
-      to: `openspec/changes/archive/${date}-${change}`,
-    });
+    plannedArchives.push({ change, src, dst });
   }
 
-  if (errors.length > 0 && archivedChanges.length === 0 && targets.changes.length > 0) {
+  if (errors.length > 0) {
     return {
       ok: false,
       skipped: false,
@@ -263,13 +255,26 @@ export function closeMergedPr(
       source: targets.source,
       matchedChanges: targets.changes,
       matchedIssues: targets.issueIds,
-      archivedChanges,
+      archivedChanges: [],
       updatedIssues: [],
       stampedTranslations: [],
       githubIssueNumbers: [],
       warnings: targets.warnings,
       errors,
     };
+  }
+
+  const archivedChanges = [];
+  for (const { change, src, dst } of plannedArchives) {
+    if (!dryRun) {
+      fs.mkdirSync(archiveDir, { recursive: true });
+      fs.renameSync(src, dst);
+    }
+    archivedChanges.push({
+      change,
+      from: `openspec/changes/${change}`,
+      to: `openspec/changes/archive/${date}-${change}`,
+    });
   }
 
   const updatedIssues = [];

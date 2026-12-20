@@ -37,10 +37,10 @@ For each matched target, `ai-ddd roadmap --close` MUST move the active change di
 - **WHEN** `ai-ddd roadmap --close --date 2026-12-20` runs
 - **THEN** `openspec/changes/my-change` moves to `openspec/changes/archive/2026-12-20-my-change`, `status` becomes `done`, `ISS-0034-FEATURE.ja.md` is re-stamped, and `docs/roadmap.md` / `docs/roadmap.ja.md` omit the closed issue
 
-#### Scenario: Existing archive destination fails without overwriting
-- **GIVEN** `openspec/changes/archive/2026-12-20-my-change` already exists
+#### Scenario: Existing archive destination fails without overwriting or partial mutations
+- **GIVEN** two matched active changes where the first destination is free and the second destination (`openspec/changes/archive/2026-12-20-<change>`) already exists
 - **WHEN** `ai-ddd roadmap --close --date 2026-12-20` runs
-- **THEN** the command fails with exit code 1 and does not overwrite the existing archive directory
+- **THEN** the command fails with exit code 1 before moving any change, updating any issue, re-stamping any translation, or regenerating the roadmap
 
 #### Scenario: Dry run makes no mutations
 - **GIVEN** a valid matched change and issue
