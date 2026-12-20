@@ -1,6 +1,6 @@
 ---
 id: ISS-0007-CHORE
-status: ready
+status: hold
 category: DOC
 agreed: 2026-11-30
 change:

@@ -28,16 +28,16 @@ Verify mechanically before review that specifications are written strictly in do
 
 ## Parameters
 
-* [ ] 1. Initial set of detection patterns and exclusion rules to avoid false positives on domain terms (e.g., `Order`)
+* [x] 1. Initial set of detection patterns and exclusion rules to avoid false positives on domain terms (e.g., `Order`)
   * [ ] Option A: Fixed patterns only (Note: causes false positives on project-specific domain terms)
-  * [ ] Option B: Fixed patterns plus configurable allowlist/denylist (Recommended: lets projects exclude false positives and adopt the check incrementally)
+  * [x] Option B: Fixed patterns plus configurable allowlist/denylist (Recommended: lets projects exclude false positives and adopt the check incrementally)
   * [ ] Option C: Judge with an LLM (Note: non-deterministic and harms reproducibility)
-* [ ] 2. Whether to also check Japanese translations (`spec.ja.md`)
-  * [ ] Option A: Check the English base only (Recommended: avoids translation variance and keeps the check deterministic)
+* [x] 2. Whether to also check Japanese translations (`spec.ja.md`)
+  * [x] Option A: Check the English base only (Recommended: avoids translation variance and keeps the check deterministic)
   * [ ] Option B: Check translations as well (Note: translation variance increases false positives)
-* [ ] 3. How to handle leakage in existing specs (incremental adoption / bulk fix)
+* [x] 3. How to handle leakage in existing specs (incremental adoption / bulk fix)
   * [ ] Option A: Fix all in bulk (Note: creates a large chore PR and temporarily increases review load)
-  * [ ] Option B: Apply incrementally when specs are changed (Recommended: allows fixing during change review and spreads out the load)
+  * [x] Option B: Apply incrementally when specs are changed (Recommended: allows fixing during change review and spreads out the load)
   * [ ] Option C: Do not introduce the check (Note: leakage remains)
 
 ## Source

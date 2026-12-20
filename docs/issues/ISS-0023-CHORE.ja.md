@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0023-CHORE.md sha256=69a90b894ad7baa057461e0e233bd9fbb66252ab7907b7c473333c97fc5a05d7 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0023-CHORE.md sha256=ce09baa5b6313d6059272da29e84798e30a383d3029874e9bc6f15e9a364609e locale=ja -->
 
 # ISS-0023-CHORE: 生成物の差分ノイズを削減する
 
@@ -18,11 +18,11 @@
 
 ## パラメーター
 
-* [ ] 1. 翻訳ファイルを生成物扱いにするか（人間が翻訳をレビューする場合は折りたたむと見落とす）
+* [x] 1. 翻訳ファイルを生成物扱いにするか（人間が翻訳をレビューする場合は折りたたむと見落とす）
   * [ ] 選択肢A: 折りたたむ(備考:人間が翻訳の意味をレビューする場合に見落とす)
-  * [ ] 選択肢B: 折りたたまない(推奨:翻訳は人間の意味レビュー対象であり、差分を確認できるため)
-* [ ] 2. `linguist-generated` の対象をリポジトリ全体の `.gitattributes` に置くか、`docs/.gitattributes` に置くか
-  * [ ] 選択肢A: リポジトリ直下の `.gitattributes`(推奨:対象が複数ディレクトリにまたがるため、一括で管理できる)
+  * [x] 選択肢B: 折りたたまない(推奨:翻訳は人間の意味レビュー対象であり、差分を確認できるため)
+* [x] 2. `linguist-generated` の対象をリポジトリ全体の `.gitattributes` に置くか、`docs/.gitattributes` に置くか
+  * [x] 選択肢A: リポジトリ直下の `.gitattributes`(推奨:対象が複数ディレクトリにまたがるため、一括で管理できる)
   * [ ] 選択肢B: `docs/.gitattributes`(備考:`openspec/specs` の翻訳を対象にしづらい)
   * [ ] 選択肢C: 設定しない(備考:差分ノイズが残る)
 

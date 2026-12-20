@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0007-CHORE.md sha256=ab132252736f6231f7cea4c57ad78455b168d531883cb4ea12b10fbb50285294 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0007-CHORE.md sha256=d49049a2a2967d1620ca51baa7e392a704b073e192e5b7256df022ccb3117969 locale=ja -->
 
 # ISS-0007-CHORE: Add basic design artifacts
 

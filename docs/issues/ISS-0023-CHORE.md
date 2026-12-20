@@ -27,11 +27,11 @@ Keep reviewers from being buried in generated-artifact diffs so they can focus o
 
 ## Parameters
 
-* [ ] 1. Whether to treat translation files as generated artifacts (collapsing them risks missing issues when humans review translations)
+* [x] 1. Whether to treat translation files as generated artifacts (collapsing them risks missing issues when humans review translations)
   * [ ] Option A: Collapse them (Note: risks being overlooked when humans review translation meaning)
-  * [ ] Option B: Do not collapse them (Recommended: translations are subject to human semantic review and their diffs should remain visible)
-* [ ] 2. Whether to place `linguist-generated` targets in a repository-wide `.gitattributes` or `docs/.gitattributes`
-  * [ ] Option A: `.gitattributes` at the repository root (Recommended: targets span multiple directories and can be managed in one place)
+  * [x] Option B: Do not collapse them (Recommended: translations are subject to human semantic review and their diffs should remain visible)
+* [x] 2. Whether to place `linguist-generated` targets in a repository-wide `.gitattributes` or `docs/.gitattributes`
+  * [x] Option A: `.gitattributes` at the repository root (Recommended: targets span multiple directories and can be managed in one place)
   * [ ] Option B: `docs/.gitattributes` (Note: makes it harder to cover translations under `openspec/specs`)
   * [ ] Option C: Do not configure (Note: diff noise remains)
 
