@@ -614,4 +614,125 @@ function initGitRepo(dir) {
   }
 }
 
+// 32. Ready issue with undecided top-level parameter fails
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(
+      dir,
+      "ISS-0022-FEATURE.md",
+      { id: "ISS-0022-FEATURE", status: "ready", change: "" },
+      "# ISS-0022-FEATURE\n\n## Parameters\n\n* [ ] 1. Open question\n  * [ ] Option A\n"
+    );
+    writeRoadmap(dir, loadIssueFiles(dir).issues);
+    const report = checkRoadmap(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => e.includes("[Undecided Parameters]")),
+      JSON.stringify(report.errors)
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 33. Ready issue with decided parameter and indented unchosen option passes
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(
+      dir,
+      "ISS-0022-FEATURE.md",
+      { id: "ISS-0022-FEATURE", status: "ready", change: "" },
+      "# ISS-0022-FEATURE\n\n## Parameters\n\n* [x] 1. Decided: Option A\n  * [x] Option A\n  * [ ] Option B\n"
+    );
+    writeRoadmap(dir, loadIssueFiles(dir).issues);
+    const report = checkRoadmap(dir);
+    assert.equal(report.ok, true, JSON.stringify(report.errors));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 34. Hold issue with undecided parameter passes (ready-only check)
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(
+      dir,
+      "ISS-0022-FEATURE.md",
+      { id: "ISS-0022-FEATURE", status: "hold", change: "" },
+      "# ISS-0022-FEATURE\n\n## Parameters\n\n* [ ] 1. Still open\n"
+    );
+    writeRoadmap(dir, loadIssueFiles(dir).issues);
+    const report = checkRoadmap(dir);
+    assert.equal(report.ok, true, JSON.stringify(report.errors));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 35. Proposed/review issue pointing only to an archived change fails
+{
+  const dir = makeTempDir();
+  try {
+    fs.mkdirSync(path.join(dir, "openspec", "changes", "archive", "2026-12-01-old-change"), {
+      recursive: true,
+    });
+    writeIssue(dir, "ISS-0010-FEATURE.md", {
+      id: "ISS-0010-FEATURE",
+      status: "proposed",
+      change: "old-change",
+    });
+    writeRoadmap(dir, loadIssueFiles(dir).issues);
+    const report = checkRoadmap(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => e.includes("[Archived Change]")),
+      JSON.stringify(report.errors)
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 36. Done issue pointing only to an active change fails
+{
+  const dir = makeTempDir();
+  try {
+    writeProposal(dir, "still-active", "# Proposal\n\nIssue: ISS-0010-FEATURE\n");
+    writeIssue(dir, "ISS-0010-FEATURE.md", {
+      id: "ISS-0010-FEATURE",
+      status: "done",
+      change: "still-active",
+    });
+    writeRoadmap(dir, loadIssueFiles(dir).issues);
+    const report = checkRoadmap(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => e.includes("[Unarchived Change]")),
+      JSON.stringify(report.errors)
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 37. Done issue with empty change is allowed (docs-only issue)
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(dir, "ISS-0010-FEATURE.md", {
+      id: "ISS-0010-FEATURE",
+      status: "done",
+      change: "",
+    });
+    writeRoadmap(dir, loadIssueFiles(dir).issues);
+    const report = checkRoadmap(dir);
+    assert.equal(report.ok, true, JSON.stringify(report.errors));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 console.log("PASS: roadmap front-matter, issue ID, generation, check, and base sync tests");
