@@ -6,4 +6,4 @@
 - [x] 1.3 [verify] Verify `git check-attr linguist-generated` behavior and "do not edit" headers on existing generated files, recording evidence under `evidence/1.3/`.
 
 ## 2. Final Verification
-- [ ] 2.1 [verify] Update `ISS-0023-CHORE` status to `review`, regenerate roadmap, run `roadmap --check`, `glossary --check`, `verify`, and `evidence --check`, recording evidence under `evidence/2.1/`.
+- [x] 2.1 [verify] Update `ISS-0023-CHORE` status to `review`, regenerate roadmap, run `roadmap --check`, `glossary --check`, `verify`, and `evidence --check`, recording evidence under `evidence/2.1/`.
