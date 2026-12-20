@@ -1,6 +1,6 @@
 ---
 id: ISS-0034-FEATURE
-status: proposed
+status: review
 category: TOOL
 agreed: 2026-12-20
 change: post-merge-issue-close

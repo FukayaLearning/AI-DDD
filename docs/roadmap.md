@@ -16,4 +16,4 @@
 | ISS-0023-CHORE | TOOL | Reduce generated-artifact diff noise in pull requests | 2026-12-02 | - | ready |
 | ISS-0024-CHORE | TOOL | Detect local verification toolchain gaps before CI | 2026-12-02 | - | ready |
 | ISS-0025-FEATURE | QUAL | Check pull request scope and size | 2026-12-03 | - | ready |
-| ISS-0034-FEATURE | TOOL | Automate issue and roadmap closure on PR merge to master | 2026-12-20 | post-merge-issue-close | proposed |
+| ISS-0034-FEATURE | TOOL | Automate issue and roadmap closure on PR merge to master | 2026-12-20 | post-merge-issue-close | review |
