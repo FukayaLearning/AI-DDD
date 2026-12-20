@@ -1,0 +1,20 @@
+=== git check-attr linguist-generated (expected: true) ===
+docs/roadmap.md: linguist-generated: true
+docs/roadmap.ja.md: linguist-generated: true
+docs/traceability/matrix.md: linguist-generated: true
+examples/typescript/docs/traceability/matrix.md: linguist-generated: true
+examples/python/docs/traceability/matrix.md: linguist-generated: true
+examples/go/docs/traceability/matrix.md: linguist-generated: true
+examples/rust/docs/traceability/matrix.md: linguist-generated: true
+=== git check-attr linguist-generated for translations (expected: unspecified) ===
+docs/glossary.ja.md: linguist-generated: unspecified
+docs/issues/ISS-0023-CHORE.ja.md: linguist-generated: unspecified
+openspec/specs/issue-roadmap/spec.ja.md: linguist-generated: unspecified
+=== do-not-edit header check on existing generated files ===
+OK: docs/roadmap.md
+OK: docs/roadmap.ja.md
+OK: examples/typescript/docs/traceability/matrix.md
+OK: examples/python/docs/traceability/matrix.md
+OK: examples/go/docs/traceability/matrix.md
+OK: examples/rust/docs/traceability/matrix.md
+EXIT_CODE=0
