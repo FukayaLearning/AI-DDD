@@ -7,7 +7,7 @@
 
 ## 2. GitHub Actions Pipeline & Docs
 - [x] 2.1 Add `.github/workflows/post-merge-close.yml` with loop guard, PR metadata collection, `ai-ddd roadmap --close`, verification (`roadmap --check` + `verify`), follow-up PR creation with `Closes #N`, and auto-merge / direct-merge handling.
-- [ ] 2.2 Update `docs/issue-rules.md` to document `openspec sync` before PR creation and automated post-merge archive/closure.
+- [x] 2.2 Update `docs/issue-rules.md` to document `openspec sync` before PR creation and automated post-merge archive/closure.
 
 ## 3. Tests & Verification
 - [ ] 3.1 Add unit/integration tests in `tests/post-merge.test.mjs` and register them in `tests/run-all.mjs`.

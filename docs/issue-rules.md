@@ -15,7 +15,8 @@ This document defines the operational rules for GitHub Issues and pre-issues (`d
 - Whenever a pre-issue is added or updated, update the **body** of the corresponding GitHub Issue to match. Do not rely solely on comments.
 - Keep the Parameters section in the GitHub Issue body in the same format and numbering as the pre-issue.
 - Format the GitHub Issue title as `ISS-<NNNN>-<TYPE>: <title_ja>`.
-- On completion, set the pre-issue `status` to `done` and close the GitHub Issue.
+- On PR creation, run `openspec sync` (not `openspec archive`) so review feedback can be addressed with `openspec update change`.
+- On PR merge into `master`, `.github/workflows/post-merge-close.yml` runs `ai-ddd roadmap --close` to archive the merged PR's active change(s), set the pre-issue `status` to `done`, re-stamp derived locale siblings (e.g., `.ja.md`), regenerate `docs/roadmap.md` / `docs/roadmap.ja.md`, and open a follow-up PR with `Closes #N` to close the GitHub Issue(s).
 
 ## 3. Pre-Issue Front-Matter
 
