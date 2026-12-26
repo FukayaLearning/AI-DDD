@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0019-FEATURE.md sha256=9ae1e2528a0f5a851d0d0f9608ff6d09cf73f8774094bd7784534d38cd2c6633 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0019-FEATURE.md sha256=77bf45747493b4c1150b37b134dfb84c33514bf4fefd19bff7ea23b5545edb6c locale=ja -->
 
 # ISS-0019-FEATURE: レビュー前 CI ゲートに成果物完全性検査を追加する
 

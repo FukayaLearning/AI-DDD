@@ -1,6 +1,6 @@
 ---
 id: ISS-0008-CHORE
-status: ready
+status: hold
 category: QUAL
 agreed: 2026-11-30
 change:

@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0012-CHORE.md sha256=4c245c6f5f7a746c6df02e0afc7c4474fa79477fcb354b30bc35151564014b70 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0012-CHORE.md sha256=1e747c8a63657cda69a070f230366e1114dfa594503941eba3ac64ae10b1cc8e locale=ja -->
 
 # ISS-0012-CHORE: Document the conversion procedure from requirements to requirements/specs and design for reproducibility
 

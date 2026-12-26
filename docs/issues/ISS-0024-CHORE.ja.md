@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0024-CHORE.md sha256=fdb34ebb1557dca8a1a097ef419738651c4db39abd5406a8ae6192c4f45bea85 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0024-CHORE.md sha256=ad6e83f5613afd4471b0f548389a1b5a8b181585a516492b116bcabbf577251a locale=ja -->
 
 # ISS-0024-CHORE: ローカル検証のツールチェーン差を検出する
 
@@ -18,16 +18,16 @@
 
 ## パラメーター
 
-* [ ] 1. 欠落を警告にするか失敗にするか（既定は警告、CI は `--require-all`）
+* [x] 1. 欠落を警告にするか失敗にするか（既定は警告、CI は `--require-all`）
   * [ ] 選択肢A: 常に失敗させる(備考:ローカル環境によっては実行できず、開発が止まる)
-  * [ ] 選択肢B: 既定は警告、CI では `--require-all` で失敗させる(推奨:ローカルの柔軟性と CI の完全性を両立できるため)
+  * [x] 選択肢B: 既定は警告、CI では `--require-all` で失敗させる(推奨:ローカルの柔軟性と CI の完全性を両立できるため)
   * [ ] 選択肢C: 常に警告に留める(備考:CI でスキップを見逃す)
-* [ ] 2. Docker 必須か任意か（distribution によって異なる）
+* [x] 2. Docker 必須か任意か（distribution によって異なる）
   * [ ] 選択肢A: 常に必須(備考:library 配布では不要な場合がある)
-  * [ ] 選択肢B: distribution が docker の場合のみ必須(推奨:配布形態に応じて必要な前提だけを要求できるため)
+  * [x] 選択肢B: distribution が docker の場合のみ必須(推奨:配布形態に応じて必要な前提だけを要求できるため)
   * [ ] 選択肢C: 任意(備考:docker 配布の検証が不完全になる)
-* [ ] 3. `doctor` を CLI サブコマンドにするか npm script にするか
-  * [ ] 選択肢A: CLI サブコマンド `ai-ddd doctor`(推奨:init/verify と同じ入口で一貫して使えるため)
+* [x] 3. `doctor` を CLI サブコマンドにするか npm script にするか
+  * [x] 選択肢A: CLI サブコマンド `ai-ddd doctor`(推奨:init/verify と同じ入口で一貫して使えるため)
   * [ ] 選択肢B: npm script のみ(備考:CLI 利用者と npm 利用者で入口が分かれる)
   * [ ] 選択肢C: 実装しない(備考:前提ツールの確認手段がない)
 

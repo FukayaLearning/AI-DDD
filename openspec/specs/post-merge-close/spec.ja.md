@@ -9,7 +9,7 @@
 ## 要件
 
 ### Requirement: 決定論的なマージ後ターゲット特定
-`ai-ddd roadmap --close` MUST は、マージされた PR の変更ファイル一覧（`openspec/changes/<change>/`、`archive/` 除く）と `proposal.md` の `Issue:` 行を最優先で解析し、紐づく `ISS-<NNNN>-<TYPE>` / `ISS2-<NNNN>-<TYPE>` と active な OpenSpec 変更を特定しなければならない。変更された `proposal.md` から Issue ID が 0 件だった場合のみ、PR タイトルおよび本文の `ISS-` / `ISS2-` ID または GitHub クローズキーワード（`Closes #N` / `Fixes #N` / `Resolves #N`）へフォールバックしなければならない。複数の Issue や変更が一致した場合はすべて順番に処理しなければならない。0 件一致の場合は終了コード 0 で `skipped: true` を報告しなければならない。
+`ai-ddd roadmap --close` は、マージされた PR の変更ファイル一覧（`openspec/changes/<change>/`、`archive/` 除く）と `proposal.md` の `Issue:` 行を最優先で解析し、紐づく `ISS-<NNNN>-<TYPE>` / `ISS2-<NNNN>-<TYPE>` と active な OpenSpec 変更を特定しなければならない（MUST）。変更された `proposal.md` から Issue ID が 0 件だった場合のみ、PR タイトルおよび本文の `ISS-` / `ISS2-` ID または GitHub クローズキーワード（`Closes #N` / `Fixes #N` / `Resolves #N`）へフォールバックしなければならない（MUST）。複数の Issue や変更が一致した場合はすべて順番に処理しなければならない（MUST）。0 件一致の場合は終了コード 0 で `skipped: true` を報告しなければならない（MUST）。
 
 #### Scenario: 変更差分の proposal が対象 Issue と変更を特定する
 - **GIVEN** マージされた PR が `Issue: ISS-0034-FEATURE` を含む `openspec/changes/my-change/proposal.md` を変更している
@@ -32,7 +32,7 @@
 - **THEN** ファイル変更を行わず `skipped: true` を報告し、終了コード 0 で終了する
 
 ### Requirement: マージ後の archive・Issue クローズ・翻訳再刻印・ロードマップ再生成
-一致した各対象について、`ai-ddd roadmap --close` MUST は `openspec/specs/` を変更せずに active change ディレクトリを `openspec/changes/archive/<YYYY-MM-DD>-<change>/` へ移動し、base issue の front-matter `status:` を `done` に更新し（既に `done` / `rejected` のものは変更しない）、派生翻訳ファイル（`.ja.md` 等）を最新 SHA-256 ハッシュで再刻印し、`docs/roadmap.md` と `docs/roadmap.ja.md` を再生成しなければならない。`--dry-run` 指定時はファイル変更を行わず計画を出力しなければならない。
+一致した各対象について、`ai-ddd roadmap --close` は `openspec/specs/` を変更せずに active change ディレクトリを `openspec/changes/archive/<YYYY-MM-DD>-<change>/` へ移動し、base issue の front-matter `status:` を `done` に更新し（既に `done` / `rejected` のものは変更しない）、派生翻訳ファイル（`.ja.md` 等）を最新 SHA-256 ハッシュで再刻印し、`docs/roadmap.md` と `docs/roadmap.ja.md` を再生成しなければならない（MUST）。`--dry-run` 指定時はファイル変更を行わず計画を出力しなければならない（MUST）。
 
 #### Scenario: active change が archive され Issue が done になる
 - **GIVEN** active change `my-change` と、スタンプ済み `.ja.md` を持つ `docs/issues/ISS-0034-FEATURE.md`（`status: review`）がある

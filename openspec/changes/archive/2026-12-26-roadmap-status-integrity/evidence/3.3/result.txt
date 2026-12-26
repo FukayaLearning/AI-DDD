@@ -1,0 +1,5 @@
+Remaining non-parenthesized RFC 2119 tokens: 0
+PASS: Roadmap verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (23 issues, 1 proposals)
+PASS: Glossary verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (41 English terms, 41 Japanese terms)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (0 source files, 0 driver files checked)
+EXIT_CODE=0

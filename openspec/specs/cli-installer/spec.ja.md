@@ -8,7 +8,7 @@ OpenSpec（`ddd-driven`）、戦略的 DDD 文書、クリーンな 4 層言語�
 ## 要件
 
 ### Requirement: Interactive and non-interactive project initialization
-CLI は、`typescript` / `python` / `go` / `rust`、配布形態 `docker` / `binary` / `library`、必須の基調ロケール（既定 `en`）、および 0 個以上の任意のサポートロケールに対応し、対話プロンプトと非対話フラグ（`--target`, `--name`, `--context`, `--context-code`, `--lang`, `--dist`, `--base-locale`, `--supported-locales`, レガシー `--locale`, `--tools`, `--global-schema`, `--yes`）を持つ `ai-ddd init` コマンドを提供 SHALL する。
+CLI は、`typescript` / `python` / `go` / `rust`、配布形態 `docker` / `binary` / `library`、必須の基調ロケール（既定 `en`）、および 0 個以上の任意のサポートロケールに対応し、対話プロンプトと非対話フラグ（`--target`, `--name`, `--context`, `--context-code`, `--lang`, `--dist`, `--base-locale`, `--supported-locales`, レガシー `--locale`, `--tools`, `--global-schema`, `--yes`）を持つ `ai-ddd init` コマンドを提供しなければならない（SHALL）。
 
 #### Scenario: Non-interactive initialization creates runnable clean skeleton
 - **GIVEN** 空または既存のターゲットディレクトリ
@@ -51,7 +51,7 @@ CLI は、`typescript` / `python` / `go` / `rust`、配布形態 `docker` / `bin
 - **THEN** 必須の基調ロケール（既定 `en`）と任意のカンマ区切りサポートロケール（既定空）を入力要求し、不正な BCP 47 タグ・不正 CSV・基調ロケール衝突があれば即時にエラーを表示して再入力を求める（`none` または空入力はサポートロケールなし）
 
 ### Requirement: Static architecture and coverage governance verification
-CLI は、レイヤー依存違反、インラインカバレッジ除外コメント、`infrastructure/drivers/` 内の条件分岐、または DDD モデル整合違反を検出した場合に非ゼロで終了する `ai-ddd verify --target <dir>` コマンドを提供 SHALL する。モデル整合検査は、集約・値オブジェクトのフィールドカプセル化、ドメインイベント送出または record-only 明示の存在、およびユビキタス言語用語とドメイン識別子の整合をカバー SHALL する。
+CLI は、レイヤー依存違反、インラインカバレッジ除外コメント、`infrastructure/drivers/` 内の条件分岐、または DDD モデル整合違反を検出した場合に非ゼロで終了する `ai-ddd verify --target <dir>` コマンドを提供しなければならない（SHALL）。モデル整合検査は、集約・値オブジェクトのフィールドカプセル化、ドメインイベント送出または record-only 明示の存在、およびユビキタス言語用語とドメイン識別子の整合をカバーしなければならない（SHALL）。
 
 #### Scenario: Layer boundary violation is rejected
 - **GIVEN** `domain` が `application`/`infrastructure`/`presentation` をインポートしている（または `application` が `infrastructure`/`presentation`、`presentation` が `infrastructure` をインポートしている）
@@ -79,7 +79,7 @@ CLI は、レイヤー依存違反、インラインカバレッジ除外コメ�
 - **THEN** 終了コード 1 で失敗し、不一致の用語を報告する
 
 ### Requirement: Verification evidence completeness check
-CLI は、アクティブ変更の `[verify]` タスクで `README.md` または（`check.sh` と `result.txt`）もしくは `review.md` が欠落している場合に非ゼロで終了する `ai-ddd evidence --check [--change <name>] [--target <dir>] [--json]` を提供 SHALL する。`README.md` は `Task:`、`Commit:`、`Files:`、`Result:` ラベルを含め SHALL する。`openspec/changes/archive/` 配下の変更は無視 SHALL する。
+CLI は、アクティブ変更の `[verify]` タスクで `README.md` または（`check.sh` と `result.txt`）もしくは `review.md` が欠落している場合に非ゼロで終了する `ai-ddd evidence --check [--change <name>] [--target <dir>] [--json]` を提供しなければならない（SHALL）。`README.md` は `Task:`、`Commit:`、`Files:`、`Result:` ラベルを含めなければならない（SHALL）。`openspec/changes/archive/` 配下の変更は無視しなければならない（SHALL）。
 
 #### Scenario: Missing evidence fails the check
 - **GIVEN** `evidence/<task-id>/README.md` のないアクティブ変更の `[verify]` タスク
@@ -97,7 +97,7 @@ CLI は、アクティブ変更の `[verify]` タスクで `README.md` または
 - **THEN** アーカイブ済み変更は無視され失敗しない
 
 ### Requirement: Distributed copy drift detection
-プラットフォームの検証（`npm run verify:examples`）は、各リファレンスサンプルに配置された `ddd-driven` スキーマ・テンプレートおよび各 AI ツール向け `ddd-workflow` スキルが、ルートの原本と内容一致することを検査し、差分があれば失敗 MUST する。
+プラットフォームの検証（`npm run verify:examples`）は、各リファレンスサンプルに配置された `ddd-driven` スキーマ・テンプレートおよび各 AI ツール向け `ddd-workflow` スキルが、ルートの原本と内容一致することを検査し、差分があれば失敗しなければならない（MUST）。
 
 #### Scenario: Example schema diverges from the root schema
 - **GIVEN** `examples/go/openspec/schemas/ddd-driven/templates/tasks.md` がルートの `schemas/ddd-driven/templates/tasks.md` と異なる
@@ -105,7 +105,7 @@ CLI は、アクティブ変更の `[verify]` タスクで `README.md` または
 - **THEN** コマンドは非ゼロで終了し、差分のあるファイルと原本のパスを報告する
 
 ### Requirement: Generated configuration rules are YAML-safe strings
-`ai-ddd init` は、生成する `openspec/config.yaml` の `rules` 配下の全スカラー値を YAML 安全なクォート済み文字列として出力 SHALL する。これにより `: ` や `#` などを含むルール文がマッピングやコメントではなく文字列要素としてパースされ、`rules.tasks` が `openspec` CLI から文字列配列として読める。
+`ai-ddd init` は、生成する `openspec/config.yaml` の `rules` 配下の全スカラー値を YAML 安全なクォート済み文字列として出力しなければならない（SHALL）。これにより `: ` や `#` などを含むルール文がマッピングやコメントではなく文字列要素としてパースされ、`rules.tasks` が `openspec` CLI から文字列配列として読める。
 
 #### Scenario: Rules containing a colon are parsed as strings
 - **GIVEN** `rules.tasks` に `Order TDD strictly: ...` のような文を含む `ai-ddd init` 生成プロジェクト
@@ -118,7 +118,7 @@ CLI は、アクティブ変更の `[verify]` タスクで `README.md` または
 - **THEN** 各サンプルの `rules` スカラーはクォートされ、`rules.tasks` は文字列配列としてパースされ、生成器出力からの乖離があればドリフトが報告される
 
 ### Requirement: Generated project configuration carries verification evidence rules
-`ai-ddd init` は、生成する `openspec/config.yaml`（`rules.tasks` と `operations.apply.guidance`）および `AGENTS.md` に `[verify]` 検証証跡規約を含め SHALL する。
+`ai-ddd init` は、生成する `openspec/config.yaml`（`rules.tasks` と `operations.apply.guidance`）および `AGENTS.md` に `[verify]` 検証証跡規約を含めなければならない（SHALL）。
 
 #### Scenario: Generated configuration carries evidence rules
 - **GIVEN** 任意の言語・配布形態で `ai-ddd init` が完了した
@@ -131,7 +131,7 @@ CLI は、アクティブ変更の `[verify]` タスクで `README.md` または
 - **THEN** `[verify]` タグ、`evidence/<task-id>/` レイアウト、タスクとのコミット、`ai-ddd evidence --check` コマンドが記載されている
 
 ### Requirement: Roadmap generation and verification command
-CLI は `ai-ddd roadmap --write --target <dir>` で `docs/issues/` から `docs/roadmap.md` と `docs/roadmap.ja.md` を生成 SHALL する。`ai-ddd roadmap --check --target <dir>` は roadmap と課題ファイルの整合を検査し、違反があれば終了コード 1 で失敗 SHALL する。`--json` 指定時は結果を JSON で標準出力に出力 SHALL する。`docs/issues/` が存在しない場合は検査をスキップ SHALL する。
+CLI は `ai-ddd roadmap --write --target <dir>` で `docs/issues/` から `docs/roadmap.md` と `docs/roadmap.ja.md` を生成しなければならない（SHALL）。`ai-ddd roadmap --check --target <dir>` は roadmap と課題ファイルの整合を検査し、違反があれば終了コード 1 で失敗しなければならない（SHALL）。`--json` 指定時は結果を JSON で標準出力に出力しなければならない（SHALL）。`docs/issues/` が存在しない場合は検査をスキップしなければならない（SHALL）。
 
 #### Scenario: Roadmap is generated
 - **GIVEN** `docs/issues/` に合意済み課題ファイルがある
@@ -149,7 +149,7 @@ CLI は `ai-ddd roadmap --write --target <dir>` で `docs/issues/` から `docs/
 - **THEN** コマンドは終了コード 0 で終了し、検査をスキップする
 
 ### Requirement: Base branch sync check for the roadmap command
-`ai-ddd roadmap --check --target <dir> --base <ref>` は、現在のブランチが `<ref>` を含まない場合に終了コード 1 で失敗 SHALL する。`--base` が指定されない場合は既存の roadmap 検査のみを実行 SHALL する。対象が Git 管理下でない場合は base 検査をスキップ SHALL する。
+`ai-ddd roadmap --check --target <dir> --base <ref>` は、現在のブランチが `<ref>` を含まない場合に終了コード 1 で失敗しなければならない（SHALL）。`--base` が指定されない場合は既存の roadmap 検査のみを実行しなければならない（SHALL）。対象が Git 管理下でない場合は base 検査をスキップしなければならない（SHALL）。
 
 #### Scenario: Branch behind the base fails
 - **GIVEN** `feat/example` ブランチが `origin/master` の最新コミットを含んでいない
@@ -168,7 +168,7 @@ CLI は `ai-ddd roadmap --write --target <dir>` で `docs/issues/` から `docs/
 
 ### Requirement: Glossary reference-integrity verification command
 
-CLI は `ai-ddd glossary --check [--target <dir>] [--json]` を提供 SHALL する。英語版・日本語版の存在、翻訳ヘッダの有無と陳腐化、相対リンクの解決、用語ID の一致、必須用語の存在を検査し、違反があれば終了コード 1 で失敗 MUST する。`docs/glossary.md` を持たないプロジェクトでは終了コード 0 でスキップ SHALL する。`--json` は結果を JSON で標準出力に出力 SHALL する。
+CLI は `ai-ddd glossary --check [--target <dir>] [--json]` を提供しなければならない（SHALL）。英語版・日本語版の存在、翻訳ヘッダの有無と陳腐化、相対リンクの解決、用語ID の一致、必須用語の存在を検査し、違反があれば終了コード 1 で失敗しなければならない（MUST）。`docs/glossary.md` を持たないプロジェクトでは終了コード 0 でスキップしなければならない（SHALL）。`--json` は結果を JSON で標準出力に出力しなければならない（SHALL）。
 
 #### Scenario: Valid glossary passes
 - **GIVEN** `docs/glossary.md` と `docs/glossary.ja.md` が整合している

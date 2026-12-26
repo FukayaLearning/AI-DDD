@@ -27,16 +27,16 @@ Eliminate the round-trip where verification passes locally and fails for the fir
 
 ## Parameters
 
-* [ ] 1. Whether to warn or fail on missing toolchains (warn by default, `--require-all` in CI)
+* [x] 1. Whether to warn or fail on missing toolchains (warn by default, `--require-all` in CI)
   * [ ] Option A: Always fail (Note: cannot run in some local environments and blocks development)
-  * [ ] Option B: Warn by default and fail with `--require-all` in CI (Recommended: balances local flexibility with CI completeness)
+  * [x] Option B: Warn by default and fail with `--require-all` in CI (Recommended: balances local flexibility with CI completeness)
   * [ ] Option C: Always warn only (Note: skips can be missed in CI)
-* [ ] 2. Whether Docker is required or optional (varies by distribution)
+* [x] 2. Whether Docker is required or optional (varies by distribution)
   * [ ] Option A: Always required (Note: may not be needed for library distributions)
-  * [ ] Option B: Required only when distribution is `docker` (Recommended: requires only the prerequisites needed for the distribution form)
+  * [x] Option B: Required only when distribution is `docker` (Recommended: requires only the prerequisites needed for the distribution form)
   * [ ] Option C: Optional (Note: leaves docker distribution verification incomplete)
-* [ ] 3. Whether to provide `doctor` as a CLI subcommand or an npm script
-  * [ ] Option A: CLI subcommand `ai-ddd doctor` (Recommended: consistent entry point alongside `init`/`verify`)
+* [x] 3. Whether to provide `doctor` as a CLI subcommand or an npm script
+  * [x] Option A: CLI subcommand `ai-ddd doctor` (Recommended: consistent entry point alongside `init`/`verify`)
   * [ ] Option B: npm script only (Note: splits entry points between CLI users and npm users)
   * [ ] Option C: Do not implement (Note: leaves no way to check prerequisite tools)
 

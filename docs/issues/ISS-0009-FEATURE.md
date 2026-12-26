@@ -1,6 +1,6 @@
 ---
 id: ISS-0009-FEATURE
-status: ready
+status: hold
 category: QUAL
 agreed: 2026-11-30
 change:

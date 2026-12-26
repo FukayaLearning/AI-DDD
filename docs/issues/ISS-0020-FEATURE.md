@@ -1,6 +1,6 @@
 ---
 id: ISS-0020-FEATURE
-status: ready
+status: hold
 category: QUAL
 agreed: 2026-12-02
 change:
@@ -32,9 +32,9 @@ Mechanically verify that evidence is valid for the current code and that a third
 
 ## Parameters
 
-* [ ] 1. How much change after `Commit:` to allow (e.g., excluding evidence files themselves, translations, etc.)
+* [x] 1. How much change after `Commit:` to allow (e.g., excluding evidence files themselves, translations, etc.)
   * [ ] Option A: Allow no changes at all (Note: causes unnecessary failures when updating translations or evidence files themselves)
-  * [ ] Option B: Exclude evidence files themselves and translations (Recommended: permits regenerating evidence and updating translations while still detecting changes to target code)
+  * [x] Option B: Exclude evidence files themselves and translations (Recommended: permits regenerating evidence and updating translations while still detecting changes to target code)
   * [ ] Option C: Allow changes and only warn (Note: misses staleness)
 * [ ] 2. How to handle runtime environment dependencies for `--reproduce` (Docker / Go / Python / Rust)
   * [ ] Option A: Require in all environments (Note: cannot run locally when toolchains are missing)
