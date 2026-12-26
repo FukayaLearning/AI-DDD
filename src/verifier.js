@@ -517,7 +517,7 @@ function verifyModelIntegrity(absTarget, domainSources, allSources, cfg) {
   return findings;
 }
 
-export function verifyProject(targetDir) {
+export function verifyProject(targetDir, options = {}) {
   const absTarget = path.resolve(targetDir);
   const errors = [];
   const warnings = [];
@@ -734,7 +734,13 @@ export function verifyProject(targetDir) {
   // 3c. Spec implementation-leakage check (English base spec.md only)
   const specLeakageCfg = loadedCfg.config?.specLeakage;
   if (specLeakageCfg?.enabled !== false) {
-    v2Sink.push(...checkSpecLeakage(absTarget, specLeakageCfg));
+    v2Sink.push(
+      ...checkSpecLeakage(absTarget, specLeakageCfg, {
+        changedFiles: options.changedFiles,
+        base: options.base,
+        scanAll: options.scanAll,
+      })
+    );
   }
 
   // 4. Translations & UI message catalogs
