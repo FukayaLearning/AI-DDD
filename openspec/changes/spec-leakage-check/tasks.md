@@ -12,4 +12,4 @@
 ## 3. PR #42 Review Fixes
 - [x] 3.1 Parse and validate `specLeakage` (`enabled`, `allowlist`, `denylist`) in `loadProjectConfig()` in `src/config.js`.
 - [x] 3.2 Add default `internal-class` CamelCase rule, deduplicate overlapping rule matches, and scope `checkSpecLeakage()` / `findSpecFiles()` incrementally to changed spec files (and active change delta specs when no explicit `changedFiles` / `base` is given) in `src/leakage.js`, `src/verifier.js`, and `src/cli.js`.
-- [ ] 3.3 Update `tests/leakage.test.mjs` and add config/verifier tests for `specLeakage`, then verify with `node tests/leakage.test.mjs`, `node tests/roadmap.test.mjs`, and `npm run verify:examples`.
+- [x] 3.3 Update `tests/leakage.test.mjs` and add config/verifier tests for `specLeakage`, then verify with `node tests/leakage.test.mjs`, `node tests/roadmap.test.mjs`, and `npm run verify:examples`.
