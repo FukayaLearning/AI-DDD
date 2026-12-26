@@ -12,12 +12,14 @@ Issue: ISS-0022-FEATURE
 - Manually migrate existing stale `ready` issues in `docs/issues/` (ISS-0022-FEATURE#3 Option A): move still-undecided issues to `status: hold`, and sync already-decided parameter checkboxes from GitHub.
 - Add unit tests in `tests/roadmap.test.mjs` covering all new checks.
 - Sync delta spec into `openspec/specs/issue-roadmap/spec.md` (with `i18n/ja/` translations).
+- Rewrite awkward inline RFC 2119 keywords (`MUST` / `SHALL` / `MAY` / `SHOULD`) across all 12 `openspec/specs/*/spec.ja.md` files into natural Japanese sentences ending with parenthesized tags (`（MUST）` / `（SHALL）` / `（MAY）` / `（SHOULD）`), without modifying any English base `spec.md`.
 
 ## Impact
 - `src/roadmap.js`
 - `tests/roadmap.test.mjs`
 - `docs/issues/ISS-*.md`, `docs/issues/ISS-*.ja.md`, `docs/roadmap.md`, `docs/roadmap.ja.md`
 - `openspec/specs/issue-roadmap/spec.md`
+- `openspec/specs/*/spec.ja.md` (all 12 Japanese sibling specs)
 - Decided parameters:
   - ISS-0022-FEATURE#1: Option A (check `ready` only)
   - ISS-0022-FEATURE#2: Option A (allow empty `change` on `done`)
