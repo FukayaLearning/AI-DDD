@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=../../proposal.md sha256=d596d2ac8f83cfa9857c762d20fcbe5c49279c8e3fd178ac77b7e31c77583bfd locale=ja -->
+<!-- ai-ddd-translation: source=../../proposal.md sha256=ed0ca78ac4b2046f6947ed89fba048c55d489d3b0239441cd0d4265906db2eb4 locale=ja -->
 
 # 提案
 Issue: ISS-0023-CHORE
@@ -8,7 +8,7 @@ Issue: ISS-0023-CHORE
 
 ## 変更内容
 - リポジトリ直下に `.gitattributes` を追加し、生成物（`docs/roadmap.md`、`docs/roadmap.ja.md`、`docs/traceability/matrix.md`、`examples/*/docs/traceability/matrix.md`）に `linguist-generated=true` を設定する。
-- ISS-0023-CHORE#1 選択肢B に従い、翻訳ファイル（`**/*.ja.md`、`openspec/specs/**/spec.*.md`）は折りたたまない。
+- ISS-0023-CHORE#1 選択肢B に従い、人間が意味レビューを行う翻訳ファイル（`**/*.ja.md`、`openspec/specs/**/spec.*.md`）は折りたたまない。`docs/roadmap.ja.md` は `docs/issues/*.md` の `title_ja`（折りたたまない）から `ai-ddd roadmap` で決定論的に自動生成されるため明示的な例外とする。
 - `.github/pull_request_template.md` を追加し、生成物は折りたたまれているため差分レビューは元ファイルと CI の再生成検査に委ねる旨を明記する。
 - 生成物の先頭に「do not edit」コメントがあることを確認する。
 

@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=../../design.md sha256=60aaaee5e65f6fddf742db4677277daa93fc895af84273a17ccfe08f8b663f94 locale=ja -->
+<!-- ai-ddd-translation: source=../../design.md sha256=7c3f6a1c3cc3a49b4d06bc056441c1f32ef45c20aa4593efb680c492943d095f locale=ja -->
 
 # 設計
 
@@ -9,7 +9,7 @@
    - `docs/roadmap.ja.md`
    - `docs/traceability/matrix.md`
    - `examples/*/docs/traceability/matrix.md`
-3. 翻訳ファイル（`**/*.ja.md`、`openspec/specs/**/spec.*.md`）は人間が PR 差分で意味レビューするため、`linguist-generated=true` を設定しない（ISS-0023-CHORE#1 選択肢B）。
+3. 翻訳ファイル（`**/*.ja.md`、`openspec/specs/**/spec.*.md`）は人間が PR 差分で意味レビューするため、`linguist-generated=true` を設定しない（ISS-0023-CHORE#1 選択肢B）。`docs/roadmap.ja.md` は `docs/issues/*.md` の `title_ja` から `ai-ddd roadmap` で決定論的に生成されるため明示的な例外とし、レビュー担当は折りたたまない課題ファイル内の `title_ja` を直接確認する。
 4. `.github/pull_request_template.md` を追加し、生成物は折りたたまれているため元ファイルと CI の再生成検査を参照する旨を簡潔に案内する。
 
 ## 検証
