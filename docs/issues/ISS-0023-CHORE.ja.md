@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0023-CHORE.md sha256=daabdc8ca6872a4e2f128914ef0f037d0cdd85899e6b4529b835357ce9e9567a locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0023-CHORE.md sha256=ac5571dadad9f1eb946ec1b643e36c7080aa25b3bb3211341da468c012c19bec locale=ja -->
 
 # ISS-0023-CHORE: 生成物の差分ノイズを削減する
 

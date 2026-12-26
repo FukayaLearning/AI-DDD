@@ -1,6 +1,6 @@
 ---
 id: ISS-0023-CHORE
-status: review
+status: done
 category: TOOL
 agreed: 2026-12-02
 change: reduce-generated-diff-noise
