@@ -37,7 +37,7 @@ export function isEnglishSpecPath(relPath) {
   if (posix.startsWith("openspec/specs/")) {
     return true;
   }
-  if (/^openspec\/changes\/[^/]+\/specs\/.+\/spec\.md$/.test(posix)) {
+  if (/^openspec\/changes\/[^/]+\/specs\/(?:.+\/)?spec\.md$/.test(posix)) {
     return true;
   }
   return false;

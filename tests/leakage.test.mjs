@@ -114,6 +114,15 @@ function writeFile(dir, rel, content) {
     assert.ok(scoped[0].includes("openspec/specs/touched/spec.md:3"));
     assert.ok(scoped[0].includes("InvoiceService"));
 
+    // Explicit changedFiles also matches directly placed change specs (specs/spec.md)
+    writeFile(dir, "openspec/changes/active/specs/spec.md", "# Direct\n\nUses HTTP.\n");
+    const directScoped = checkSpecLeakage(dir, {}, {
+      changedFiles: ["openspec/changes/active/specs/spec.md"],
+    });
+    assert.equal(directScoped.length, 1, JSON.stringify(directScoped));
+    assert.ok(directScoped[0].includes("openspec/changes/active/specs/spec.md:3"));
+    assert.ok(directScoped[0].includes("HTTP"));
+
     // Explicit empty changedFiles checks nothing (even active change specs)
     assert.deepEqual(checkSpecLeakage(dir, {}, { changedFiles: [] }), []);
 
