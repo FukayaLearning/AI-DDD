@@ -12,6 +12,5 @@
 | ISS-0019-FEATURE | TOOL | レビュー前 CI ゲートに成果物完全性検査を追加する | 2026-12-02 | - | hold |
 | ISS-0020-FEATURE | QUAL | evidence の鮮度・再現性を検査し、index.md を生成する | 2026-12-02 | - | hold |
 | ISS-0021-FEATURE | QUAL | 仕様の実装漏洩を機械検査する | 2026-12-02 | - | ready |
-| ISS-0022-FEATURE | TOOL | 課題 status・パラメーター・変更 archive の整合を検査する | 2026-12-02 | roadmap-status-integrity | review |
 | ISS-0024-CHORE | TOOL | ローカル検証のツールチェーン差を検出する | 2026-12-02 | - | ready |
 | ISS-0025-FEATURE | QUAL | PR のスコープとサイズを検査する | 2026-12-03 | - | ready |
