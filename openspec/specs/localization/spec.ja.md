@@ -8,7 +8,7 @@
 ## Requirements
 
 ### Requirement: Project locale configuration
-`ai-ddd` で初期化されたプロジェクトは、必須の基調言語（`locale.base`、有効な BCP 47 言語タグ、既定 `en`）と、任意のサポート言語リスト（`locale.supported`、0 個以上の重複しない有効な BCP 47 言語タグ、`base` を含めない）を設定ファイルに記録 SHALL する。旧形式（`master` / `user`）の設定ファイルも読み込み時に新形式へ自動変換して互換を維持 SHALL する。
+`ai-ddd` で初期化されたプロジェクトは、必須の基調言語（`locale.base`、有効な BCP 47 言語タグ、既定 `en`）と、任意のサポート言語リスト（`locale.supported`、0 個以上の重複しない有効な BCP 47 言語タグ、`base` を含めない）を設定ファイルに記録しなければならない（SHALL）。旧形式（`master` / `user`）の設定ファイルも読み込み時に新形式へ自動変換して互換を維持しなければならない（SHALL）。
 
 #### Scenario: Locale is recorded at initialization
 - **GIVEN** 空のターゲットディレクトリ
@@ -36,7 +36,7 @@
 - **THEN** 旧形式 `{ master, user }` へフォールバックせず、終了コード 1 で失敗して不正な設定を報告する
 
 ### Requirement: Translated artifacts alongside base-language documents
-`locale.supported` に 1 つ以上の言語が含まれる場合、ワークフローは基調言語（`locale.base`）の基調文書を先に作成し、全サポート言語の翻訳ファイルを作成 MUST する。変更内成果物（`proposal`・`specs`・`design`・`test-plan`）は変更ディレクトリ内の `i18n/<locale>/` に同じ相対パスで、永続文書（メイン仕様・`docs/domain/`・試験仕様書）は同じディレクトリに `<basename>.<locale>.md` として置く。翻訳は ID・識別子・GIVEN/WHEN/THEN 構造を基調文書と一致させ MUST する。基調言語自身を派生先として置いてはならない（MUST NOT）。
+`locale.supported` に 1 つ以上の言語が含まれる場合、ワークフローは基調言語（`locale.base`）の基調文書を先に作成し、全サポート言語の翻訳ファイルを作成しなければならない（MUST）。変更内成果物（`proposal`・`specs`・`design`・`test-plan`）は変更ディレクトリ内の `i18n/<locale>/` に同じ相対パスで、永続文書（メイン仕様・`docs/domain/`・試験仕様書）は同じディレクトリに `<basename>.<locale>.md` として置く。翻訳は ID・識別子・GIVEN/WHEN/THEN 構造を基調文書と一致させなければならない（MUST）。基調言語自身を派生先として置いてはならない（MUST NOT）。
 
 #### Scenario: Japanese translation is created for each change artifact
 - **GIVEN** `base: "en"`、`supported: ["ja"]` のプロジェクトで変更の `proposal.md` と `specs/<context>/<capability>/spec.md` が作成された
@@ -64,7 +64,7 @@
 - **THEN** 基調仕様のみが検証対象となり、翻訳ファイルによる重複・形式エラーは発生しない
 
 ### Requirement: Stale translation detection
-各翻訳ファイルは `ai-ddd-translation` ヘッダに翻訳元の基調文書の内容ハッシュを記録 SHALL し、`ai-ddd verify` は基調文書ハッシュと一致しない翻訳、対応する基調文書が存在しない孤立翻訳、パスとヘッダの言語不一致、および `locale.base` と同じ言語の冗長な派生翻訳を違反として報告 MUST する。`locale.supported` のいずれかの言語で必須翻訳が欠落している場合も違反とする。
+各翻訳ファイルは `ai-ddd-translation` ヘッダに翻訳元の基調文書の内容ハッシュを記録しなければならず（SHALL）、`ai-ddd verify` は基調文書ハッシュと一致しない翻訳、対応する基調文書が存在しない孤立翻訳、パスとヘッダの言語不一致、および `locale.base` と同じ言語の冗長な派生翻訳を違反として報告しなければならない（MUST）。`locale.supported` のいずれかの言語で必須翻訳が欠落している場合も違反とする。
 
 #### Scenario: Master edited without updating translation
 - **GIVEN** 基調文書 `design.md` 更新後に `i18n/ja/design.md` の記録ハッシュが更新されていない
@@ -82,7 +82,7 @@
 - **THEN** コマンドは終了コード 1 で失敗し、基調言語と同一の冗長な派生翻訳を報告する
 
 ### Requirement: Localized Web UI
-Presentation 層の Web UI は、すべての表示文言をロケール別メッセージカタログから取得 SHALL する。基調言語（`locale.base`）のカタログは常に必須とし、Web UI は既定で基調言語を表示 MUST する。`locale.supported` の全言語分のカタログを保持し、すべての派生カタログは基調言語カタログとキー集合が一致 MUST する。HTML の言語属性は表示中のロケールと一致 MUST し、実行時に基調言語および全サポート言語へ切替可能 SHALL とする。
+Presentation 層の Web UI は、すべての表示文言をロケール別メッセージカタログから取得しなければならない（SHALL）。基調言語（`locale.base`）のカタログは常に必須とし、Web UI は既定で基調言語を表示しなければならない（MUST）。`locale.supported` の全言語分のカタログを保持し、すべての派生カタログは基調言語カタログとキー集合が一致しなければならない（MUST）。HTML の言語属性は表示中のロケールと一致しなければならず（MUST）、実行時に基調言語および全サポート言語へ切替可能としなければならない（SHALL）。
 
 #### Scenario: UI renders in the configured locale
 - **GIVEN** `base: "en"`、`supported: ["ja", "fr"]` で初期化した Web UI
@@ -95,7 +95,7 @@ Presentation 層の Web UI は、すべての表示文言をロケール別メ�
 - **THEN** コマンドは終了コード 1 で失敗し、欠落キーまたは不足カタログを報告する
 
 ### Requirement: Web UI catalogs track base catalog hashes
-各 `presentation/i18n/` は `translations.lock.json` で派生カタログが追従する基調カタログの SHA-256 ハッシュを記録 SHALL する。`ai-ddd verify` は欠落・参照元不一致・ハッシュ不一致を違反として報告 MUST し、`ai-ddd i18n stamp` は同ファイルを更新 SHALL する。`locale.supported` 外の派生翻訳・カタログは警告（`[Unsupported Translation Locale]`）のみ出力 SHALL する。
+各 `presentation/i18n/` は `translations.lock.json` で派生カタログが追従する基調カタログの SHA-256 ハッシュを記録しなければならない（SHALL）。`ai-ddd verify` は欠落・参照元不一致・ハッシュ不一致を違反として報告しなければならず（MUST）、`ai-ddd i18n stamp` は同ファイルを更新しなければならない（SHALL）。`locale.supported` 外の派生翻訳・カタログは警告（`[Unsupported Translation Locale]`）のみ出力しなければならない（SHALL）。
 
 #### Scenario: Base catalog change without re-stamping lock is rejected
 - **GIVEN** `presentation/i18n/translations.lock.json` に記録済みの基調カタログが後から変更され、再 stamp されていない
@@ -118,7 +118,7 @@ Presentation 層の Web UI は、すべての表示文言をロケール別メ�
 - **THEN** コマンドは終了コード 0 で成功し、警告として `[Unsupported Translation Locale]` を出力する
 
 ### Requirement: Docs-only verification profile for non-4-layer repositories
-`ai-ddd.config.json` は `verification.profile: "docs"` およびリポジトリ相対のファイル/ディレクトリ配列である任意の `verification.docs` を指定 MAY できる。`verification.profile` が `"docs"` の場合、`ai-ddd verify --target <dir>` は 4 層 DDD ソース、分岐なしドライバ、カバレッジ除外、モデル整合、トレーサビリティ、テスト仕様の各検査をスキップ MUST し、代わりに `ai-ddd.config.json`、`locale.supported` の全言語に対する `locale.base` 基準の文書翻訳の網羅性と鮮度、プラットフォーム用語集（`docs/glossary.md` が存在する場合）、および課題ロードマップ（`docs/issues/` が存在する場合）を検証 MUST する。
+`ai-ddd.config.json` は `verification.profile: "docs"` およびリポジトリ相対のファイル/ディレクトリ配列である任意の `verification.docs` を指定してよい（MAY）。`verification.profile` が `"docs"` の場合、`ai-ddd verify --target <dir>` は 4 層 DDD ソース、分岐なしドライバ、カバレッジ除外、モデル整合、トレーサビリティ、テスト仕様の各検査をスキップしなければならず（MUST）、代わりに `ai-ddd.config.json`、`locale.supported` の全言語に対する `locale.base` 基準の文書翻訳の網羅性と鮮度、プラットフォーム用語集（`docs/glossary.md` が存在する場合）、および課題ロードマップ（`docs/issues/` が存在する場合）を検証しなければならない（MUST）。
 
 #### Scenario: Docs-only profile passes on a root repository without 4-layer src
 - **GIVEN** `ai-ddd.config.json` で `locale: { base: "en", supported: ["ja"] }` および `README.md`、`AGENTS.md`、`CLAUDE.md`、`docs/concept.md`、`docs/glossary.md`、`docs/issue-rules.md`、`docs/issues`、`openspec/specs` を対象とする `verification.profile: "docs"` を設定したリポジトリ
@@ -136,7 +136,7 @@ Presentation 層の Web UI は、すべての表示文言をロケール別メ�
 - **THEN** `docs/roadmap.ja.md` は `ai-ddd-translation` ヘッダ欠落として報告されない（鮮度は `roadmap --check` が検査する）
 
 ### Requirement: Root repository docs follow English base with Japanese siblings
-AI-DDD ルートリポジトリは `locale: { base: "en", supported: ["ja"] }` を設定 MUST し、`README.md`、`AGENTS.md`、`CLAUDE.md`、`docs/concept.md`、`docs/glossary.md`、`docs/issue-rules.md`、`docs/issues/ISS-*.md`、および全 `openspec/specs/*/spec.md` について英語基調文書（`<name>.md`）と刻印済み日本語派生（`<name>.ja.md`）を維持 MUST する。
+AI-DDD ルートリポジトリは `locale: { base: "en", supported: ["ja"] }` を設定しなければならず（MUST）、`README.md`、`AGENTS.md`、`CLAUDE.md`、`docs/concept.md`、`docs/glossary.md`、`docs/issue-rules.md`、`docs/issues/ISS-*.md`、および全 `openspec/specs/*/spec.md` について英語基調文書（`<name>.md`）と刻印済み日本語派生（`<name>.ja.md`）を維持しなければならない（MUST）。
 
 #### Scenario: All root specs have stamped Japanese siblings
 - **GIVEN** `openspec/specs/*/spec.md` の 11 個のメイン仕様

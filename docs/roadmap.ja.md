@@ -4,14 +4,14 @@
 
 | ID | Category | Title | Agreed | Change | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| ISS-0007-CHORE | DOC | 基本設計成果物（システム仕様書・API・画面・データモデル・テーブル・外部IF）を追加する | 2026-11-30 | - | ready |
-| ISS-0008-CHORE | QUAL | レビュー指摘と合意の証跡をリポジトリ内ファイルに記録する | 2026-11-30 | - | ready |
-| ISS-0009-FEATURE | QUAL | ベースブランチを確定し、初期化時のヒアリングとマージ方式を製品に組み込む | 2026-11-30 | - | ready |
-| ISS-0012-CHORE | ARCH | 要求から要件・仕様、設計への変換手順を明文化し、再現性を担保する | 2026-11-30 | - | ready |
-| ISS-0018-FEATURE | TOOL | アーカイブ後の PR に人間レビューガイドと PR 本文を自動生成する | 2026-12-02 | - | ready |
-| ISS-0019-FEATURE | TOOL | レビュー前 CI ゲートに成果物完全性検査を追加する | 2026-12-02 | - | ready |
-| ISS-0020-FEATURE | QUAL | evidence の鮮度・再現性を検査し、index.md を生成する | 2026-12-02 | - | ready |
+| ISS-0007-CHORE | DOC | 基本設計成果物（システム仕様書・API・画面・データモデル・テーブル・外部IF）を追加する | 2026-11-30 | - | hold |
+| ISS-0008-CHORE | QUAL | レビュー指摘と合意の証跡をリポジトリ内ファイルに記録する | 2026-11-30 | - | hold |
+| ISS-0009-FEATURE | QUAL | ベースブランチを確定し、初期化時のヒアリングとマージ方式を製品に組み込む | 2026-11-30 | - | hold |
+| ISS-0012-CHORE | ARCH | 要求から要件・仕様、設計への変換手順を明文化し、再現性を担保する | 2026-11-30 | - | hold |
+| ISS-0018-FEATURE | TOOL | アーカイブ後の PR に人間レビューガイドと PR 本文を自動生成する | 2026-12-02 | - | hold |
+| ISS-0019-FEATURE | TOOL | レビュー前 CI ゲートに成果物完全性検査を追加する | 2026-12-02 | - | hold |
+| ISS-0020-FEATURE | QUAL | evidence の鮮度・再現性を検査し、index.md を生成する | 2026-12-02 | - | hold |
 | ISS-0021-FEATURE | QUAL | 仕様の実装漏洩を機械検査する | 2026-12-02 | - | ready |
-| ISS-0022-FEATURE | TOOL | 課題 status・パラメーター・変更 archive の整合を検査する | 2026-12-02 | - | ready |
+| ISS-0022-FEATURE | TOOL | 課題 status・パラメーター・変更 archive の整合を検査する | 2026-12-02 | roadmap-status-integrity | review |
 | ISS-0024-CHORE | TOOL | ローカル検証のツールチェーン差を検出する | 2026-12-02 | - | ready |
 | ISS-0025-FEATURE | QUAL | PR のスコープとサイズを検査する | 2026-12-03 | - | ready |
