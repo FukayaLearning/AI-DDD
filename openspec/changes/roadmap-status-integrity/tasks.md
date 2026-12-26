@@ -12,4 +12,4 @@
 ## 3. Japanese spec RFC 2119 phrasing cleanup
 - [x] 3.1 Rewrite awkward inline `MUST` / `SHALL` / `MAY` / `SHOULD` phrasing into natural Japanese ending with parenthesized tags in `change-evidence`, `cli-installer`, `ddd-schema`, `issue-roadmap`, `localization`, and `post-merge-close` `spec.ja.md` files.
 - [x] 3.2 Rewrite awkward inline `MUST` / `SHALL` / `MAY` / `SHOULD` phrasing into natural Japanese ending with parenthesized tags in `pre-review-sync`, `project-glossary`, `reference-examples`, `source-structure`, `test-specification`, and `traceability` `spec.ja.md` files.
-- [ ] 3.3 [verify] Check that no non-parenthesized inline `MUST` / `SHALL` / `MAY` / `SHOULD` tokens remain in `openspec/specs/*/spec.ja.md`, run `ai-ddd roadmap --check`, `glossary --check`, `verify`, and `evidence --check`, recording evidence under `evidence/3.3/`.
+- [x] 3.3 [verify] Check that no non-parenthesized inline `MUST` / `SHALL` / `MAY` / `SHOULD` tokens remain in `openspec/specs/*/spec.ja.md`, run `ai-ddd roadmap --check`, `glossary --check`, `verify`, and `evidence --check`, recording evidence under `evidence/3.3/`.
