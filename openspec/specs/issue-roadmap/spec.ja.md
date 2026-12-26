@@ -9,7 +9,7 @@
 ## 要件
 
 ### Requirement: Issue identifier format
-課題ID は `ISS-<NNNN>-<TYPE>` 形式 MUST とする。`NNNN` は GitHub Issue 番号のゼロ埋め 4 桁、`TYPE` は `CHORE` / `FEATURE` / `HOTFIX` のいずれか MUST。`TYPE` は Issue 起票時に付与し、以後変更してはならない（MUST NOT）。Issue 番号が 9999 を超える場合は `ISS2-<NNNN>-<TYPE>` 名前空間へ移行 MUST する。重要度（Rank）は ID に含めてはならない（MUST NOT）。
+課題ID は `ISS-<NNNN>-<TYPE>` 形式でなければならない（MUST）。`NNNN` は GitHub Issue 番号のゼロ埋め 4 桁、`TYPE` は `CHORE` / `FEATURE` / `HOTFIX` のいずれかでなければならない（MUST）。`TYPE` は Issue 起票時に付与し、以後変更してはならない（MUST NOT）。Issue 番号が 9999 を超える場合は `ISS2-<NNNN>-<TYPE>` 名前空間へ移行しなければならない（MUST）。重要度（Rank）は ID に含めてはならない（MUST NOT）。
 
 #### Scenario: Issue number becomes a zero-padded identifier
 - **GIVEN** GitHub Issue #10 を起票し、作業種別を `FEATURE` と判定した
@@ -27,7 +27,7 @@
 - **THEN** ID は `ISS2-10000-<TYPE>` となり、既存の `ISS-` ID と衝突しない
 
 ### Requirement: Per-issue files are the source of truth
-合意済みの課題は `docs/issues/ISS-<NNNN>-<TYPE>.md` として 1 課題 1 ファイルで記録 MUST する。ディレクトリはフラットとし、Status 変更のためにパスを移動してはならない（MUST NOT）。各基調ファイルは front-matter に `id` / `status` / `category` / `agreed` / `change` / `source` を持た MUST する。`rank` はファイルに持たない（MUST NOT）。派生言語ファイル（例: `docs/issues/ISS-<NNNN>-<TYPE>.ja.md`）が存在する場合、YAML front-matter を重複させてはならず（MUST NOT）、1 行目に基調課題ファイルを参照する `ai-ddd-translation` ヘッダを持た MUST する。
+合意済みの課題は `docs/issues/ISS-<NNNN>-<TYPE>.md` として 1 課題 1 ファイルで記録しなければならない（MUST）。ディレクトリはフラットとし、Status 変更のためにパスを移動してはならない（MUST NOT）。各基調ファイルは front-matter に `id` / `status` / `category` / `agreed` / `change` / `source` を持たなければならない（MUST）。`rank` はファイルに持たない（MUST NOT）。派生言語ファイル（例: `docs/issues/ISS-<NNNN>-<TYPE>.ja.md`）が存在する場合、YAML front-matter を重複させてはならず（MUST NOT）、1 行目に基調課題ファイルを参照する `ai-ddd-translation` ヘッダを持たなければならない（MUST）。
 
 #### Scenario: Agreed issue is recorded as one file
 - **GIVEN** 人間が `ISS-0010-FEATURE` の着手を明示的に指示した
@@ -45,7 +45,7 @@
 - **THEN** `loadIssueFiles` は `ISS-0011-CHORE.ja.md` をスキップし、基調ファイル `ISS-0011-CHORE.md` のみを検証する
 
 ### Requirement: Status and category value domains
-`status` は `ready` / `proposed` / `review` / `done` / `hold` / `rejected` のいずれか MUST。`category` は `BUG` / `QUAL` / `DOC` / `LOC` / `ARCH` / `TOOL` のいずれか MUST。`agreed` は ISO 8601 の日付（`YYYY-MM-DD`）MUST。`change` は `proposed` から `review` まで対応する変更名を持た MUST する。`done` 課題は文書のみの課題のために `change` を空にしてよい（MAY）。
+`status` は `ready` / `proposed` / `review` / `done` / `hold` / `rejected` のいずれかでなければならない（MUST）。`category` は `BUG` / `QUAL` / `DOC` / `LOC` / `ARCH` / `TOOL` のいずれかでなければならない（MUST）。`agreed` は ISO 8601 の日付（`YYYY-MM-DD`）でなければならない（MUST）。`change` は `proposed` から `review` まで対応する変更名を持たなければならない（MUST）。`done` 課題は文書のみの課題のために `change` を空にしてよい（MAY）。
 
 #### Scenario: Invalid status is rejected
 - **GIVEN** front-matter の `status` が `doing` である
@@ -63,10 +63,10 @@
 - **THEN** 変更欠落エラーは報告されない
 
 ### Requirement: Issue status integrity against parameters and archive state
-`ai-ddd roadmap --check --target <dir>` は課題パラメーターと OpenSpec 変更ディレクトリ間の status 整合性を検査 MUST する:
+`ai-ddd roadmap --check --target <dir>` は課題パラメーターと OpenSpec 変更ディレクトリ間の status 整合性を検査しなければならない（MUST）:
 - `status: ready` の課題は `## Parameters` / `## パラメーター` セクション内に未チェックの最上位項目（`- [ ]` / `* [ ]`）があってはならない（MUST NOT）。インデントされた未選択オプション行は無視する（MUST）。`hold` など他の status は検査しない。
-- `status: proposed` または `status: review` の課題は `openspec/changes/<change>` の active な変更を参照 MUST する（archive 済みの変更は不可）。
-- `status: done` で非空の `change` を持つ課題は `openspec/changes/archive/` の archive 済み変更を参照 MUST する（active な変更は不可）。
+- `status: proposed` または `status: review` の課題は `openspec/changes/<change>` の active な変更を参照しなければならない（MUST）（archive 済みの変更は不可）。
+- `status: done` で非空の `change` を持つ課題は `openspec/changes/archive/` の archive 済み変更を参照しなければならない（MUST）（active な変更は不可）。
 
 #### Scenario: Ready issue with undecided parameter is rejected
 - **GIVEN** `status: ready` で `## Parameters` 配下に `* [ ] 1. ...` が残る課題ファイル
@@ -84,7 +84,7 @@
 - **THEN** 終了コード 1 で失敗し `[Unarchived Change]` を報告する
 
 ### Requirement: Roadmap is generated from issue files
-`docs/roadmap.md`（英語基調）と `docs/roadmap.ja.md` は `docs/issues/` から生成 MUST する。列は `ID` / `Category` / `Title` / `Agreed` / `Change` / `Status` MUST。`done` と `rejected` の課題は roadmap に出力してはならない（MUST NOT）。roadmap は生成物であり、手編集してはならない（MUST NOT）。
+`docs/roadmap.md`（英語基調）と `docs/roadmap.ja.md` は `docs/issues/` から生成しなければならない（MUST）。列は `ID` / `Category` / `Title` / `Agreed` / `Change` / `Status` でなければならない（MUST）。`done` と `rejected` の課題は roadmap に出力してはならない（MUST NOT）。roadmap は生成物であり、手編集してはならない（MUST NOT）。
 
 #### Scenario: Roadmap lists active issues only
 - **GIVEN** `docs/issues/` に `ready` / `proposed` / `done` の課題がある
@@ -97,7 +97,7 @@
 - **THEN** `docs/roadmap.md` は現在の `docs/issues/` の内容から再生成され、手作業のマージなしに整合する
 
 ### Requirement: Roadmap consistency check
-`ai-ddd roadmap --check --target <dir>` は、ID 形式（`ISS-` / `ISS2-`）、ファイル名と `id` の一致、ID の重複、`status` / `category` の値域、`agreed` の日付形式、`proposed` 以降の `change` の存在、proposal.md が宣言する ISS の存在、既存 `REQ-` / `SCN-` / `UT-` / `IT-` との衝突、および `docs/roadmap.md` の鮮度を検査 MUST し、違反があれば終了コード 1 で失敗 MUST する。`docs/issues/` が存在しないプロジェクトでは検査をスキップ MUST する。
+`ai-ddd roadmap --check --target <dir>` は、ID 形式（`ISS-` / `ISS2-`）、ファイル名と `id` の一致、ID の重複、`status` / `category` の値域、`agreed` の日付形式、`proposed` 以降の `change` の存在、proposal.md が宣言する ISS の存在、既存 `REQ-` / `SCN-` / `UT-` / `IT-` との衝突、および `docs/roadmap.md` の鮮度を検査しなければならず（MUST）、違反があれば終了コード 1 で失敗しなければならない（MUST）。`docs/issues/` が存在しないプロジェクトでは検査をスキップしなければならない（MUST）。
 
 #### Scenario: Orphan proposal reference is rejected
 - **GIVEN** proposal.md が `Issue: ISS-0010-FEATURE` を宣言しているが `docs/issues/ISS-0010-FEATURE.md` が存在しない
@@ -110,7 +110,7 @@
 - **THEN** コマンドは終了コード 0 で終了し、roadmap 検査を行わない
 
 ### Requirement: Proposal declares its source issue
-roadmap を使うプロジェクトの proposal.md は、`# Proposal` の直後に `Issue: ISS-<NNNN>-<TYPE>` の 1 行を置か MUST する。1 課題は 1 要求・1 変更に対応 MUST し、1 要求は複数の `REQ-` を持ってよい。独立した要求が 2 つ出てきた場合は、課題を分割 MUST する。
+roadmap を使うプロジェクトの proposal.md は、`# Proposal` の直後に `Issue: ISS-<NNNN>-<TYPE>` の 1 行を置かなければならない（MUST）。1 課題は 1 要求・1 変更に対応しなければならず（MUST）、1 要求は複数の `REQ-` を持ってよい。独立した要求が 2 つ出てきた場合は、課題を分割しなければならない（MUST）。
 
 #### Scenario: Proposal carries the issue line
 - **GIVEN** `ISS-0010-FEATURE` に対応する変更
@@ -123,7 +123,7 @@ roadmap を使うプロジェクトの proposal.md は、`# Proposal` の直後�
 - **THEN** 課題を 2 つに分割し、それぞれが 1 要求・1 変更に対応する
 
 ### Requirement: Migration of existing issue identifiers
-既存の課題ID（`ISS-<TYPE>-<NNN>` 形式）は新しい形式へ移行 MUST する。旧 ID は破棄し、対応表を保持してはならない（MUST NOT）。既存の Issue タイトルは新しい ID に更新 MUST する。
+既存の課題ID（`ISS-<TYPE>-<NNN>` 形式）は新しい形式へ移行しなければならない（MUST）。旧 ID は破棄し、対応表を保持してはならない（MUST NOT）。既存の Issue タイトルは新しい ID に更新しなければならない（MUST）。
 
 #### Scenario: Existing issue titles are rewritten
 - **GIVEN** タイトルが `ISS-QUAL-003: ...` である Issue #10
