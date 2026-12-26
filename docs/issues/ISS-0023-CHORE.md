@@ -1,9 +1,9 @@
 ---
 id: ISS-0023-CHORE
-status: ready
+status: done
 category: TOOL
 agreed: 2026-12-02
-change:
+change: reduce-generated-diff-noise
 source: https://github.com/FukayaLearning/AI-DDD/issues/23
 title: Reduce generated-artifact diff noise in pull requests
 title_ja: 生成物の差分ノイズを削減する
@@ -27,10 +27,10 @@ Keep reviewers from being buried in generated-artifact diffs so they can focus o
 
 ## Parameters
 
-* [x] 1. Whether to treat translation files as generated artifacts (collapsing them risks missing issues when humans review translations)
+* [x] 1. Whether to treat translation files as generated artifacts (collapsing them risks missing issues when humans review translations): Option B (do not collapse translation files)
   * [ ] Option A: Collapse them (Note: risks being overlooked when humans review translation meaning)
   * [x] Option B: Do not collapse them (Recommended: translations are subject to human semantic review and their diffs should remain visible)
-* [x] 2. Whether to place `linguist-generated` targets in a repository-wide `.gitattributes` or `docs/.gitattributes`
+* [x] 2. Whether to place `linguist-generated` targets in a repository-wide `.gitattributes` or `docs/.gitattributes`: Option A (repository-root `.gitattributes`)
   * [x] Option A: `.gitattributes` at the repository root (Recommended: targets span multiple directories and can be managed in one place)
   * [ ] Option B: `docs/.gitattributes` (Note: makes it harder to cover translations under `openspec/specs`)
   * [ ] Option C: Do not configure (Note: diff noise remains)

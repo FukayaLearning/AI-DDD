@@ -13,6 +13,5 @@
 | ISS-0020-FEATURE | QUAL | Verify evidence freshness and reproducibility, and generate index.md | 2026-12-02 | - | hold |
 | ISS-0021-FEATURE | QUAL | Mechanically detect implementation leakage in specifications | 2026-12-02 | - | ready |
 | ISS-0022-FEATURE | TOOL | Check issue status against undecided parameters and archived changes | 2026-12-02 | roadmap-status-integrity | review |
-| ISS-0023-CHORE | TOOL | Reduce generated-artifact diff noise in pull requests | 2026-12-02 | - | ready |
 | ISS-0024-CHORE | TOOL | Detect local verification toolchain gaps before CI | 2026-12-02 | - | ready |
 | ISS-0025-FEATURE | QUAL | Check pull request scope and size | 2026-12-03 | - | ready |
