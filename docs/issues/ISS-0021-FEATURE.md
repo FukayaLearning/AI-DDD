@@ -1,9 +1,9 @@
 ---
 id: ISS-0021-FEATURE
-status: ready
+status: review
 category: QUAL
 agreed: 2026-12-02
-change:
+change: spec-leakage-check
 source: https://github.com/FukayaLearning/AI-DDD/issues/21
 title: Mechanically detect implementation leakage in specifications
 title_ja: 仕様の実装漏洩を機械検査する

@@ -332,7 +332,7 @@ export async function runCli(argv) {
 
   if (command === "verify") {
     const targetDir = flags.target || ".";
-    const report = verifyProject(targetDir);
+    const report = verifyProject(targetDir, { base: flags.base });
     if (flags.json) {
       console.log(JSON.stringify(report, null, 2));
     } else if (report.ok) {
