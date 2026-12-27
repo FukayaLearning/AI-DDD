@@ -5,6 +5,7 @@ import { DEFAULT_MAX_FILES_PER_DIR, loadProjectConfig } from "./config.js";
 import { verifyGlossary } from "./glossary.js";
 import { verifyTranslations, verifyUiCatalogs } from "./i18n.js";
 import { checkRoadmap } from "./roadmap.js";
+import { checkSpecLeakage } from "./leakage.js";
 import { verifyIntegrationChecklists, verifyTestCaseIds } from "./test-spec.js";
 import { analyzeTraceability } from "./tracer.js";
 
@@ -516,7 +517,7 @@ function verifyModelIntegrity(absTarget, domainSources, allSources, cfg) {
   return findings;
 }
 
-export function verifyProject(targetDir) {
+export function verifyProject(targetDir, options = {}) {
   const absTarget = path.resolve(targetDir);
   const errors = [];
   const warnings = [];
@@ -728,6 +729,18 @@ export function verifyProject(targetDir) {
   const modelIntegrityCfg = loadedCfg.config?.modelIntegrity;
   if (modelIntegrityCfg?.enabled !== false) {
     v2Sink.push(...verifyModelIntegrity(absTarget, domainSources, allSources, modelIntegrityCfg));
+  }
+
+  // 3c. Spec implementation-leakage check (English base spec.md only)
+  const specLeakageCfg = loadedCfg.config?.specLeakage;
+  if (specLeakageCfg?.enabled !== false) {
+    v2Sink.push(
+      ...checkSpecLeakage(absTarget, specLeakageCfg, {
+        changedFiles: options.changedFiles,
+        base: options.base,
+        scanAll: options.scanAll,
+      })
+    );
   }
 
   // 4. Translations & UI message catalogs

@@ -266,6 +266,37 @@ export function loadProjectConfig(targetDir) {
       }
       verification = { profile, docs };
     }
+    let specLeakage = { enabled: true, allowlist: [], denylist: [] };
+    if (raw.specLeakage !== undefined) {
+      if (
+        typeof raw.specLeakage !== "object" ||
+        raw.specLeakage === null ||
+        Array.isArray(raw.specLeakage)
+      ) {
+        throw new Error("Invalid 'specLeakage' configuration: expected an object");
+      }
+      if (hasOwn(raw.specLeakage, "enabled") && typeof raw.specLeakage.enabled !== "boolean") {
+        throw new Error("Invalid 'specLeakage.enabled': expected a boolean");
+      }
+      const parseTermList = (field) => {
+        if (!hasOwn(raw.specLeakage, field)) return [];
+        const val = raw.specLeakage[field];
+        if (!Array.isArray(val)) {
+          throw new Error(`Invalid 'specLeakage.${field}': expected an array of strings`);
+        }
+        for (const item of val) {
+          if (typeof item !== "string") {
+            throw new Error(`Invalid 'specLeakage.${field}' entry '${item}': expected a string`);
+          }
+        }
+        return [...val];
+      };
+      specLeakage = {
+        enabled: hasOwn(raw.specLeakage, "enabled") ? raw.specLeakage.enabled : true,
+        allowlist: parseTermList("allowlist"),
+        denylist: parseTermList("denylist"),
+      };
+    }
     return {
       exists: true,
       path: cfgPath,
@@ -293,6 +324,7 @@ export function loadProjectConfig(targetDir) {
             ubiquitousLanguage: raw.modelIntegrity?.rules?.ubiquitousLanguage !== false,
           },
         },
+        specLeakage,
         traceability: {
           scenarioUseCase: raw.traceability?.scenarioUseCase !== false,
         },
