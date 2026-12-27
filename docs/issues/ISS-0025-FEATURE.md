@@ -27,16 +27,16 @@ Enforce 1 PR = 1 change and mechanically surface upper bounds on review load.
 
 ## Parameters
 
-* [ ] 1. Initial threshold values (files / lines)
-  * [ ] Option A: 50 files / 2000 lines (Recommended: realistic as an initial warning threshold given the scale of PR #14)
+* [x] 1. Initial threshold values (files / lines)
+  * [x] Option A: 50 files / 2000 lines (Recommended: realistic as an initial warning threshold given the scale of PR #14)
   * [ ] Option B: 20 files / 500 lines (Note: triggers frequent warnings even on small changes)
   * [ ] Option C: 100 files / 5000 lines (Note: misses large PRs)
-* [ ] 2. Exception criteria for allowing a PR with multiple changes
+* [x] 2. Exception criteria for allowing a PR with multiple changes
   * [ ] Option A: No exceptions (Note: blocks operation when dependent changes cannot be split)
-  * [ ] Option B: Record the reason in the PR body and allow with the `review:exception` label (Recommended: explicitly records and audits exceptions)
+  * [x] Option B: Record the reason in the PR body and allow with the `review:exception` label (Recommended: explicitly records and audits exceptions)
   * [ ] Option C: Always allow (Note: hollows out the 1 PR = 1 change policy)
-* [ ] 3. Whether evaluation can rely on local `git diff` to avoid GitHub API dependency
-  * [ ] Option A: Evaluate using local `git diff` (Recommended: high reproducibility and unaffected by API outages)
+* [x] 3. Whether evaluation can rely on local `git diff` to avoid GitHub API dependency
+  * [x] Option A: Evaluate using local `git diff` (Recommended: high reproducibility and unaffected by API outages)
   * [ ] Option B: Evaluate using the GitHub API (Note: depends on PR metadata and reduces reproducibility)
   * [ ] Option C: Use both together (Note: complicates maintenance)
 

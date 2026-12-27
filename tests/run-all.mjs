@@ -46,6 +46,10 @@ execFileSync(process.execPath, [path.join(ROOT, "tests", "glossary.test.mjs")], 
   cwd: ROOT,
   stdio: "inherit",
 });
+execFileSync(process.execPath, [path.join(ROOT, "tests", "leakage.test.mjs")], {
+  cwd: ROOT,
+  stdio: "inherit",
+});
 execFileSync(process.execPath, [path.join(ROOT, "tests", "doctor.test.mjs")], {
   cwd: ROOT,
   stdio: "inherit",

@@ -10,7 +10,7 @@
 
 ### Requirement: Two-layer vocabulary boundary
 
-プラットフォームは語彙を 2 層で管理 SHALL する。第 1 層は `docs/glossary.md` のメタ用語、第 2 層は各 Bounded Context の `docs/domain/ubiquitous-language.md` のドメイン用語とする。用語集はドメイン固有名詞を定義してはならず（MUST NOT）、UL を BC ドメイン用語の唯一の正とする。
+プラットフォームは語彙を 2 層で管理しなければならない（SHALL）。第 1 層は `docs/glossary.md` のメタ用語、第 2 層は各 Bounded Context の `docs/domain/ubiquitous-language.md` のドメイン用語とする。用語集はドメイン固有名詞を定義してはならず（MUST NOT）、UL を BC ドメイン用語の唯一の正とする。
 
 #### Scenario: Meta term is resolved in the glossary
 - **GIVEN** USDM や 要求／課題／要件・仕様／設計 などのメタ用語
@@ -24,7 +24,7 @@
 
 ### Requirement: Glossary content coverage
 
-`docs/glossary.md` は少なくとも `USDM`・`Request`（要求）・`Issue`（課題）・`Requirement Specification`（要件・仕様）・`Design`（設計）を収録 MUST する。さらにプラットフォームのメタ用語、DDD の戦略用語、DDD の戦術用語、ツール・エージェント名を節分けして収録 SHALL する。
+`docs/glossary.md` は少なくとも `USDM`・`Request`（要求）・`Issue`（課題）・`Requirement Specification`（要件・仕様）・`Design`（設計）を収録しなければならない（MUST）。さらにプラットフォームのメタ用語、DDD の戦略用語、DDD の戦術用語、ツール・エージェント名を節分けして収録しなければならない（SHALL）。
 
 #### Scenario: Required meta terms are present
 - **GIVEN** `docs/glossary.md`
@@ -38,7 +38,7 @@
 
 ### Requirement: Machine-readable term identifiers
 
-用語集の各用語は Markdown の表の行として表現 SHALL し、表のヘッダ第 1 列を `Term ID` とする。各行の第 1 列は英語の安定した用語ID MUST とし、`docs/glossary.ja.md` も同じ用語ID を用いる MUST。
+用語集の各用語は Markdown の表の行として表現しなければならず（SHALL）、表のヘッダ第 1 列を `Term ID` とする。各行の第 1 列は英語の安定した用語ID としなければならず（MUST）、`docs/glossary.ja.md` も同じ用語ID を用いなければならない（MUST）。
 
 #### Scenario: English and Japanese glossaries share term IDs
 - **GIVEN** `docs/glossary.md` と `docs/glossary.ja.md`
@@ -52,7 +52,7 @@
 
 ### Requirement: English base and Japanese sibling glossary
 
-`docs/glossary.md` を英語基調とし、`docs/glossary.ja.md` を日本語版として併置 MUST する。日本語版の先頭行は `ai-ddd-translation` ヘッダを持ち MUST、`source` に英語基調パス、`sha256` に基調文書の内容ハッシュ、`locale=ja` を記録 SHALL する。
+`docs/glossary.md` を英語基調とし、`docs/glossary.ja.md` を日本語版として併置しなければならない（MUST）。日本語版の先頭行は `ai-ddd-translation` ヘッダを持たなければならず（MUST）、`source` に英語基調パス、`sha256` に基調文書の内容ハッシュ、`locale=ja` を記録しなければならない（SHALL）。
 
 #### Scenario: Japanese glossary is missing
 - **GIVEN** `docs/glossary.md` は存在するが `docs/glossary.ja.md` が存在しない
@@ -71,7 +71,7 @@
 
 ### Requirement: Reference integrity verification
 
-`ai-ddd glossary --check` は、英語版と日本語版の Markdown 相対リンクが既存ファイルと見出しアンカーに解決すること、用語ID の集合が一致すること、必須用語が存在すること、翻訳ヘッダが最新であることを検査 MUST する。意味の妥当性と UL との重複判定は人間レビューに委ねる SHALL。
+`ai-ddd glossary --check` は、英語版と日本語版の Markdown 相対リンクが既存ファイルと見出しアンカーに解決すること、用語ID の集合が一致すること、必須用語が存在すること、翻訳ヘッダが最新であることを検査しなければならない（MUST）。意味の妥当性と UL との重複判定は人間レビューに委ねなければならない（SHALL）。
 
 #### Scenario: Broken relative link is reported
 - **GIVEN** `docs/glossary.md` が存在しない `docs/missing.md` を参照している
@@ -90,7 +90,7 @@
 
 ### Requirement: Reject deprecated master-locale wording in active docs
 
-`ai-ddd glossary --check` は、用語を `English base` / `英語基調` に統一するため、アクティブなプラットフォーム文書（`README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/glossary.md`, `docs/glossary.ja.md`, `docs/issue-rules.md`, `openspec/specs/**`）内の旧表記（`英語マスター` および `English master`）を検出し MUST する。
+`ai-ddd glossary --check` は、用語を `English base` / `英語基調` に統一するため、アクティブなプラットフォーム文書（`README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/glossary.md`, `docs/glossary.ja.md`, `docs/issue-rules.md`, `openspec/specs/**`）内の旧表記（`英語マスター` および `English master`）を検出しなければならない（MUST）。
 
 #### Scenario: Deprecated wording in an active spec fails verification
 - **GIVEN** `openspec/specs/` 配下のアクティブ文書がインラインコード外に旧表記を含む
