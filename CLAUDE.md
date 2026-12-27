@@ -47,6 +47,7 @@ When running `openspec-apply-change` (omit all Git steps if the workspace is not
 
 - Root platform (`AI-DDD`) uses the `spec-driven` OpenSpec schema (`openspec/config.yaml`).
 - Custom DDD schema (`schemas/ddd-driven/`) and `skills/ddd-workflow/SKILL.md` govern generated/example projects (`examples/{typescript,python,go,rust}/`); keep `examples/*` synchronized when modifying schema, config templates, or skills, and verify with `npm run verify:examples` and `npm test`.
+- **Local toolchain parity with CI**: Run `node bin/ai-ddd.js doctor` (pass `--dist docker` when Docker distribution is required) to inspect prerequisite tools (`node`, `go`, `python`, `cargo`, `docker`, and Playwright Chromium via `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`, `PLAYWRIGHT_BROWSERS_PATH`, or `~/.cache/ms-playwright`). Default `npm test` warns on missing required toolchains; run `npm test -- --require-all` locally to match CI and fail on any missing required toolchain.
 
 ---
 
@@ -59,7 +60,7 @@ When running `openspec-apply-change` (omit all Git steps if the workspace is not
 - **Generated roadmap**: `docs/roadmap.md` (English base) and `docs/roadmap.ja.md` are generated from `docs/issues/` by `ai-ddd roadmap --write`. Do not edit them by hand; resolve conflicts by regenerating. `done` and `rejected` issues are omitted.
 - **Verification**: `ai-ddd roadmap --check` validates ID format, uniqueness, front-matter values, `change` existence, proposal `Issue:` lines, collisions, and roadmap freshness. Projects without `docs/issues/` are skipped.
 - **Traceability**: proposals for roadmap-managed projects place `Issue: ISS-<NNNN>-<TYPE>` immediately after `# Proposal`. One issue maps to one requirement and one change; one requirement may have multiple `REQ-` IDs.
-- **Pre-review sync**: Before opening a pull request, run `git fetch origin`, merge the base branch, run `ai-ddd roadmap --write --target .`, and run `ai-ddd roadmap --check --target . --base origin/<base>`. Commit regenerated `docs/roadmap.md` / `docs/roadmap.ja.md`. The `PR pre-review sync` GitHub Actions workflow is the final gate: it fetches the base, checks `roadmap --check --base`, fails on regeneration diffs, and runs `npm test` / `npm run verify:examples`.
+- **Pre-review sync**: Before opening a pull request, run `git fetch origin`, merge the base branch, run `ai-ddd roadmap --write --target .`, and run `ai-ddd roadmap --check --target . --base origin/<base>`. Commit regenerated `docs/roadmap.md` / `docs/roadmap.ja.md`. The `PR pre-review sync` GitHub Actions workflow is the final gate: it fetches the base, checks `roadmap --check --base`, fails on regeneration diffs, and runs `npm test -- --require-all` / `npm run verify:examples`.
 
 ---
 
