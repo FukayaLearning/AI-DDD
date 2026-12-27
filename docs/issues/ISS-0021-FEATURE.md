@@ -1,6 +1,6 @@
 ---
 id: ISS-0021-FEATURE
-status: review
+status: done
 category: QUAL
 agreed: 2026-12-02
 change: spec-leakage-check
