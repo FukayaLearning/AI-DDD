@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { VALID_DISTRIBUTIONS } from "./config.js";
 
 function defaultRunner(cmd, args) {
   return execFileSync(cmd, args, {
@@ -10,14 +11,30 @@ function defaultRunner(cmd, args) {
 }
 
 function readDistribution(targetDir) {
-  const cfgPath = path.join(path.resolve(targetDir), "ai-ddd.config.json");
-  if (!fs.existsSync(cfgPath)) return null;
-  try {
-    const parsed = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
-    return parsed?.distribution || parsed?.project?.distribution || null;
-  } catch {
-    return null;
+  const absDir = path.resolve(targetDir);
+  const cfgPath = path.join(absDir, "ai-ddd.config.json");
+  if (fs.existsSync(cfgPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+      const rawDist = parsed?.distribution ?? parsed?.project?.distribution;
+      if (rawDist !== undefined && rawDist !== null) {
+        return typeof rawDist === "string" ? rawDist.trim() : String(rawDist);
+      }
+    } catch {
+      // fall through to openspec/config.yaml
+    }
   }
+  const openSpecCfgPath = path.join(absDir, "openspec", "config.yaml");
+  if (fs.existsSync(openSpecCfgPath)) {
+    try {
+      const content = fs.readFileSync(openSpecCfgPath, "utf8");
+      const match = content.match(/^\s*Distribution:\s*(\S+)/m);
+      if (match) return match[1].trim();
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }
 
 function firstLine(text) {
@@ -30,7 +47,21 @@ export function inspectToolchains({
   requireAll = false,
   runner = defaultRunner,
 } = {}) {
+  if (
+    distribution !== undefined &&
+    distribution !== null &&
+    (typeof distribution !== "string" || !VALID_DISTRIBUTIONS.has(distribution))
+  ) {
+    throw new Error(
+      `Unsupported distribution '${distribution}'. Expected: docker, binary, library`
+    );
+  }
   const resolvedDist = distribution ?? readDistribution(targetDir);
+  if (resolvedDist !== null && !VALID_DISTRIBUTIONS.has(resolvedDist)) {
+    throw new Error(
+      `Unsupported distribution '${resolvedDist}'. Expected: docker, binary, library`
+    );
+  }
   const dockerRequired = resolvedDist === "docker";
 
   const specs = [
