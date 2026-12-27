@@ -1,7 +1,53 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { VALID_DISTRIBUTIONS } from "./config.js";
+
+const PLAYWRIGHT_CHROMIUM_SUBPATHS = [
+  "chrome-headless-shell-linux64/chrome-headless-shell",
+  "chrome-linux64/chrome",
+  "chrome-linux/chrome",
+  "chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+  "chrome-mac/Chromium.app/Contents/MacOS/Chromium",
+  "chrome-win/chrome.exe",
+];
+
+export function findPlaywrightChromium({
+  env = process.env,
+  homeDir = os.homedir(),
+  existsSync = fs.existsSync,
+  readdirSync = fs.readdirSync,
+} = {}) {
+  const explicit = env?.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  if (explicit && existsSync(explicit)) {
+    return explicit;
+  }
+  const candidates = [];
+  if (env?.PLAYWRIGHT_BROWSERS_PATH && env.PLAYWRIGHT_BROWSERS_PATH !== "0") {
+    candidates.push(env.PLAYWRIGHT_BROWSERS_PATH);
+  }
+  candidates.push(path.join(homeDir, ".cache", "ms-playwright"));
+  candidates.push(path.join(homeDir, "Library", "Caches", "ms-playwright"));
+  const cacheDirs = [...new Set(candidates)];
+
+  for (const cacheDir of cacheDirs) {
+    if (!existsSync(cacheDir)) continue;
+    let entries;
+    try {
+      entries = readdirSync(cacheDir).slice().sort().reverse();
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      for (const sub of PLAYWRIGHT_CHROMIUM_SUBPATHS) {
+        const candidatePath = path.join(cacheDir, entry, sub);
+        if (existsSync(candidatePath)) return candidatePath;
+      }
+    }
+  }
+  return null;
+}
 
 function defaultRunner(cmd, args) {
   return execFileSync(cmd, args, {
@@ -46,6 +92,8 @@ export function inspectToolchains({
   distribution = undefined,
   requireAll = false,
   runner = defaultRunner,
+  playwrightFinder = undefined,
+  env = process.env,
 } = {}) {
   if (
     distribution !== undefined &&
@@ -83,12 +131,6 @@ export function inspectToolchains({
       required: dockerRequired,
       probes: [["docker", ["--version"]]],
     },
-    {
-      id: "playwright",
-      name: "Playwright",
-      required: false,
-      probes: [["npx", ["--no-install", "playwright", "--version"]]],
-    },
   ];
 
   const tools = specs.map((spec) => {
@@ -117,6 +159,36 @@ export function inspectToolchains({
     };
   });
 
+  const chromiumExe = playwrightFinder ? playwrightFinder() : findPlaywrightChromium({ env });
+  if (chromiumExe) {
+    let version = chromiumExe;
+    try {
+      const detected = firstLine(runner(chromiumExe, ["--version"]));
+      if (detected) version = detected;
+    } catch {
+      // fall back to executable path when --version is unsupported
+    }
+    tools.push({
+      id: "playwright",
+      name: "Playwright (Chromium)",
+      required: true,
+      available: true,
+      command: chromiumExe,
+      version,
+    });
+  } else {
+    tools.push({
+      id: "playwright",
+      name: "Playwright (Chromium)",
+      required: true,
+      available: false,
+      command: "playwright-chromium",
+      version: null,
+      missingDetail:
+        "Playwright Chromium not found (set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH or run 'npx playwright install chromium')",
+    });
+  }
+
   const missingRequired = tools.filter((t) => t.required && !t.available);
   const missingOptional = tools.filter((t) => !t.required && !t.available);
   const ok = requireAll ? missingRequired.length === 0 : true;
@@ -138,7 +210,9 @@ export function formatDoctorReport(report) {
   for (const tool of report.tools) {
     const tag = tool.available ? "OK" : tool.required ? "MISSING" : "WARN";
     const req = tool.required ? "required" : "optional";
-    const detail = tool.available ? tool.version : `${tool.command} not found`;
+    const detail = tool.available
+      ? tool.version
+      : tool.missingDetail || `${tool.command} not found`;
     lines.push(`  [${tag}] ${tool.name} (${req}): ${detail}`);
   }
   return lines.join("\n");

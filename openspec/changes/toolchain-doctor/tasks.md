@@ -11,7 +11,7 @@
 
 ## 3. PR #43 Review Fixes
 - [x] 3.1 Persist and validate `distribution` in `src/config.js` and `src/installer.js`, and update `readDistribution()` in `src/doctor.js` with `openspec/config.yaml` fallback.
-- [ ] 3.2 Fix Playwright Chromium detection, required status, and missing-tool messaging in `src/doctor.js`, and validate `--dist` against `VALID_DISTS` in `src/cli.js`.
+- [x] 3.2 Fix Playwright Chromium detection, required status, and missing-tool messaging in `src/doctor.js`, and validate `--dist` against `VALID_DISTS` in `src/cli.js`.
 - [ ] 3.3 Update `.github/workflows/pr-check.yml` to run `npm test -- --require-all` and expand `tests/doctor.test.mjs` for distribution resolution, Playwright Chromium detection, and invalid `--dist` rejection.
 - [ ] 3.4 Document `ai-ddd doctor` and CI-equivalent local toolchain verification in `AGENTS.md`, `AGENTS.ja.md`, `CLAUDE.md`, `CLAUDE.ja.md`, `README.md`, and `README.ja.md`.
 - [ ] 3.5 [verify] Run unit tests, `ai-ddd doctor --require-all`, `roadmap --check`, `glossary --check`, `verify`, `evidence --check`, and `npm run verify:examples`, recording evidence under `evidence/3.5/`.

@@ -520,11 +520,23 @@ export async function runCli(argv) {
   }
 
   if (command === "doctor") {
-    const report = inspectToolchains({
-      targetDir: flags.target || ".",
-      distribution: flags.dist,
-      requireAll: Boolean(flags.requireAll),
-    });
+    if (flags.dist !== undefined && !VALID_DISTS.has(flags.dist)) {
+      console.error(
+        `Unsupported distribution '${flags.dist}'. Expected: docker, binary, library`
+      );
+      return 1;
+    }
+    let report;
+    try {
+      report = inspectToolchains({
+        targetDir: flags.target || ".",
+        distribution: flags.dist,
+        requireAll: Boolean(flags.requireAll),
+      });
+    } catch (err) {
+      console.error(`doctor failed: ${err.message}`);
+      return 1;
+    }
     if (flags.json) {
       console.log(JSON.stringify(report, null, 2));
     } else {
