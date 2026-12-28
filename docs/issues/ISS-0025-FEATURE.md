@@ -1,6 +1,6 @@
 ---
 id: ISS-0025-FEATURE
-status: review
+status: done
 category: QUAL
 agreed: 2026-12-03
 change: pr-scope-check

@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0025-FEATURE.md sha256=9a99ce45e76b8d014d405eb7504c0dcd12e7efa836b3b603881350ac365269d2 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0025-FEATURE.md sha256=54d57f0baa86861b417b39876835f36a187e37889e39fd0b409551557aa6dfb2 locale=ja -->
 
 # ISS-0025-FEATURE: PR のスコープとサイズを検査する
 
