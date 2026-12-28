@@ -12,4 +12,3 @@
 | ISS-0019-FEATURE | TOOL | Extend the pre-review CI gate with artifact completeness checks | 2026-12-02 | - | hold |
 | ISS-0020-FEATURE | QUAL | Verify evidence freshness and reproducibility, and generate index.md | 2026-12-02 | - | hold |
 | ISS-0025-FEATURE | QUAL | Check pull request scope and size | 2026-12-03 | - | ready |
-| ISS-0049-CHORE | DOC | Backfill and sync missing specs for merged archives (PR #40, #42, #43) | 2026-12-28 | backfill-missing-specs | review |
