@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=../../../../specs/pre-review-sync/spec.md sha256=fae7f0f2d95ae9cf1307ca1b99abf0a7a0cd684fc42326689f275ca39bc4daac locale=ja -->
+<!-- ai-ddd-translation: source=../../../../specs/pre-review-sync/spec.md sha256=e5496a42e02fac3c7e31bad7dc017f02ea4130627a87401e52bff38affcea701 locale=ja -->
 
 ## MODIFIED Requirements
 

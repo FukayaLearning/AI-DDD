@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: CI pre-review gate
-The repository MUST have a GitHub Actions workflow that, on pull requests (`opened`, `synchronize`, `reopened`, `labeled`, `unlabeled`, `edited`), fetches the base branch and runs `ai-ddd roadmap --check --base <ref>`, `ai-ddd pr-scope --target . --base origin/<base>` (with `review:exception` label and PR body check), roadmap regeneration and diff check, `npm test -- --require-all`, and `npm run verify:examples`. If the branch is behind, multiple changes lack an exception, generated artifacts are stale, or tests fail, the workflow MUST fail.
+The repository MUST run a GitHub Actions workflow on pull requests (`opened`, `synchronize`, `reopened`, `labeled`, `unlabeled`, `edited`) that fetches the base branch and checks `ai-ddd roadmap --check --base <ref>`, `ai-ddd pr-scope` (with `review:exception` and PR body), roadmap regeneration, `npm test -- --require-all`, and `npm run verify:examples`. The workflow MUST fail if behind, stale, failing tests, or multi-change without exception.
 
 #### Scenario: Stale roadmap fails the gate
 - **GIVEN** a PR branch modifies `docs/issues/` without regenerating `docs/roadmap.md`
