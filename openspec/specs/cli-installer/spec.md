@@ -6,7 +6,7 @@ Defines the Node.js CLI (`ai-ddd`) that initializes new or existing git reposito
 ## Requirements
 
 ### Requirement: Interactive and non-interactive project initialization
-The CLI SHALL provide an `ai-ddd init` command supporting interactive prompts and non-interactive flags (`--target`, `--name`, `--context`, `--context-code`, `--lang`, `--dist`, `--base-locale`, `--supported-locales`, legacy `--locale`, `--tools`, `--global-schema`, `--yes`) for `typescript`, `python`, `go`, or `rust`, distribution mode `docker`, `binary`, or `library`, a required base locale (default `en`), and zero or more optional supported locales.
+The CLI SHALL provide an `ai-ddd init` command supporting interactive prompts and non-interactive flags (`--target`, `--name`, `--context`, `--context-code`, `--lang`, `--dist`, `--base-locale`, `--supported-locales`, legacy `--locale`, `--tools`, `--global-schema`, `--yes`) for `typescript`, `python`, `go`, or `rust`, distribution mode `docker`, `binary`, or `library`, a required base locale (default `en`), and zero or more optional supported locales. `ai-ddd init` SHALL persist the validated `distribution` value (`docker`, `binary`, or `library`) in `ai-ddd.config.json`.
 
 #### Scenario: Non-interactive initialization creates runnable clean skeleton
 - **GIVEN** an empty or existing target directory
@@ -48,8 +48,13 @@ The CLI SHALL provide an `ai-ddd init` command supporting interactive prompts an
 - **WHEN** initialization prompts for project options
 - **THEN** the user is prompted for the required base locale (default `en`) and optional comma-separated supported locales (default empty); invalid BCP 47 tags, malformed CSV (such as empty entries), or supported locales colliding with the base locale print an error and re-prompt immediately until valid input is entered (`none` or empty input accepts no supported locales)
 
+#### Scenario: Distribution mode is persisted in project configuration
+- **GIVEN** `--dist docker`, `--dist binary`, or `--dist library` is passed to `ai-ddd init`
+- **WHEN** initialization completes
+- **THEN** `ai-ddd.config.json` records `distribution` with that value, and `loadProjectConfig` validates it against `docker`, `binary`, or `library`
+
 ### Requirement: Static architecture and coverage governance verification
-The CLI SHALL provide an `ai-ddd verify --target <dir>` command that exits non-zero if layer dependency violations, inline coverage-exclusion comments, conditional branches inside `infrastructure/drivers/`, or DDD model-integrity violations are detected. Model-integrity checks SHALL cover aggregate and value-object field encapsulation, the presence of a domain-event dispatch or explicit record-only declaration, and consistency between ubiquitous-language terms and domain identifiers.
+The CLI SHALL provide an `ai-ddd verify --target <dir>` command (accepting optional `--base <ref>`) that exits non-zero if layer dependency violations, inline coverage-exclusion comments, conditional branches inside `infrastructure/drivers/`, DDD model-integrity violations, or specification implementation-leakage findings (on `ddd-driven` projects when `specLeakage.enabled !== false`) are detected. Model-integrity checks SHALL cover aggregate and value-object field encapsulation, the presence of a domain-event dispatch or explicit record-only declaration, and consistency between ubiquitous-language terms and domain identifiers.
 
 #### Scenario: Layer boundary violation is rejected
 - **GIVEN** source code in `domain` importing from `application`, `infrastructure`, or `presentation` (or `application` importing `infrastructure`/`presentation`, or `presentation` importing `infrastructure`)
@@ -75,6 +80,11 @@ The CLI SHALL provide an `ai-ddd verify --target <dir>` command that exits non-z
 - **GIVEN** a term declared in `docs/domain/ubiquitous-language.md` that does not appear as a domain identifier in the source tree
 - **WHEN** `ai-ddd verify --target <dir>` runs
 - **THEN** the command fails with exit code 1 and reports the unmatched term
+
+#### Scenario: Implementation leakage in a changed spec fails verification
+- **GIVEN** a `ddd-driven` project with schema version 2 or higher and an active change delta spec containing `ERR_ORDER_INVALID`, `Repository`, or `PostgreSQL`
+- **WHEN** `ai-ddd verify --target <dir>` (or `ai-ddd verify --target <dir> --base <ref>`) runs
+- **THEN** the command fails with exit code 1 and reports `[Spec Leakage] <path>:<line> '<term>' (<rule>)`
 
 ### Requirement: Verification evidence completeness check
 The CLI SHALL provide `ai-ddd evidence --check [--change <name>] [--target <dir>] [--json]` that exits non-zero when a `[verify]` task in an active change lacks `README.md` or lacks either (`check.sh` and `result.txt`) or `review.md`. `README.md` SHALL contain `Task:`, `Commit:`, `Files:`, and `Result:` labels. The command SHALL ignore changes under `openspec/changes/archive/`.
@@ -182,3 +192,26 @@ The CLI SHALL provide `ai-ddd glossary --check [--target <dir>] [--json]`. It MU
 - **GIVEN** term IDs differ between the English and Japanese glossaries
 - **WHEN** `ai-ddd glossary --check --target <dir> --json` runs
 - **THEN** JSON with `ok: false` and a violations array is printed to stdout and exit code is 1
+
+### Requirement: Local verification toolchain inspection command
+The CLI SHALL provide `ai-ddd doctor [--target <dir>] [--dist <docker|binary|library>] [--require-all] [--json]` to probe `node`, `go`, `python`, `rust` (`cargo`), `docker`, and `playwright` headless Chromium. It MUST reject invalid `--dist` values or invalid config `distribution` values with exit code 1, warn and exit with code 0 by default, exit with code 1 under `--require-all` when any required toolchain is missing, and emit a structured JSON report when `--json` is passed.
+
+#### Scenario: Default doctor mode reports toolchains and exits zero
+- **GIVEN** a target repository on a machine that may lack one or more required toolchains
+- **WHEN** `ai-ddd doctor --target <dir>` runs without `--require-all`
+- **THEN** it prints the status of each probed toolchain (`OK`, `MISSING`, or `WARN`) and exits with code 0
+
+#### Scenario: Require-all mode fails when a required toolchain is missing
+- **GIVEN** at least one required toolchain (such as `go` or Playwright Chromium, or `docker` when distribution is `docker`) is absent
+- **WHEN** `ai-ddd doctor --target <dir> --require-all` runs
+- **THEN** it exits with code 1 and reports the missing required toolchain
+
+#### Scenario: Invalid distribution flag is rejected
+- **GIVEN** `--dist invalid` or `--dist Docker` is passed to `ai-ddd doctor`
+- **WHEN** the command executes
+- **THEN** it prints an unsupported distribution error and exits with code 1
+
+#### Scenario: JSON output emits structured toolchain report
+- **GIVEN** `ai-ddd doctor --target <dir> --json` is executed
+- **WHEN** probing finishes
+- **THEN** stdout contains JSON with `ok`, `requireAll`, `distribution`, `tools`, `missingRequired`, and `missingOptional`
