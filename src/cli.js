@@ -563,8 +563,8 @@ export async function runCli(argv) {
       const report = analyzePrScope({
         targetDir: flags.target || ".",
         base: flags.base || "origin/master",
-        maxFiles: flags["max-files"] !== undefined ? Number(flags["max-files"]) : DEFAULT_MAX_FILES,
-        maxLines: flags["max-lines"] !== undefined ? Number(flags["max-lines"]) : DEFAULT_MAX_LINES,
+        maxFiles: flags["max-files"] !== undefined ? flags["max-files"] : DEFAULT_MAX_FILES,
+        maxLines: flags["max-lines"] !== undefined ? flags["max-lines"] : DEFAULT_MAX_LINES,
         allowMultiple: Boolean(flags.allowMultiple),
         exceptionReason: flags["exception-reason"] || "",
       });

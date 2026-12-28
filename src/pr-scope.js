@@ -4,36 +4,103 @@ import path from "node:path";
 export const DEFAULT_MAX_FILES = 50;
 export const DEFAULT_MAX_LINES = 2000;
 
+export function validateThreshold(value, name) {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (/^\d+$/.test(trimmed)) {
+      const parsed = Number(trimmed);
+      if (Number.isSafeInteger(parsed)) return parsed;
+    }
+    throw new Error(`Invalid ${name} '${value}': expected a non-negative integer`);
+  }
+  if (typeof value === "number") {
+    if (Number.isSafeInteger(value) && value >= 0) return value;
+    throw new Error(`Invalid ${name} '${value}': expected a non-negative integer`);
+  }
+  throw new Error(`Invalid ${name} '${value}': expected a non-negative integer`);
+}
+
+function expandGitRenamePath(filePath) {
+  const braceMatch = /^(.*)\{([^{}]*)\s+=>\s+([^{}]*)\}(.*)$/.exec(filePath);
+  if (braceMatch) {
+    const [, prefix, oldMid, newMid, suffix] = braceMatch;
+    const oldPath = `${prefix}${oldMid}${suffix}`.replace(/\/{2,}/g, "/").replace(/^\//, "");
+    const newPath = `${prefix}${newMid}${suffix}`.replace(/\/{2,}/g, "/").replace(/^\//, "");
+    return [oldPath, newPath].filter(Boolean);
+  }
+  const arrowIdx = filePath.indexOf(" => ");
+  if (arrowIdx !== -1) {
+    const oldPath = filePath.slice(0, arrowIdx);
+    const newPath = filePath.slice(arrowIdx + 4);
+    return [oldPath, newPath].filter(Boolean);
+  }
+  return [filePath];
+}
+
 export function extractChangesFromPaths(paths) {
-  const seen = new Set();
+  const active = new Set();
+  const archived = new Set();
   for (const raw of paths) {
     const norm = String(raw || "").replace(/\\/g, "/");
     const activeMatch = /^openspec\/changes\/([^/]+)\//.exec(norm);
     if (activeMatch && activeMatch[1] !== "archive") {
-      seen.add(activeMatch[1]);
+      active.add(activeMatch[1]);
       continue;
     }
     const archiveMatch = /^openspec\/changes\/archive\/([^/]+)\//.exec(norm);
     if (archiveMatch) {
-      seen.add(`archive/${archiveMatch[1]}`);
+      archived.add(`archive/${archiveMatch[1]}`);
     }
   }
-  return [...seen].sort();
+  const archivedBaseNames = new Set(
+    [...archived].map((entry) =>
+      entry.slice("archive/".length).replace(/^\d{4}-\d{2}-\d{2}-/, "")
+    )
+  );
+  const remainingActive = [...active].filter((name) => !archivedBaseNames.has(name));
+  return [...remainingActive, ...archived].sort();
 }
 
 export function parseNumstat(output) {
+  const text = String(output || "");
   let files = 0;
   let addedLines = 0;
   let deletedLines = 0;
   const paths = [];
-  for (const line of String(output || "").split(/\r?\n/)) {
+
+  if (text.includes("\0")) {
+    const tokens = text.split("\0");
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i];
+      if (!token) continue;
+      const parts = token.split("\t");
+      if (parts.length < 3) continue;
+      const [addRaw, delRaw, ...rest] = parts;
+      const tail = rest.join("\t");
+      files += 1;
+      if (/^\d+$/.test(addRaw)) addedLines += Number(addRaw);
+      if (/^\d+$/.test(delRaw)) deletedLines += Number(delRaw);
+      if (parts.length === 3 && tail === "") {
+        const oldPath = tokens[i + 1] || "";
+        const newPath = tokens[i + 2] || "";
+        i += 2;
+        if (oldPath) paths.push(oldPath);
+        if (newPath) paths.push(newPath);
+      } else {
+        paths.push(tail);
+      }
+    }
+    return { files, addedLines, deletedLines, totalLines: addedLines + deletedLines, paths };
+  }
+
+  for (const line of text.split(/\r?\n/)) {
     if (!line.trim()) continue;
     const parts = line.split("\t");
     if (parts.length < 3) continue;
     const [addRaw, delRaw, ...rest] = parts;
     const filePath = rest.join("\t");
     files += 1;
-    paths.push(filePath);
+    paths.push(...expandGitRenamePath(filePath));
     if (/^\d+$/.test(addRaw)) addedLines += Number(addRaw);
     if (/^\d+$/.test(delRaw)) deletedLines += Number(delRaw);
   }
@@ -50,6 +117,8 @@ export function evaluatePrScope({
   allowMultiple = false,
   exceptionReason = "",
 } = {}) {
+  const resolvedMaxFiles = validateThreshold(maxFiles, "maxFiles");
+  const resolvedMaxLines = validateThreshold(maxLines, "maxLines");
   const totalLines = addedLines + deletedLines;
   const errors = [];
   const warnings = [];
@@ -67,14 +136,14 @@ export function evaluatePrScope({
     }
   }
 
-  if (files > maxFiles) {
+  if (files > resolvedMaxFiles) {
     warnings.push(
-      `[PR Size Warning] Changed file count ${files} exceeds threshold ${maxFiles}`
+      `[PR Size Warning] Changed file count ${files} exceeds threshold ${resolvedMaxFiles}`
     );
   }
-  if (totalLines > maxLines) {
+  if (totalLines > resolvedMaxLines) {
     warnings.push(
-      `[PR Size Warning] Changed line count ${totalLines} exceeds threshold ${maxLines}`
+      `[PR Size Warning] Changed line count ${totalLines} exceeds threshold ${resolvedMaxLines}`
     );
   }
 
@@ -84,8 +153,8 @@ export function evaluatePrScope({
     addedLines,
     deletedLines,
     totalLines,
-    maxFiles,
-    maxLines,
+    maxFiles: resolvedMaxFiles,
+    maxLines: resolvedMaxLines,
     changes,
     errors,
     warnings,
@@ -100,8 +169,10 @@ export function analyzePrScope({
   allowMultiple = false,
   exceptionReason = "",
 } = {}) {
+  const resolvedMaxFiles = validateThreshold(maxFiles, "maxFiles");
+  const resolvedMaxLines = validateThreshold(maxLines, "maxLines");
   const root = path.resolve(targetDir);
-  const output = execFileSync("git", ["-C", root, "diff", "--numstat", `${base}...HEAD`], {
+  const output = execFileSync("git", ["-C", root, "diff", "--numstat", "-z", `${base}...HEAD`], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -112,8 +183,8 @@ export function analyzePrScope({
     addedLines: stats.addedLines,
     deletedLines: stats.deletedLines,
     changes,
-    maxFiles,
-    maxLines,
+    maxFiles: resolvedMaxFiles,
+    maxLines: resolvedMaxLines,
     allowMultiple,
     exceptionReason,
   });

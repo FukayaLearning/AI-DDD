@@ -10,7 +10,7 @@
 - [x] 2.1 [verify] Add `i18n/ja/` translations, mark `ISS-0025-FEATURE` as `review`, run `roadmap --check`, `glossary --check`, `verify`, and `evidence --check`, recording evidence under `evidence/2.1/`.
 
 ## 3. PR #44 Review Fixes
-- [ ] 3.1 Fix `git diff --numstat -z` rename/non-ASCII parsing, single-change archive normalization, and threshold validation in `src/pr-scope.js` and `src/cli.js`.
+- [x] 3.1 Fix `git diff --numstat -z` rename/non-ASCII parsing, single-change archive normalization, and threshold validation in `src/pr-scope.js` and `src/cli.js`.
 - [ ] 3.2 Add PR body exception-reason parsing (`extractExceptionReasonFromPrBody`, `--pr-body-file`) and wire `ai-ddd pr-scope` with `review:exception` label + PR body check into `.github/workflows/pr-check.yml`.
 - [ ] 3.3 Expand `tests/pr-scope.test.mjs` with temporary Git repo `analyzePrScope()` tests (renames, archive move, non-ASCII paths), threshold validation tests, PR body exception-reason parsing tests, and CLI tests.
 - [ ] 3.4 Document `1 PR = 1 change`, `ai-ddd pr-scope`, and the `review:exception` procedure in `AGENTS.md`, `AGENTS.ja.md`, `CLAUDE.md`, `CLAUDE.ja.md`, `.github/pull_request_template.md`, `README.md`, and `README.ja.md`.
