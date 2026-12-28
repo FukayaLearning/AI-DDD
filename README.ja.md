@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=README.md sha256=3ee4e41f1f8c280469cce590370b801645b00e27c84b98dbb32614c08842b3e2 locale=ja -->
+<!-- ai-ddd-translation: source=README.md sha256=d5612830078b3c90865f123157376c51594db70ad9362e5e3dc4ea11ad4aecf1 locale=ja -->
 
 # AI-DDD — OpenSpec × DDD プラットフォーム
 
@@ -35,7 +35,7 @@
 
 - `schemas/ddd-driven/`: カスタム OpenSpec スキーマ（v4）とアーティファクトテンプレート（`proposal.md`, `spec.md`, `design.md`, `test-plan.md`, `tasks.md`）
 - `skills/ddd-workflow/SKILL.md`: Antigravity / Claude Code / Hermes Agent / GitHub Copilot へ配布される AI エージェントスキル
-- `bin/ai-ddd.js`, `src/`: 依存ゼロの Node.js CLI（`init`, `verify`, `trace`, `doctor`, `i18n stamp`, `install-schema`）および 4 言語 × 3 配布形態（`docker`, `binary`, `library`）のスケルトン生成器
+- `bin/ai-ddd.js`, `src/`: 依存ゼロの Node.js CLI（`init`, `verify`, `trace`, `doctor`, `pr-scope`, `i18n stamp`, `install-schema`）および 4 言語 × 3 配布形態（`docker`, `binary`, `library`）のスケルトン生成器
 - `examples/{typescript,python,go,rust}/`: アーカイブ済み OpenSpec 仕様、ドメイン文書、4 層ソース、単体/ブラウザテスト、統合テストを含む Ordering Bounded Context のリファレンス実装
 - `docs/concept.md` / `docs/concept.ja.md`: AI-DDD のコンセプト（Why）。ワークフローとガバナンス選択の設計根拠を説明
 - `docs/glossary.md` / `docs/glossary.ja.md`: プラットフォームのメタ用語集（英語基調＋日本語版）。USDM、要求/課題/要件定義/設計の各層、DDD 用語、ツール/エージェントを網羅し、`ai-ddd glossary --check` で検証
@@ -70,6 +70,9 @@ node bin/ai-ddd.js glossary --check --target /path/to/my-context
 
 # ローカル検証ツールチェーンとバージョンを確認（必要に応じて --dist docker / --require-all を指定）
 node bin/ai-ddd.js doctor --target /path/to/my-context
+
+# PR スコープ（1 PR = 1 変更）とサイズ閾値（50 files / 2000 lines）を検証
+node bin/ai-ddd.js pr-scope --target /path/to/my-context --base origin/master
 ```
 
 `init` のサポートフラグ:
@@ -93,16 +96,25 @@ node bin/ai-ddd.js doctor --target /path/to/my-context
 
 ### レビュー前同期
 
-プルリクエストを作成する前に、ベースブランチを同期して生成ロードマップを再生成します:
+プルリクエストを作成する前に、ベースブランチを同期して生成ロードマップを再生成し、PR スコープを検査します:
 
 ```bash
 git fetch origin
 git merge origin/master   # または PR のベースブランチ
 node bin/ai-ddd.js roadmap --write --target .
 node bin/ai-ddd.js roadmap --check --target . --base origin/master
+node bin/ai-ddd.js pr-scope --target . --base origin/master
 ```
 
-再生成された `docs/roadmap.md` / `docs/roadmap.ja.md` の差分をコミットしてください。`PR pre-review sync` GitHub Actions ワークフローが同じ検査を最終ゲートとして強制します（ベース取得、`roadmap --check --base`、再生成差分での失敗、`npm test -- --require-all` および `npm run verify:examples` の実行）。
+再生成された `docs/roadmap.md` / `docs/roadmap.ja.md` の差分をコミットしてください。`PR pre-review sync` GitHub Actions ワークフローが同じ検査を最終ゲートとして強制します（ベース取得、`roadmap --check --base`、`review:exception` ラベル＋PR 本文連携の `ai-ddd pr-scope`、再生成差分での失敗、`npm test -- --require-all` および `npm run verify:examples` の実行）。
+
+### PR スコープ・サイズ検査
+
+各 PR が変更してよい OpenSpec 変更は最大 1 件（`openspec/changes/<name>/` または `openspec/changes/archive/<name>/`）とし、ローカルの `git diff --numstat -z` で検査します。
+
+- 2 件以上の変更に触れる PR は、`review:exception` ラベルが付与され、かつ PR 本文の `## Exception Reason`（または `## 例外理由` / `Exception-Reason: ...`）に非プレースホルダーの理由が記載されていない限り `[Multiple Changes]` で失敗します。
+- 変更ファイル数が `50` または追加・削除行数の合計が `2000` を超えた場合は `[PR Size Warning]` を出力します。
+- ローカルでは `--max-files <n>` / `--max-lines <n>`（非負整数）で閾値を指定でき、`--allow-multiple` と `--pr-body-file <file>` で CI の例外フローを確認できます。
 
 ### CI と同じツールチェーンでのローカル検証
 
@@ -117,6 +129,9 @@ node bin/ai-ddd.js roadmap --check --target . --base origin/master
 ```bash
 # ローカルのツールチェーンとバージョンを確認（必要に応じて --dist docker / --require-all を指定）
 node bin/ai-ddd.js doctor
+
+# PR スコープ（1 PR = 1 変更）とサイズ閾値を検証
+node bin/ai-ddd.js pr-scope --target . --base origin/master
 
 # CLI・スケルトンテストおよび全リファレンス実装のテストスイートを実行（欠落時は警告）
 npm test

@@ -54,6 +54,10 @@ execFileSync(process.execPath, [path.join(ROOT, "tests", "doctor.test.mjs")], {
   cwd: ROOT,
   stdio: "inherit",
 });
+execFileSync(process.execPath, [path.join(ROOT, "tests", "pr-scope.test.mjs")], {
+  cwd: ROOT,
+  stdio: "inherit",
+});
 
 const examplesDir = path.join(ROOT, "examples");
 if (fs.existsSync(examplesDir)) {
