@@ -12,3 +12,4 @@
 | ISS-0019-FEATURE | TOOL | レビュー前 CI ゲートに成果物完全性検査を追加する | 2026-12-02 | - | hold |
 | ISS-0020-FEATURE | QUAL | evidence の鮮度・再現性を検査し、index.md を生成する | 2026-12-02 | - | hold |
 | ISS-0025-FEATURE | QUAL | PR のスコープとサイズを検査する | 2026-12-03 | - | ready |
+| ISS-0049-CHORE | DOC | 直近マージ済みアーカイブ（PR | 2026-12-28 | backfill-missing-specs | proposed |
