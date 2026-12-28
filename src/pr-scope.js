@@ -161,6 +161,44 @@ export function evaluatePrScope({
   };
 }
 
+const EXCEPTION_PLACEHOLDER_RE = /^(?:none|n\/a|na|-+|tbd|なし|該当なし|特になし)$/i;
+
+function isPlaceholderReason(text) {
+  const trimmed = String(text || "").trim();
+  return trimmed === "" || EXCEPTION_PLACEHOLDER_RE.test(trimmed);
+}
+
+export function extractExceptionReasonFromPrBody(body) {
+  const cleaned = String(body || "").replace(/<!--[\s\S]*?-->/g, "");
+  const lines = cleaned.split(/\r?\n/);
+  const headingRe = /^#{2,3}\s+(?:Exception\s+Reason|Multiple\s+Changes\s+Exception|例外理由)\s*$/i;
+  const start = lines.findIndex((line) => headingRe.test(line.trim()));
+
+  if (start !== -1) {
+    const collected = [];
+    for (let i = start + 1; i < lines.length; i++) {
+      const line = lines[i];
+      if (/^#{1,6}\s+/.test(line.trim())) break;
+      const stripped = line.trim().replace(/^[-*]\s+/, "").trim();
+      if (!stripped || isPlaceholderReason(stripped)) continue;
+      collected.push(stripped);
+    }
+    const sectionReason = collected.join(" ").trim();
+    if (!isPlaceholderReason(sectionReason)) {
+      return sectionReason;
+    }
+  }
+
+  const inlineMatch = /^(?:[-*]\s+)?(?:Exception-Reason|review:exception\s+reason|例外理由)\s*[:：]\s*(.+)$/im.exec(
+    cleaned
+  );
+  if (inlineMatch && !isPlaceholderReason(inlineMatch[1])) {
+    return inlineMatch[1].trim();
+  }
+
+  return "";
+}
+
 export function analyzePrScope({
   targetDir = ".",
   base = "origin/master",

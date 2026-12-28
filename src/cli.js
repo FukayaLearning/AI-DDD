@@ -17,7 +17,12 @@ import { checkRoadmap, loadIssueFiles, writeRoadmap } from "./roadmap.js";
 import { closeMergedPr } from "./post-merge.js";
 import { verifyGlossary } from "./glossary.js";
 import { formatDoctorReport, inspectToolchains } from "./doctor.js";
-import { analyzePrScope, DEFAULT_MAX_FILES, DEFAULT_MAX_LINES } from "./pr-scope.js";
+import {
+  analyzePrScope,
+  DEFAULT_MAX_FILES,
+  DEFAULT_MAX_LINES,
+  extractExceptionReasonFromPrBody,
+} from "./pr-scope.js";
 
 const VALID_LANGS = new Set(["typescript", "python", "go", "rust"]);
 const VALID_DISTS = new Set(["docker", "binary", "library"]);
@@ -98,6 +103,7 @@ Options for 'pr-scope':
   --max-lines <n>           Warning threshold for total changed lines (default: ${DEFAULT_MAX_LINES})
   --allow-multiple          Allow multiple changes when --exception-reason is also supplied
   --exception-reason <text> Documented reason for a review:exception multi-change PR
+  --pr-body-file <file>     Read exception reason from a PR body markdown file
   --json                    Print JSON output
 
 Options for 'install-schema':
@@ -560,13 +566,18 @@ export async function runCli(argv) {
 
   if (command === "pr-scope") {
     try {
+      let exceptionReason = flags["exception-reason"] || "";
+      if (String(exceptionReason).trim() === "" && flags["pr-body-file"] !== undefined) {
+        const prBody = fs.readFileSync(flags["pr-body-file"], "utf8");
+        exceptionReason = extractExceptionReasonFromPrBody(prBody);
+      }
       const report = analyzePrScope({
         targetDir: flags.target || ".",
         base: flags.base || "origin/master",
         maxFiles: flags["max-files"] !== undefined ? flags["max-files"] : DEFAULT_MAX_FILES,
         maxLines: flags["max-lines"] !== undefined ? flags["max-lines"] : DEFAULT_MAX_LINES,
         allowMultiple: Boolean(flags.allowMultiple),
-        exceptionReason: flags["exception-reason"] || "",
+        exceptionReason,
       });
       if (flags.json) {
         console.log(JSON.stringify(report, null, 2));

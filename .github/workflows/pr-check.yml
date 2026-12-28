@@ -2,7 +2,7 @@ name: PR pre-review sync
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, labeled, unlabeled, edited]
 
 jobs:
   pre-review-sync:
@@ -26,6 +26,18 @@ jobs:
 
       - name: Check base sync and roadmap freshness
         run: node bin/ai-ddd.js roadmap --check --target . --base "origin/${{ github.base_ref }}"
+
+      - name: Check PR scope and size thresholds
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HAS_REVIEW_EXCEPTION: ${{ contains(github.event.pull_request.labels.*.name, 'review:exception') }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          if [ "$HAS_REVIEW_EXCEPTION" = "true" ]; then
+            node bin/ai-ddd.js pr-scope --target . --base "origin/${{ github.base_ref }}" --allow-multiple --pr-body-file "$RUNNER_TEMP/pr-body.md"
+          else
+            node bin/ai-ddd.js pr-scope --target . --base "origin/${{ github.base_ref }}" --pr-body-file "$RUNNER_TEMP/pr-body.md"
+          fi
 
       - name: Check glossary reference integrity
         run: node bin/ai-ddd.js glossary --check --target .
