@@ -1,0 +1,45 @@
+npm notice run ai-ddd@0.1.0 npx
+npm notice run 'openspec' validate pr-scope-check --type change --strict
+Change 'pr-scope-check' is valid
+npm notice run ai-ddd@0.1.0 npx
+npm notice run 'openspec' validate pr-scope-check --type spec --strict
+Specification 'pr-scope-check' is valid
+npm notice run ai-ddd@0.1.0 npx
+npm notice run 'openspec' validate pre-review-sync --type spec --strict
+Specification 'pre-review-sync' is valid
+npm notice run ai-ddd@0.1.0 npx
+npm notice run 'openspec' validate --specs
+✓ spec/change-evidence
+✓ spec/cli-installer
+✓ spec/ddd-schema
+  ⚠ [WARNING] requirements[0]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[4]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[6]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[7]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+✓ spec/issue-roadmap
+  ⚠ [WARNING] requirements[1]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[3]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+✓ spec/localization
+  ⚠ [WARNING] requirements[1]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[5]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+✓ spec/post-merge-close
+  ⚠ [WARNING] requirements[0]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[1]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[2]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+✓ spec/pr-scope-check
+✓ spec/pre-review-sync
+✓ spec/project-glossary
+✓ spec/reference-examples
+  ⚠ [WARNING] requirements[3]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[5]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+✓ spec/source-structure
+  ⚠ [WARNING] requirements[0]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+✓ spec/test-specification
+✓ spec/traceability
+Totals: 13 passed, 0 failed (13 items)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (0 source files, 0 driver files checked)
+PASS: PR scope check succeeded (1 change(s), 39 file(s), 1379 line(s))
+PASS: Roadmap verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (23 issues, 1 proposals)
+PASS: Glossary verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (41 English terms, 41 Japanese terms)
+PASS: Evidence verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (1 active changes, 4/4 [verify] tasks verified)
+EXIT_CODE=0

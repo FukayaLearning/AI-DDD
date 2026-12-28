@@ -19,4 +19,4 @@
 ## 4. Spec Delta & Sync
 - [x] 4.1 Create delta specs under `openspec/changes/pr-scope-check/specs/{pr-scope-check,pre-review-sync}/spec.md` and their `i18n/ja/` translations.
 - [x] 4.2 Sync delta specs into `openspec/specs/{pr-scope-check,pre-review-sync}/spec.md` (and `spec.ja.md`) via `openspec-sync-specs`.
-- [ ] 4.3 [verify] Validate delta and main specs with `openspec validate` and run `ai-ddd verify`, `ai-ddd pr-scope --base origin/master`, `ai-ddd roadmap --check --base origin/master`, `ai-ddd glossary --check`, and `ai-ddd evidence --check`, recording evidence under `evidence/4.3/`.
+- [x] 4.3 [verify] Validate delta and main specs with `openspec validate` and run `ai-ddd verify`, `ai-ddd pr-scope --base origin/master`, `ai-ddd roadmap --check --base origin/master`, `ai-ddd glossary --check`, and `ai-ddd evidence --check`, recording evidence under `evidence/4.3/`.
