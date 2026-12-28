@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0024-CHORE.md sha256=cc2405474a5885a06c952d725a55767b22f24fde16bf5dca41068846ddd39412 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0024-CHORE.md sha256=8fd213da80bf718f757262b3ef195ebb0c49e0fa925d1f6ea9e341735f2d9c0a locale=ja -->
 
 # ISS-0024-CHORE: ローカル検証のツールチェーン差を検出する
 
