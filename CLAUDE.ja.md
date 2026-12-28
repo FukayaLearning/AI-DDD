@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=CLAUDE.md sha256=52013be9063f74ef6a8df402031c1fae4c8fa64dc339698265c8c65e3b8d6f9c locale=ja -->
+<!-- ai-ddd-translation: source=CLAUDE.md sha256=0d05d335889fbb803fe816678d4ace289b35b4bf399893fd3e89d960c7ea8abf locale=ja -->
 
 # AGENTS.md — AI-DDD リポジトリ指示
 
@@ -62,7 +62,8 @@
 - **生成ロードマップ**: `docs/roadmap.md`（英語基調）と `docs/roadmap.ja.md` は `ai-ddd roadmap --write` によって `docs/issues/` から生成される。手編集してはならない。競合は再生成で解消する。`done` と `rejected` の課題は省略される。
 - **検証**: `ai-ddd roadmap --check` は ID 形式、一意性、front-matter 値域、`change` の存在、proposal の `Issue:` 行、衝突、およびロードマップの鮮度を検証する。`docs/issues/` を持たないプロジェクトはスキップされる。
 - **トレーサビリティ**: ロードマップ管理プロジェクトの proposal は `# Proposal` の直後に `Issue: ISS-<NNNN>-<TYPE>` を配置する。1 課題は 1 要求・1 変更に対応し、1 要求は複数の `REQ-` ID を持ってよい。
-- **レビュー前同期**: プルリクエストを作成する前に、`git fetch origin`、ベースブランチのマージ、`ai-ddd roadmap --write --target .`、`ai-ddd roadmap --check --target . --base origin/<base>` を実行し、再生成した `docs/roadmap.md` / `docs/roadmap.ja.md` をコミットする。`PR pre-review sync` GitHub Actions ワークフローが最終ゲートである（ベース取得、`roadmap --check --base`、再生成差分での失敗、`npm test -- --require-all` / `npm run verify:examples`）。
+- **PR スコープとサイズ（`1 PR = 1 変更`）**: 各 PR が変更してよい OpenSpec 変更は最大 1 件（`openspec/changes/<name>/` または `openspec/changes/archive/<name>/`）とする。ローカルでは `node bin/ai-ddd.js pr-scope --target . --base origin/<base>`（`git diff --numstat -z`）で検査する。2 件以上の変更に触れる PR は、`review:exception` ラベルと PR 本文の例外理由（`## Exception Reason` / `## 例外理由` セクションまたは `Exception-Reason: ...` 行）の双方がない限り失敗し、変更ファイル数が `50` または追加・削除行数の合計が `2000` を超えると `[PR Size Warning]` を出力する。
+- **レビュー前同期**: プルリクエストを作成する前に、`git fetch origin`、ベースブランチのマージ、`ai-ddd roadmap --write --target .`、`ai-ddd roadmap --check --target . --base origin/<base>`、`ai-ddd pr-scope --target . --base origin/<base>` を実行し、再生成した `docs/roadmap.md` / `docs/roadmap.ja.md` をコミットする。`PR pre-review sync` GitHub Actions ワークフローが最終ゲートである（ベース取得、`roadmap --check --base`、`review:exception` ラベル＋PR 本文連携の `ai-ddd pr-scope`、再生成差分での失敗、`npm test -- --require-all` / `npm run verify:examples`）。
 
 ---
 

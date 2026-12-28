@@ -33,7 +33,7 @@ For the design rationale behind these choices, see [`docs/concept.md`](docs/conc
 
 - `schemas/ddd-driven/`: Custom OpenSpec schema (v4) and artifact templates (`proposal.md`, `spec.md`, `design.md`, `test-plan.md`, `tasks.md`)
 - `skills/ddd-workflow/SKILL.md`: AI agent workflow skill deployed to Antigravity, Claude Code, Hermes Agent, and GitHub Copilot
-- `bin/ai-ddd.js`, `src/`: Zero-dependency Node.js CLI (`init`, `verify`, `trace`, `doctor`, `i18n stamp`, `install-schema`) and clean 4-language × 3-distribution (`docker`, `binary`, `library`) skeleton generators
+- `bin/ai-ddd.js`, `src/`: Zero-dependency Node.js CLI (`init`, `verify`, `trace`, `doctor`, `pr-scope`, `i18n stamp`, `install-schema`) and clean 4-language × 3-distribution (`docker`, `binary`, `library`) skeleton generators
 - `examples/{typescript,python,go,rust}/`: Full Ordering Bounded Context reference implementations with archived OpenSpec specs, domain docs, 4-layer source, unit/browser tests, and integration tests
 - `docs/concept.md` / `docs/concept.ja.md`: The AI-DDD concept (Why), explaining the design rationale behind the workflow and governance choices
 - `docs/glossary.md` / `docs/glossary.ja.md`: Platform meta vocabulary (English base + Japanese sibling) covering USDM, the request/issue/requirement-specification/design layers, DDD terms, and tools/agents; checked by `ai-ddd glossary --check`
@@ -68,6 +68,9 @@ node bin/ai-ddd.js glossary --check --target /path/to/my-context
 
 # Inspect local verification toolchains and versions (add --dist docker / --require-all as needed)
 node bin/ai-ddd.js doctor --target /path/to/my-context
+
+# Verify PR scope (1 PR = 1 change) and size thresholds (50 files / 2000 lines)
+node bin/ai-ddd.js pr-scope --target /path/to/my-context --base origin/master
 ```
 
 Supported flags for `init`:
@@ -91,16 +94,25 @@ Platform-specific terms are defined in [`docs/glossary.md`](docs/glossary.md) (E
 
 ### Pre-review sync
 
-Before opening a pull request, sync the base branch and regenerate the generated roadmap:
+Before opening a pull request, sync the base branch, regenerate the generated roadmap, and check PR scope:
 
 ```bash
 git fetch origin
 git merge origin/master   # or the PR base branch
 node bin/ai-ddd.js roadmap --write --target .
 node bin/ai-ddd.js roadmap --check --target . --base origin/master
+node bin/ai-ddd.js pr-scope --target . --base origin/master
 ```
 
-Commit any regenerated `docs/roadmap.md` / `docs/roadmap.ja.md` changes. The `PR pre-review sync` GitHub Actions workflow enforces the same checks: it fetches the base branch, runs `roadmap --check --base`, fails when regeneration produces a diff, and runs `npm test -- --require-all` and `npm run verify:examples`.
+Commit any regenerated `docs/roadmap.md` / `docs/roadmap.ja.md` changes. The `PR pre-review sync` GitHub Actions workflow enforces the same checks: it fetches the base branch, runs `roadmap --check --base`, runs `ai-ddd pr-scope` (with `review:exception` label and PR body check), fails when regeneration produces a diff, and runs `npm test -- --require-all` and `npm run verify:examples`.
+
+### PR scope and size check
+
+Each PR must modify at most 1 OpenSpec change (`openspec/changes/<name>/` or `openspec/changes/archive/<name>/`), checked locally via `git diff --numstat -z`:
+
+- PRs touching 2 or more changes fail with `[Multiple Changes]` unless **both** the `review:exception` label is applied **and** a non-placeholder rationale is recorded under `## Exception Reason` (or `Exception-Reason: ...`) in the PR body.
+- PRs exceeding `50` changed files or `2000` total changed lines emit `[PR Size Warning]`.
+- Customize thresholds locally with `--max-files <n>` / `--max-lines <n>` (non-negative integers), or pass `--pr-body-file <file>` with `--allow-multiple` to test the CI exception flow.
 
 ### Local toolchain parity with CI
 
@@ -115,6 +127,9 @@ To avoid local passes failing later in CI, check prerequisite tools (`node`, `go
 ```bash
 # Inspect local toolchains and versions (add --dist docker / --require-all as needed)
 node bin/ai-ddd.js doctor
+
+# Verify PR scope (1 PR = 1 change) and size thresholds
+node bin/ai-ddd.js pr-scope --target . --base origin/master
 
 # Run CLI + skeleton tests and all reference example suites (warns on missing toolchains)
 npm test
