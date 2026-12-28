@@ -1,12 +1,12 @@
 ---
 id: ISS-0049-CHORE
-status: proposed
+status: review
 category: DOC
 agreed: 2026-12-28
 change: backfill-missing-specs
 source: https://github.com/FukayaLearning/AI-DDD/issues/49
-title: Backfill and sync missing specs for merged archives (PR #40, #42, #43)
-title_ja: 直近マージ済みアーカイブ（PR #40/#42/#43）の欠落仕様を補完・同期する
+title: "Backfill and sync missing specs for merged archives (PR #40, #42, #43)"
+title_ja: "直近マージ済みアーカイブ（PR #40/#42/#43）の欠落仕様を補完・同期する"
 ---
 
 # ISS-0049-CHORE: Backfill and sync missing specs for merged archives (PR #40, #42, #43)
