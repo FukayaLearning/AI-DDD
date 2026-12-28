@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=README.md sha256=104c0bf93de515a94f0dc99bd957d52b21a5ea3c8f42528c4fbaaab92f622875 locale=ja -->
+<!-- ai-ddd-translation: source=README.md sha256=3ee4e41f1f8c280469cce590370b801645b00e27c84b98dbb32614c08842b3e2 locale=ja -->
 
 # AI-DDD — OpenSpec × DDD プラットフォーム
 
@@ -35,7 +35,7 @@
 
 - `schemas/ddd-driven/`: カスタム OpenSpec スキーマ（v4）とアーティファクトテンプレート（`proposal.md`, `spec.md`, `design.md`, `test-plan.md`, `tasks.md`）
 - `skills/ddd-workflow/SKILL.md`: Antigravity / Claude Code / Hermes Agent / GitHub Copilot へ配布される AI エージェントスキル
-- `bin/ai-ddd.js`, `src/`: 依存ゼロの Node.js CLI（`init`, `verify`, `trace`, `i18n stamp`, `install-schema`）および 4 言語 × 3 配布形態（`docker`, `binary`, `library`）のスケルトン生成器
+- `bin/ai-ddd.js`, `src/`: 依存ゼロの Node.js CLI（`init`, `verify`, `trace`, `doctor`, `i18n stamp`, `install-schema`）および 4 言語 × 3 配布形態（`docker`, `binary`, `library`）のスケルトン生成器
 - `examples/{typescript,python,go,rust}/`: アーカイブ済み OpenSpec 仕様、ドメイン文書、4 層ソース、単体/ブラウザテスト、統合テストを含む Ordering Bounded Context のリファレンス実装
 - `docs/concept.md` / `docs/concept.ja.md`: AI-DDD のコンセプト（Why）。ワークフローとガバナンス選択の設計根拠を説明
 - `docs/glossary.md` / `docs/glossary.ja.md`: プラットフォームのメタ用語集（英語基調＋日本語版）。USDM、要求/課題/要件定義/設計の各層、DDD 用語、ツール/エージェントを網羅し、`ai-ddd glossary --check` で検証
@@ -67,6 +67,9 @@ node bin/ai-ddd.js roadmap --check --target /path/to/my-context
 
 # 用語集の Term ID、翻訳鮮度、相対リンクを検証
 node bin/ai-ddd.js glossary --check --target /path/to/my-context
+
+# ローカル検証ツールチェーンとバージョンを確認（必要に応じて --dist docker / --require-all を指定）
+node bin/ai-ddd.js doctor --target /path/to/my-context
 ```
 
 `init` のサポートフラグ:
@@ -99,13 +102,27 @@ node bin/ai-ddd.js roadmap --write --target .
 node bin/ai-ddd.js roadmap --check --target . --base origin/master
 ```
 
-再生成された `docs/roadmap.md` / `docs/roadmap.ja.md` の差分をコミットしてください。`PR pre-review sync` GitHub Actions ワークフローが同じ検査を最終ゲートとして強制します（ベース取得、`roadmap --check --base`、再生成差分での失敗、`npm test` および `npm run verify:examples` の実行）。
+再生成された `docs/roadmap.md` / `docs/roadmap.ja.md` の差分をコミットしてください。`PR pre-review sync` GitHub Actions ワークフローが同じ検査を最終ゲートとして強制します（ベース取得、`roadmap --check --base`、再生成差分での失敗、`npm test -- --require-all` および `npm run verify:examples` の実行）。
+
+### CI と同じツールチェーンでのローカル検証
+
+ローカルで通った検証が CI で初めて失敗する往復を防ぐため、テスト実行前に前提ツール（`node`、`go`、`python`、`cargo`、`docker`、および Playwright Chromium）を確認してください。
+
+- Playwright Chromium は `npx playwright install --with-deps chromium` で導入するか、既存のブラウザ環境に合わせて `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` / `PLAYWRIGHT_BROWSERS_PATH` を設定します。
+- 既定の `npm test` は必須ツールチェーン欠落時に警告表示に留まります。CI と一致させて欠落時に失敗させる場合は `npm test -- --require-all` を実行してください。
+- Docker は `--dist docker` を指定した場合、または `ai-ddd.config.json` に `distribution: "docker"`（もしくは `openspec/config.yaml` に `Distribution: docker`）が設定されている場合のみ必須になります。
 
 ## 検証コマンド
 
 ```bash
-# CLI・スケルトンテストおよび全リファレンス実装のテストスイートを実行
+# ローカルのツールチェーンとバージョンを確認（必要に応じて --dist docker / --require-all を指定）
+node bin/ai-ddd.js doctor
+
+# CLI・スケルトンテストおよび全リファレンス実装のテストスイートを実行（欠落時は警告）
 npm test
+
+# CI と同等: 必須ツールチェーン（Playwright Chromium を含む）の欠落時に失敗
+npm test -- --require-all
 
 # 4 言語のリファレンス実装すべてのガバナンスを検証
 npm run verify:examples
