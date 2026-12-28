@@ -14,4 +14,4 @@
 - [x] 3.2 Add PR body exception-reason parsing (`extractExceptionReasonFromPrBody`, `--pr-body-file`) and wire `ai-ddd pr-scope` with `review:exception` label + PR body check into `.github/workflows/pr-check.yml`.
 - [x] 3.3 Expand `tests/pr-scope.test.mjs` with temporary Git repo `analyzePrScope()` tests (renames, archive move, non-ASCII paths), threshold validation tests, PR body exception-reason parsing tests, and CLI tests.
 - [x] 3.4 Document `1 PR = 1 change`, `ai-ddd pr-scope`, and the `review:exception` procedure in `AGENTS.md`, `AGENTS.ja.md`, `CLAUDE.md`, `CLAUDE.ja.md`, `.github/pull_request_template.md`, `README.md`, and `README.ja.md`.
-- [ ] 3.5 [verify] Run unit tests, `ai-ddd pr-scope --base origin/master`, `roadmap --check --base origin/master`, `glossary --check`, `verify`, `evidence --check`, and `npm run verify:examples`, recording evidence under `evidence/3.5/`.
+- [x] 3.5 [verify] Run unit tests, `ai-ddd pr-scope --base origin/master`, `roadmap --check --base origin/master`, `glossary --check`, `verify`, `evidence --check`, and `npm run verify:examples`, recording evidence under `evidence/3.5/`.
