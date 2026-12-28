@@ -48,7 +48,7 @@ The repository MUST mark deterministic generated artifacts (`docs/roadmap.md`, `
 #### Scenario: Deterministic generated artifacts are marked linguist-generated
 - **GIVEN** the repository-root `.gitattributes`
 - **WHEN** `git check-attr linguist-generated` is queried for `docs/roadmap.md`, `docs/roadmap.ja.md`, `docs/traceability/matrix.md`, and `examples/typescript/docs/traceability/matrix.md`
-- **THEN** each path reports `linguist-generated: set` (true)
+- **THEN** each path reports `linguist-generated: true`
 
 #### Scenario: Hand-translated files remain visible in PR diffs
 - **GIVEN** the repository-root `.gitattributes`
