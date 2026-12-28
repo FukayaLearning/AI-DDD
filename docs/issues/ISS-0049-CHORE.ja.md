@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0049-CHORE.md sha256=fc036f4dc1f6b3fe8df1371ddb3c6b23ad49df6958185830f15e697b7c451a58 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0049-CHORE.md sha256=18f8facbfa8c80c9a226b4099666bd127f65477dc52d7fe9bb38019d7915d188 locale=ja -->
 
 # ISS-0049-CHORE: 直近マージ済みアーカイブ（PR #40/#42/#43）の欠落仕様を補完・同期する
 

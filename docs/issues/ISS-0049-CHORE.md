@@ -1,6 +1,6 @@
 ---
 id: ISS-0049-CHORE
-status: review
+status: done
 category: DOC
 agreed: 2026-12-28
 change: backfill-missing-specs
