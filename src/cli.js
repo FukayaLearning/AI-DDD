@@ -16,6 +16,7 @@ import { verifyEvidence } from "./evidence.js";
 import { checkRoadmap, loadIssueFiles, writeRoadmap } from "./roadmap.js";
 import { closeMergedPr } from "./post-merge.js";
 import { verifyGlossary } from "./glossary.js";
+import { formatDoctorReport, inspectToolchains } from "./doctor.js";
 import { analyzePrScope, DEFAULT_MAX_FILES, DEFAULT_MAX_LINES } from "./pr-scope.js";
 
 const VALID_LANGS = new Set(["typescript", "python", "go", "rust"]);
@@ -31,6 +32,7 @@ Usage:
   ai-ddd roadmap [options]          Generate or verify the issue roadmap from docs/issues/
   ai-ddd glossary [options]         Verify glossary term IDs, translation freshness, and relative links
   ai-ddd evidence [options]         Verify evidence for completed [verify] tasks in active OpenSpec changes
+  ai-ddd doctor [options]           Inspect local verification toolchains and versions
   ai-ddd pr-scope [options]         Verify PR scope (1 PR = 1 change) and size thresholds using git diff
   ai-ddd i18n stamp [options] <file> Stamp a translation doc or Web UI catalog with its base SHA-256 hash
   ai-ddd install-schema [options]   Deploy or update the ddd-driven OpenSpec schema
@@ -83,6 +85,12 @@ Options for 'glossary':
   --check                   Fail with exit code 1 when the glossary is inconsistent (default)
   --json                    Print JSON output
 
+Options for 'doctor':
+  --target <dir>            Target repository path (default: .)
+  --dist <mode>             docker | binary | library (marks docker required when 'docker')
+  --require-all             Fail with exit code 1 when any required toolchain is missing
+  --json                    Print JSON output
+
 Options for 'pr-scope':
   --target <dir>            Target repository path (default: .)
   --base <ref>              Base git ref for diff comparison (default: origin/master)
@@ -120,6 +128,8 @@ function parseFlags(args) {
       flags.close = true;
     } else if (token === "--dry-run") {
       flags.dryRun = true;
+    } else if (token === "--require-all") {
+      flags.requireAll = true;
     } else if (token === "--allow-multiple") {
       flags.allowMultiple = true;
     } else if (token.startsWith("--")) {
@@ -345,7 +355,7 @@ export async function runCli(argv) {
 
   if (command === "verify") {
     const targetDir = flags.target || ".";
-    const report = verifyProject(targetDir);
+    const report = verifyProject(targetDir, { base: flags.base });
     if (flags.json) {
       console.log(JSON.stringify(report, null, 2));
     } else if (report.ok) {
@@ -518,6 +528,32 @@ export async function runCli(argv) {
       for (const err of report.errors) {
         console.error(`  - ${err}`);
       }
+    }
+    return report.ok ? 0 : 1;
+  }
+
+  if (command === "doctor") {
+    if (flags.dist !== undefined && !VALID_DISTS.has(flags.dist)) {
+      console.error(
+        `Unsupported distribution '${flags.dist}'. Expected: docker, binary, library`
+      );
+      return 1;
+    }
+    let report;
+    try {
+      report = inspectToolchains({
+        targetDir: flags.target || ".",
+        distribution: flags.dist,
+        requireAll: Boolean(flags.requireAll),
+      });
+    } catch (err) {
+      console.error(`doctor failed: ${err.message}`);
+      return 1;
+    }
+    if (flags.json) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      console.log(formatDoctorReport(report));
     }
     return report.ok ? 0 : 1;
   }

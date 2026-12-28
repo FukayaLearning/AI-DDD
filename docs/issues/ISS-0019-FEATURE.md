@@ -1,6 +1,6 @@
 ---
 id: ISS-0019-FEATURE
-status: ready
+status: hold
 category: TOOL
 agreed: 2026-12-02
 change:

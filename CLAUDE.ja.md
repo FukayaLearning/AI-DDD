@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=CLAUDE.md sha256=0a8ee2db36ea5ac39fd926b4829a584895f4e8a20246e9fdc44769884d1ea3d0 locale=ja -->
+<!-- ai-ddd-translation: source=CLAUDE.md sha256=52013be9063f74ef6a8df402031c1fae4c8fa64dc339698265c8c65e3b8d6f9c locale=ja -->
 
 # AGENTS.md — AI-DDD リポジトリ指示
 
@@ -49,6 +49,7 @@
 
 - ルートプラットフォーム（`AI-DDD`）は `spec-driven` OpenSpec スキーマ（`openspec/config.yaml`）を使用する。
 - カスタム DDD スキーマ（`schemas/ddd-driven/`）と `skills/ddd-workflow/SKILL.md` は生成プロジェクトおよびリファレンス実装（`examples/{typescript,python,go,rust}/`）を規定する。スキーマ、設定テンプレート、スキルを変更したときは `examples/*` を同期し、`npm run verify:examples` と `npm test` で検証する。
+- **CI と同じツールチェーンでのローカル検証**: `node bin/ai-ddd.js doctor`（Docker 配布が必須の場合は `--dist docker` を指定）を実行し、前提ツール（`node`、`go`、`python`、`cargo`、`docker`、および `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` / `PLAYWRIGHT_BROWSERS_PATH` / `~/.cache/ms-playwright` 配下の Playwright Chromium）を確認する。既定の `npm test` は必須ツールチェーン欠落時に警告表示に留まるが、CI と一致させて欠落時に失敗させる場合はローカルでも `npm test -- --require-all` を実行する。
 
 ---
 
@@ -61,7 +62,7 @@
 - **生成ロードマップ**: `docs/roadmap.md`（英語基調）と `docs/roadmap.ja.md` は `ai-ddd roadmap --write` によって `docs/issues/` から生成される。手編集してはならない。競合は再生成で解消する。`done` と `rejected` の課題は省略される。
 - **検証**: `ai-ddd roadmap --check` は ID 形式、一意性、front-matter 値域、`change` の存在、proposal の `Issue:` 行、衝突、およびロードマップの鮮度を検証する。`docs/issues/` を持たないプロジェクトはスキップされる。
 - **トレーサビリティ**: ロードマップ管理プロジェクトの proposal は `# Proposal` の直後に `Issue: ISS-<NNNN>-<TYPE>` を配置する。1 課題は 1 要求・1 変更に対応し、1 要求は複数の `REQ-` ID を持ってよい。
-- **レビュー前同期**: プルリクエストを作成する前に、`git fetch origin`、ベースブランチのマージ、`ai-ddd roadmap --write --target .`、`ai-ddd roadmap --check --target . --base origin/<base>` を実行し、再生成した `docs/roadmap.md` / `docs/roadmap.ja.md` をコミットする。`PR pre-review sync` GitHub Actions ワークフローが最終ゲートである（ベース取得、`roadmap --check --base`、再生成差分での失敗、`npm test` / `npm run verify:examples`）。
+- **レビュー前同期**: プルリクエストを作成する前に、`git fetch origin`、ベースブランチのマージ、`ai-ddd roadmap --write --target .`、`ai-ddd roadmap --check --target . --base origin/<base>` を実行し、再生成した `docs/roadmap.md` / `docs/roadmap.ja.md` をコミットする。`PR pre-review sync` GitHub Actions ワークフローが最終ゲートである（ベース取得、`roadmap --check --base`、再生成差分での失敗、`npm test -- --require-all` / `npm run verify:examples`）。
 
 ---
 

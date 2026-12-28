@@ -8,7 +8,7 @@ OpenSpec から DDD へのトレーサビリティ、除外外での C1 分岐�
 ## 要件
 
 ### Requirement: Consistent Ordering domain model across all four languages
-`examples/{typescript,python,go,rust}/` の各サンプルは、レイヤーファースト 4 層 DDD（`domain`, `application`, `infrastructure`, `presentation` + `main` コンポジションルート）、`Result<T, E>` エラー値、および OpenSpec `ddd-driven` アーティファクトを用いて Ordering Bounded Context を実装 SHALL する。各サンプルは、集約と値オブジェクトの状態カプセル化、生成と再構築の分離、同一性によるエンティティ等価比較、および明示的なドメインイベントライフサイクルを実装 SHALL する。
+`examples/{typescript,python,go,rust}/` の各サンプルは、レイヤーファースト 4 層 DDD（`domain`, `application`, `infrastructure`, `presentation` + `main` コンポジションルート）、`Result<T, E>` エラー値、および OpenSpec `ddd-driven` アーティファクトを用いて Ordering Bounded Context を実装しなければならない（SHALL）。各サンプルは、集約と値オブジェクトの状態カプセル化、生成と再構築の分離、同一性によるエンティティ等価比較、および明示的なドメインイベントライフサイクルを実装しなければならない（SHALL）。
 
 #### Scenario: Domain invariants enforce business rules via Result
 - **GIVEN** `OrderId`, `Money`, `Quantity`, `OrderLine`（値オブジェクトまたはローカルエンティティ）を持つ `Order` 集約
@@ -51,7 +51,7 @@ OpenSpec から DDD へのトレーサビリティ、除外外での C1 分岐�
 - **THEN** `OrderLine` は値オブジェクトまたはローカルエンティティとして一貫して分類され、ポートには集約内部コレクションではなく DTO が渡される
 
 ### Requirement: Three-part Infrastructure separation and C1 100% coverage
-各サンプルは `infrastructure` を純粋マッパー/ACL 変換、最小・分岐なし `drivers/`、DI リポジトリ/ゲートウェイの 3 部構成に分割し、除外外コードで C1 分岐カバレッジ 100% を達成 SHALL する。
+各サンプルは `infrastructure` を純粋マッパー/ACL 変換、最小・分岐なし `drivers/`、DI リポジトリ/ゲートウェイの 3 部構成に分割し、除外外コードで C1 分岐カバレッジ 100% を達成しなければならない（SHALL）。
 
 #### Scenario: Repository and ACL error handling reach 100% C1 coverage via mock drivers
 - **GIVEN** `DriverOrderRepository`, `InventoryGateway`, `PaymentGateway` に注入した `KeyValueStorageDriver` / `HttpJsonDriver` モック
@@ -59,7 +59,7 @@ OpenSpec から DDD へのトレーサビリティ、除外外での C1 分岐�
 - **THEN** ストレージ、タイムアウト、在庫不足、決済拒否、マッピングの全分岐が C1 100% で合格する
 
 ### Requirement: Presentation Web UI verification via Mock and headless browser
-各サンプルはモック化した Application UseCase で実際の HTTP プレゼンテーションサーバーを起動し、ヘッドレス Chromium（Playwright/CDP）で正常・異常フローを操作し、Presentation コードの C1 分岐カバレッジ 100% を検証 SHALL する。
+各サンプルはモック化した Application UseCase で実際の HTTP プレゼンテーションサーバーを起動し、ヘッドレス Chromium（Playwright/CDP）で正常・異常フローを操作し、Presentation コードの C1 分岐カバレッジ 100% を検証しなければならない（SHALL）。
 
 #### Scenario: Browser renders normal and abnormal order workflows
 - **GIVEN** モック Order UseCase で動作中のプレゼンテーションサーバー
@@ -67,7 +67,7 @@ OpenSpec から DDD へのトレーサビリティ、除外外での C1 分岐�
 - **THEN** 描画された DOM に期待される注文状態、合計、操作可否、エラーバナーが表示され、Presentation 分岐を 100% カバーする
 
 ### Requirement: Examples demonstrate module layout and traceability
-各リファレンスサンプルは Ordering Bounded Context を戦術的パターン別×集約細分化構造（`domain/shared`・`domain/entities/order`・`domain/value_objects/{shared,order}`・`domain/repositories/order`・`application/{services,ports,dtos}/{order,shared}`・`infrastructure/repositories/order`・`infrastructure/gateways/{inventory,payment}`・`infrastructure/mappers/{order,inventory,payment}`・`infrastructure/drivers/{kv,http}`・`presentation/{controllers,views,i18n}`）で実装し、仕様見出し・試験仕様書・テスト名・ユースケース実装に ID を付与 SHALL する。`ai-ddd verify` と `ai-ddd trace --check` が成功 MUST する。
+各リファレンスサンプルは Ordering Bounded Context を戦術的パターン別×集約細分化構造（`domain/shared`・`domain/entities/order`・`domain/value_objects/{shared,order}`・`domain/repositories/order`・`application/{services,ports,dtos}/{order,shared}`・`infrastructure/repositories/order`・`infrastructure/gateways/{inventory,payment}`・`infrastructure/mappers/{order,inventory,payment}`・`infrastructure/drivers/{kv,http}`・`presentation/{controllers,views,i18n}`）で実装し、仕様見出し・試験仕様書・テスト名・ユースケース実装に ID を付与しなければならない（SHALL）。`ai-ddd verify` と `ai-ddd trace --check` が成功しなければならない（MUST）。
 
 #### Scenario: Traceability matrix is complete for every example
 - **GIVEN** `examples/{typescript,python,go,rust}/` の各サンプル
@@ -75,7 +75,7 @@ OpenSpec から DDD へのトレーサビリティ、除外外での C1 分岐�
 - **THEN** 全 `REQ` と `SCN` に戦術的パターン別フォルダ配下の実装・単体テスト・結合テストが対応し、構造違反ゼロで終了コード 0 で終了する
 
 ### Requirement: Examples provide test specifications and abnormal-path integration tests
-各サンプルは `docs/testing/integration/order-management.md` と層別の単体テスト仕様書を持ち、結合テストは正常系に加え、入力不正、不正状態遷移、在庫不足、決済拒否、外部サービスのタイムアウト・利用不可、永続化障害、対象未存在を配布形態の実行物に対して検証 SHALL する。
+各サンプルは `docs/testing/integration/order-management.md` と層別の単体テスト仕様書を持ち、結合テストは正常系に加え、入力不正、不正状態遷移、在庫不足、決済拒否、外部サービスのタイムアウト・利用不可、永続化障害、対象未存在を配布形態の実行物に対して検証しなければならない（SHALL）。
 
 #### Scenario: Payment declined in integration test
 - **GIVEN** 決済スタブが拒否応答を返すよう構成されたサンプルの結合テスト
@@ -88,7 +88,7 @@ OpenSpec から DDD へのトレーサビリティ、除外外での C1 分岐�
 - **THEN** 応答画面に永続化エラーが表示され、注文データファイルが作成されないことが検証される
 
 ### Requirement: Examples demonstrate Japanese localization
-各サンプルは `locale: { base: "en", supported: ["ja"] }` で構成され、変更・メイン仕様・`docs/domain/`・試験仕様書の日本語派生翻訳（`i18n/ja/` および `.ja.md`）を持ち SHALL する。さらに `en` 基調カタログのハッシュを追跡するスタンプ済み `presentation/i18n/translations.lock.json` を保持し、`ai-ddd verify` を通 MUST する。Web UI は既定で基調言語 `en` を表示し、実行時切替（`APP_LOCALE=ja`）で `ja` を表示 MUST する。ブラウザテストおよび結合テストは `en`（既定）と `ja`（サポート言語）の両ロケールで描画を検証 MUST する。
+各サンプルは `locale: { base: "en", supported: ["ja"] }` で構成され、変更・メイン仕様・`docs/domain/`・試験仕様書の日本語派生翻訳（`i18n/ja/` および `.ja.md`）を持たなければならない（SHALL）。さらに `en` 基調カタログのハッシュを追跡するスタンプ済み `presentation/i18n/translations.lock.json` を保持し、`ai-ddd verify` を通さなければならない（MUST）。Web UI は既定で基調言語 `en` を表示し、実行時切替（`APP_LOCALE=ja`）で `ja` を表示しなければならない（MUST）。ブラウザテストおよび結合テストは `en`（既定）と `ja`（サポート言語）の両ロケールで描画を検証しなければならない（MUST）。
 
 #### Scenario: Browser test verifies both locales
 - **GIVEN** モック UseCase を注入して起動したサンプルの Web UI
@@ -106,7 +106,7 @@ OpenSpec から DDD へのトレーサビリティ、除外外での C1 分岐�
 - **THEN** 各サンプルに `presentation/i18n/translations.lock.json` が存在し、`en` カタログと一致する `ja` の SHA-256 ハッシュが記録されて検証が成功する
 
 ### Requirement: Examples demonstrate schema-compliant archives and language consistency
-各サンプルは現在の `ddd-driven` スキーマバージョンに準拠したアーカイブ済み変更アーティファクトを含み、ユビキタス言語・仕様・コード識別子・テストで同じドメイン用語を使用 SHALL する。仕様は内部クラス名・エラーコード・フレームワーク名・SQL/HTTP 詳細を含めず、観測可能なドメイン振る舞いを記述 SHALL する。
+各サンプルは現在の `ddd-driven` スキーマバージョンに準拠したアーカイブ済み変更アーティファクトを含み、ユビキタス言語・仕様・コード識別子・テストで同じドメイン用語を使用しなければならない（SHALL）。仕様は内部クラス名・エラーコード・フレームワーク名・SQL/HTTP 詳細を含めず、観測可能なドメイン振る舞いを記述しなければならない（SHALL）。
 
 #### Scenario: Archived change artifacts match the current schema
 - **GIVEN** サンプルの `openspec/changes/archive/<date>-add-order-management/`

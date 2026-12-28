@@ -9,7 +9,7 @@
 ## 要件
 
 ### Requirement: CI pre-review gate
-リポジトリは、pull request 時に base ブランチを取り込み、`ai-ddd roadmap --check --base <ref>`、roadmap の再生成と差分検査、`npm test`、`npm run verify:examples` を実行する GitHub Actions ワークフローを持た MUST する。同期漏れ、生成物の陳腐化、またはテスト失敗がある場合、ワークフローは失敗 MUST する。
+リポジトリは、pull request 時に base ブランチを取り込み、`ai-ddd roadmap --check --base <ref>`、roadmap の再生成と差分検査、`npm test`、`npm run verify:examples` を実行する GitHub Actions ワークフローを持たなければならない（MUST）。同期漏れ、生成物の陳腐化、またはテスト失敗がある場合、ワークフローは失敗しなければならない（MUST）。
 
 #### Scenario: Stale roadmap fails the gate
 - **GIVEN** PR ブランチで `docs/issues/` が変更されているが `docs/roadmap.md` が再生成されていない
@@ -27,7 +27,7 @@
 - **THEN** ワークフローは成功する
 
 ### Requirement: Pre-review sync documentation
-プロジェクトの文書（`AGENTS.md` / `CLAUDE.md` / `README.md`）は、レビュー依頼前に base ブランチを取り込み、`ai-ddd roadmap --write` で roadmap を再生成し、`ai-ddd roadmap --check --base <ref>` で検査する手順を記載 MUST する。
+プロジェクトの文書（`AGENTS.md` / `CLAUDE.md` / `README.md`）は、レビュー依頼前に base ブランチを取り込み、`ai-ddd roadmap --write` で roadmap を再生成し、`ai-ddd roadmap --check --base <ref>` で検査する手順を記載しなければならない（MUST）。
 
 #### Scenario: Author follows the documented step
 - **GIVEN** レビュー依頼前の開発者

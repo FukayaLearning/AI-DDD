@@ -33,7 +33,7 @@ For the design rationale behind these choices, see [`docs/concept.md`](docs/conc
 
 - `schemas/ddd-driven/`: Custom OpenSpec schema (v4) and artifact templates (`proposal.md`, `spec.md`, `design.md`, `test-plan.md`, `tasks.md`)
 - `skills/ddd-workflow/SKILL.md`: AI agent workflow skill deployed to Antigravity, Claude Code, Hermes Agent, and GitHub Copilot
-- `bin/ai-ddd.js`, `src/`: Zero-dependency Node.js CLI (`init`, `verify`, `trace`, `i18n stamp`, `install-schema`) and clean 4-language × 3-distribution (`docker`, `binary`, `library`) skeleton generators
+- `bin/ai-ddd.js`, `src/`: Zero-dependency Node.js CLI (`init`, `verify`, `trace`, `doctor`, `i18n stamp`, `install-schema`) and clean 4-language × 3-distribution (`docker`, `binary`, `library`) skeleton generators
 - `examples/{typescript,python,go,rust}/`: Full Ordering Bounded Context reference implementations with archived OpenSpec specs, domain docs, 4-layer source, unit/browser tests, and integration tests
 - `docs/concept.md` / `docs/concept.ja.md`: The AI-DDD concept (Why), explaining the design rationale behind the workflow and governance choices
 - `docs/glossary.md` / `docs/glossary.ja.md`: Platform meta vocabulary (English base + Japanese sibling) covering USDM, the request/issue/requirement-specification/design layers, DDD terms, and tools/agents; checked by `ai-ddd glossary --check`
@@ -65,6 +65,9 @@ node bin/ai-ddd.js roadmap --check --target /path/to/my-context
 
 # Verify glossary term IDs, translation freshness, and relative links
 node bin/ai-ddd.js glossary --check --target /path/to/my-context
+
+# Inspect local verification toolchains and versions (add --dist docker / --require-all as needed)
+node bin/ai-ddd.js doctor --target /path/to/my-context
 ```
 
 Supported flags for `init`:
@@ -97,13 +100,27 @@ node bin/ai-ddd.js roadmap --write --target .
 node bin/ai-ddd.js roadmap --check --target . --base origin/master
 ```
 
-Commit any regenerated `docs/roadmap.md` / `docs/roadmap.ja.md` changes. The `PR pre-review sync` GitHub Actions workflow enforces the same checks: it fetches the base branch, runs `roadmap --check --base`, fails when regeneration produces a diff, and runs `npm test` and `npm run verify:examples`.
+Commit any regenerated `docs/roadmap.md` / `docs/roadmap.ja.md` changes. The `PR pre-review sync` GitHub Actions workflow enforces the same checks: it fetches the base branch, runs `roadmap --check --base`, fails when regeneration produces a diff, and runs `npm test -- --require-all` and `npm run verify:examples`.
+
+### Local toolchain parity with CI
+
+To avoid local passes failing later in CI, check prerequisite tools (`node`, `go`, `python`, `cargo`, `docker`, and Playwright Chromium) before running the full test suite:
+
+- Install Playwright Chromium with `npx playwright install --with-deps chromium`, or point `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` / `PLAYWRIGHT_BROWSERS_PATH` to an existing browser installation.
+- Default `npm test` warns when required toolchains are missing; pass `--require-all` (`npm test -- --require-all`) to match CI and fail on missing required toolchains.
+- Docker is required only when `--dist docker` is passed or `distribution: "docker"` is configured in `ai-ddd.config.json` (or `Distribution: docker` in `openspec/config.yaml`).
 
 ## Verification Commands
 
 ```bash
-# Run CLI + skeleton tests and all reference example suites
+# Inspect local toolchains and versions (add --dist docker / --require-all as needed)
+node bin/ai-ddd.js doctor
+
+# Run CLI + skeleton tests and all reference example suites (warns on missing toolchains)
 npm test
+
+# Match CI: fail when any required toolchain (including Playwright Chromium) is missing
+npm test -- --require-all
 
 # Verify governance across all four language examples
 npm run verify:examples

@@ -253,6 +253,7 @@ export function initProject(options) {
     contextCode,
     baseLocale: resolvedLocale.base,
     supportedLocales: resolvedLocale.supported,
+    distribution: dist,
   });
 
   const resolvedBase = resolvedLocale.base;

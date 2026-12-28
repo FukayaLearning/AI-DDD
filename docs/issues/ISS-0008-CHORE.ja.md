@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0008-CHORE.md sha256=2a683827d5560ac18af9b9a33091a2e5e1e9b1b05914a01d93121c8975af12c3 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0008-CHORE.md sha256=7c4b94af85b30651ef9a4774de81e53ed450e623f6a02ae86638dc904a31ae69 locale=ja -->
 
 # ISS-0008-CHORE: Record review feedback and agreement evidence in repository files
 

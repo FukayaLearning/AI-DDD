@@ -1,6 +1,6 @@
 ---
 id: ISS-0012-CHORE
-status: ready
+status: hold
 category: ARCH
 agreed: 2026-11-30
 change:

@@ -3,6 +3,7 @@ import path from "node:path";
 
 export const CONFIG_FILENAME = "ai-ddd.config.json";
 export const DEFAULT_MAX_FILES_PER_DIR = 15;
+export const VALID_DISTRIBUTIONS = new Set(["docker", "binary", "library"]);
 
 const LOCALE_SAFE_CHARS_RE = /^[A-Za-z0-9-]+$/;
 
@@ -104,9 +105,17 @@ export function buildProjectConfig({
   baseLocale,
   supportedLocales,
   userLocale,
+  distribution,
   schemaVersion = 2,
   maxFilesPerDirectory = DEFAULT_MAX_FILES_PER_DIR,
 }) {
+  if (distribution !== undefined && distribution !== null) {
+    if (typeof distribution !== "string" || !VALID_DISTRIBUTIONS.has(distribution)) {
+      throw new Error(
+        `Unsupported distribution '${distribution}'. Expected: docker, binary, library`
+      );
+    }
+  }
   const locale = normalizeLocaleConfig(
     baseLocale !== undefined || supportedLocales !== undefined
       ? { baseLocale, supportedLocales }
@@ -114,12 +123,13 @@ export function buildProjectConfig({
         ? { legacyLocale: userLocale }
         : {}
   );
-  return {
+  const config = {
     schemaVersion,
     context: {
       name: contextName,
       code: deriveContextCode(contextName, contextCode),
     },
+    ...(distribution !== undefined && distribution !== null ? { distribution } : {}),
     locale,
     structure: {
       maxFilesPerDirectory,
@@ -139,6 +149,7 @@ export function buildProjectConfig({
       scenarioUseCase: true,
     },
   };
+  return config;
 }
 
 export function loadProjectConfig(targetDir) {
@@ -266,6 +277,49 @@ export function loadProjectConfig(targetDir) {
       }
       verification = { profile, docs };
     }
+    let specLeakage = { enabled: true, allowlist: [], denylist: [] };
+    if (raw.specLeakage !== undefined) {
+      if (
+        typeof raw.specLeakage !== "object" ||
+        raw.specLeakage === null ||
+        Array.isArray(raw.specLeakage)
+      ) {
+        throw new Error("Invalid 'specLeakage' configuration: expected an object");
+      }
+      if (hasOwn(raw.specLeakage, "enabled") && typeof raw.specLeakage.enabled !== "boolean") {
+        throw new Error("Invalid 'specLeakage.enabled': expected a boolean");
+      }
+      const parseTermList = (field) => {
+        if (!hasOwn(raw.specLeakage, field)) return [];
+        const val = raw.specLeakage[field];
+        if (!Array.isArray(val)) {
+          throw new Error(`Invalid 'specLeakage.${field}': expected an array of strings`);
+        }
+        for (const item of val) {
+          if (typeof item !== "string") {
+            throw new Error(`Invalid 'specLeakage.${field}' entry '${item}': expected a string`);
+          }
+        }
+        return [...val];
+      };
+      specLeakage = {
+        enabled: hasOwn(raw.specLeakage, "enabled") ? raw.specLeakage.enabled : true,
+        allowlist: parseTermList("allowlist"),
+        denylist: parseTermList("denylist"),
+      };
+    }
+    let distribution = null;
+    const rawDist = hasOwn(raw, "distribution")
+      ? raw.distribution
+      : raw.project?.distribution;
+    if (rawDist !== undefined && rawDist !== null) {
+      if (typeof rawDist !== "string" || !VALID_DISTRIBUTIONS.has(rawDist)) {
+        throw new Error(
+          `Invalid 'distribution': '${rawDist}' (expected 'docker', 'binary', or 'library')`
+        );
+      }
+      distribution = rawDist;
+    }
     return {
       exists: true,
       path: cfgPath,
@@ -275,6 +329,7 @@ export function loadProjectConfig(targetDir) {
           name: raw.context?.name || "",
           code: raw.context?.code || "",
         },
+        distribution,
         locale,
         verification,
         structure: {
@@ -293,6 +348,7 @@ export function loadProjectConfig(targetDir) {
             ubiquitousLanguage: raw.modelIntegrity?.rules?.ubiquitousLanguage !== false,
           },
         },
+        specLeakage,
         traceability: {
           scenarioUseCase: raw.traceability?.scenarioUseCase !== false,
         },

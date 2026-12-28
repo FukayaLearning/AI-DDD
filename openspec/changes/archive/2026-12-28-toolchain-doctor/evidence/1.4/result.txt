@@ -1,0 +1,9 @@
+PASS: doctor toolchain inspection tests
+Toolchain report (distribution=unspecified, requireAll=false):
+  [OK] Node.js (required): v22.23.5
+  [OK] Go (required): go version go1.24.3 linux/amd64
+  [OK] Python (required): Python 3.12.16
+  [OK] Rust (cargo) (required): cargo 1.100.0 (3acc79c0c 2026-11-05)
+  [OK] Docker (optional): Docker version 29.10.0, build fdd4b8e
+  [WARN] Playwright (optional): npx not found
+EXIT_CODE=0

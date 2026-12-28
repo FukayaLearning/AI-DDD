@@ -42,7 +42,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run tests
-        run: npm test
+        run: npm test -- --require-all
 
       - name: Verify examples
         run: npm run verify:examples
