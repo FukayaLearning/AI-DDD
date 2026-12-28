@@ -1,9 +1,9 @@
-<!-- ai-ddd-translation: source=../../../../specs/pre-review-sync/spec.md sha256=e5496a42e02fac3c7e31bad7dc017f02ea4130627a87401e52bff38affcea701 locale=ja -->
+<!-- ai-ddd-translation: source=../../../../specs/pre-review-sync/spec.md sha256=4ac7a40b7676bf8844cd79b99ec81dad460eb875e25e89c8e323ba4e74e3cebe locale=ja -->
 
 ## MODIFIED Requirements
 
 ### Requirement: CI pre-review gate
-リポジトリは、pull request 時（`opened`、`synchronize`、`reopened`、`labeled`、`unlabeled`、`edited`）に base ブランチを取り込み、`ai-ddd roadmap --check --base <ref>`、`ai-ddd pr-scope --target . --base origin/<base>`（`review:exception` ラベルおよび PR 本文の検査付き）、roadmap の再生成と差分検査、`npm test -- --require-all`、`npm run verify:examples` を実行する GitHub Actions ワークフローを持たなければならない（MUST）。同期漏れ、例外のない複数変更、生成物の陳腐化、またはテスト失敗がある場合、ワークフローは失敗しなければならない（MUST）。
+リポジトリは、pull request 時（`opened`、`synchronize`、`reopened`、`labeled`、`unlabeled`、`edited`）に base ブランチを取り込み、`ai-ddd roadmap --check --base <ref>`、`ai-ddd pr-scope`（`review:exception` ラベルおよび PR 本文の検査付き）、`ai-ddd glossary --check`、`ai-ddd verify`、roadmap の再生成、`npm test -- --require-all`、`npm run verify:examples` を実行する GitHub Actions ワークフローを持たなければならない（MUST）。同期漏れ、例外のない複数変更、生成物の陳腐化、必須ツールチェーンの欠落、またはテスト失敗がある場合、ワークフローは失敗しなければならない（MUST）。
 
 #### Scenario: Stale roadmap fails the gate
 - **GIVEN** PR ブランチで `docs/issues/` が変更されているが `docs/roadmap.md` が再生成されていない
@@ -30,8 +30,13 @@
 - **WHEN** PR の CI が検査を実行する
 - **THEN** ワークフローは成功する
 
+#### Scenario: Missing required toolchain fails CI tests
+- **GIVEN** CI 実行環境に必須の検証ツールチェーン（Go や Playwright Chromium など）が欠けている
+- **WHEN** PR の CI が `npm test -- --require-all` を実行する
+- **THEN** テストランナーは終了コード 1 で失敗し、欠落した必須ツールチェーンを報告する
+
 ### Requirement: Pre-review sync documentation
-プロジェクトの文書（`AGENTS.md` / `CLAUDE.md` / `README.md` / `.github/pull_request_template.md`）は、レビュー依頼前に base ブランチを取り込み、`ai-ddd roadmap --write` で roadmap を再生成し、`ai-ddd roadmap --check --base <ref>` および `ai-ddd pr-scope --target . --base <ref>` で検査し、`1 PR = 1 変更` と `review:exception` の例外手続きに従う手順を記載しなければならない（MUST）。
+プロジェクトの文書（`AGENTS.md` / `CLAUDE.md` / `README.md` / `.github/pull_request_template.md`）は、レビュー依頼前に base ブランチを取り込み、`ai-ddd roadmap --write` で roadmap を再生成し、`roadmap --check --base <ref>` および `pr-scope --target . --base <ref>` で検査し、`1 PR = 1 変更` と `review:exception` の例外手続きに従い、`ai-ddd doctor` でツールチェーンを点検し、`npm test -- --require-all` を実行する手順を記載しなければならない（MUST）。
 
 #### Scenario: Author follows the documented step
 - **GIVEN** レビュー依頼前の開発者
@@ -42,3 +47,8 @@
 - **GIVEN** 密結合な 2 つの OpenSpec 変更に触れざるを得ない PR を作成する開発者
 - **WHEN** 文書化された例外手続きに従う
 - **THEN** PR テンプレートの `## Exception Reason` に理由を記載し、`review:exception` ラベルを付与する
+
+#### Scenario: Author verifies local toolchains before CI
+- **GIVEN** PR 作成前にローカル検証を準備する開発者
+- **WHEN** 文書化されたツールチェーン検証手順に従う
+- **THEN** `ai-ddd doctor` と `npm test -- --require-all` を実行して CI と同等の検証範囲を確認できる
