@@ -14,6 +14,8 @@ Issue: ISS-0025-FEATURE
 - Add unit, temporary Git repo, and CLI tests in `tests/pr-scope.test.mjs` and wire them into `tests/run-all.mjs`.
 
 ## Impact
+- `openspec/specs/pr-scope-check/spec.md`, `openspec/specs/pr-scope-check/spec.ja.md` (new)
+- `openspec/specs/pre-review-sync/spec.md`, `openspec/specs/pre-review-sync/spec.ja.md`
 - `src/pr-scope.js` (new)
 - `src/cli.js`
 - `.github/workflows/pr-check.yml`

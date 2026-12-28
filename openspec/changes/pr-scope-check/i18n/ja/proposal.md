@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=../../proposal.md sha256=5811b35fbe309cd09d8c63e1c6ccea5a5fc35a812b6bface53bb40a14d1eb162 locale=ja -->
+<!-- ai-ddd-translation: source=../../proposal.md sha256=f8226443a44e284acf77b5351d417629fe53e34f0071de300fc19bb2d5feb48f locale=ja -->
 
 # 提案
 Issue: ISS-0025-FEATURE
@@ -16,6 +16,8 @@ Issue: ISS-0025-FEATURE
 - `tests/pr-scope.test.mjs` に単体・一時 Git リポジトリ・CLI テストを追加し、`tests/run-all.mjs` に組み込む。
 
 ## 影響範囲
+- `openspec/specs/pr-scope-check/spec.md`、`openspec/specs/pr-scope-check/spec.ja.md`（新規）
+- `openspec/specs/pre-review-sync/spec.md`、`openspec/specs/pre-review-sync/spec.ja.md`
 - `src/pr-scope.js`（新規）
 - `src/cli.js`
 - `.github/workflows/pr-check.yml`
