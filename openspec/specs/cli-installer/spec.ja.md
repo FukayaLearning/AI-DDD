@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=e9d0b3d736029a47be4b22ba1370709d9a6bd1d95b62f36424c8d82b8ba235bf locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=8ab97eb90eb92d9762c5b2fda9089fa79a8fe28c2e4b38360f26a0b1315d8fb0 locale=ja -->
 
 # cli-installer 仕様
 
@@ -8,7 +8,7 @@ OpenSpec（`ddd-driven`）、戦略的 DDD 文書、クリーンな 4 層言語�
 ## 要件
 
 ### Requirement: Interactive and non-interactive project initialization
-CLI は、`typescript` / `python` / `go` / `rust`、配布形態 `docker` / `binary` / `library`、必須の基調ロケール（既定 `en`）、および 0 個以上の任意のサポートロケールに対応し、対話プロンプトと非対話フラグ（`--target`, `--name`, `--context`, `--context-code`, `--lang`, `--dist`, `--base-locale`, `--supported-locales`, レガシー `--locale`, `--tools`, `--global-schema`, `--yes`）を持つ `ai-ddd init` コマンドを提供しなければならない（SHALL）。
+CLI は、`typescript` / `python` / `go` / `rust`、配布形態 `docker` / `binary` / `library`、必須の基調ロケール（既定 `en`）、および 0 個以上の任意のサポートロケールに対応し、対話プロンプトと非対話フラグ（`--target`, `--name`, `--context`, `--context-code`, `--lang`, `--dist`, `--base-locale`, `--supported-locales`, レガシー `--locale`, `--tools`, `--global-schema`, `--yes`）を持つ `ai-ddd init` コマンドを提供しなければならない（SHALL）。`ai-ddd init` は検証済みの `distribution` 値（`docker`、`binary`、または `library`）を `ai-ddd.config.json` に永続化しなければならない（SHALL）。
 
 #### Scenario: Non-interactive initialization creates runnable clean skeleton
 - **GIVEN** 空または既存のターゲットディレクトリ
@@ -50,8 +50,13 @@ CLI は、`typescript` / `python` / `go` / `rust`、配布形態 `docker` / `bin
 - **WHEN** 初期化がプロジェクトオプションを入力要求する
 - **THEN** 必須の基調ロケール（既定 `en`）と任意のカンマ区切りサポートロケール（既定空）を入力要求し、不正な BCP 47 タグ・不正 CSV・基調ロケール衝突があれば即時にエラーを表示して再入力を求める（`none` または空入力はサポートロケールなし）
 
+#### Scenario: Distribution mode is persisted in project configuration
+- **GIVEN** `ai-ddd init` に `--dist docker`、`--dist binary`、または `--dist library` が指定された
+- **WHEN** 初期化が完了する
+- **THEN** `ai-ddd.config.json` にその `distribution` 値が記録され、`loadProjectConfig` が `docker`、`binary`、または `library` に対して検証する
+
 ### Requirement: Static architecture and coverage governance verification
-CLI は、レイヤー依存違反、インラインカバレッジ除外コメント、`infrastructure/drivers/` 内の条件分岐、または DDD モデル整合違反を検出した場合に非ゼロで終了する `ai-ddd verify --target <dir>` コマンドを提供しなければならない（SHALL）。モデル整合検査は、集約・値オブジェクトのフィールドカプセル化、ドメインイベント送出または record-only 明示の存在、およびユビキタス言語用語とドメイン識別子の整合をカバーしなければならない（SHALL）。
+CLI は、レイヤー依存違反、インラインカバレッジ除外コメント、`infrastructure/drivers/` 内の条件分岐、DDD モデル整合違反、または（`specLeakage.enabled !== false` の `ddd-driven` プロジェクトにおける）仕様の実装漏洩指摘を検出した場合に非ゼロで終了する `ai-ddd verify --target <dir>` コマンド（任意の `--base <ref>` を受付）を提供しなければならない（SHALL）。モデル整合検査は、集約・値オブジェクトのフィールドカプセル化、ドメインイベント送出または record-only 明示の存在、およびユビキタス言語用語とドメイン識別子の整合をカバーしなければならない（SHALL）。
 
 #### Scenario: Layer boundary violation is rejected
 - **GIVEN** `domain` が `application`/`infrastructure`/`presentation` をインポートしている（または `application` が `infrastructure`/`presentation`、`presentation` が `infrastructure` をインポートしている）
@@ -77,6 +82,11 @@ CLI は、レイヤー依存違反、インラインカバレッジ除外コメ�
 - **GIVEN** `docs/domain/ubiquitous-language.md` で宣言されているがソースツリー内のドメイン識別子として現れない用語
 - **WHEN** `ai-ddd verify --target <dir>` を実行する
 - **THEN** 終了コード 1 で失敗し、不一致の用語を報告する
+
+#### Scenario: Implementation leakage in a changed spec fails verification
+- **GIVEN** schema version 2 以上の `ddd-driven` プロジェクトで、`ERR_ORDER_INVALID`、`Repository`、または `PostgreSQL` を含むアクティブな変更の delta spec がある
+- **WHEN** `ai-ddd verify --target <dir>`（または `ai-ddd verify --target <dir> --base <ref>`）を実行する
+- **THEN** 終了コード 1 で失敗し、`[Spec Leakage] <path>:<line> '<term>' (<rule>)` を報告する
 
 ### Requirement: Verification evidence completeness check
 CLI は、アクティブ変更の `[verify]` タスクで `README.md` または（`check.sh` と `result.txt`）もしくは `review.md` が欠落している場合に非ゼロで終了する `ai-ddd evidence --check [--change <name>] [--target <dir>] [--json]` を提供しなければならない（SHALL）。`README.md` は `Task:`、`Commit:`、`Files:`、`Result:` ラベルを含めなければならない（SHALL）。`openspec/changes/archive/` 配下の変更は無視しなければならない（SHALL）。
@@ -184,3 +194,26 @@ CLI は `ai-ddd glossary --check [--target <dir>] [--json]` を提供しなけ�
 - **GIVEN** 用語ID が英語版と日本語版で一致しない
 - **WHEN** `ai-ddd glossary --check --target <dir> --json` を実行する
 - **THEN** 標準出力に `ok: false` と違反の配列を含む JSON が出力され、終了コードは 1 になる
+
+### Requirement: Local verification toolchain inspection command
+CLI は `node`、`go`、`python`、`rust`（`cargo`）、`docker`、および `playwright` ヘッドレス Chromium を検査する `ai-ddd doctor [--target <dir>] [--dist <docker|binary|library>] [--require-all] [--json]` を提供しなければならない（SHALL）。不正な `--dist` 値や不正な設定 `distribution` 値は終了コード 1 で拒否し、既定では警告を出して終了コード 0、`--require-all` 指定時は必須ツールチェーン欠落で終了コード 1 となり、`--json` 指定時は構造化 JSON レポートを出力しなければならない（MUST）。
+
+#### Scenario: Default doctor mode reports toolchains and exits zero
+- **GIVEN** 1 つ以上の必須ツールチェーンが欠落している可能性のあるマシン上のターゲットリポジトリ
+- **WHEN** `--require-all` なしで `ai-ddd doctor --target <dir>` を実行する
+- **THEN** 各検証対象ツールチェーンの状態（`OK`、`MISSING`、または `WARN`）を表示し、終了コード 0 で終了する
+
+#### Scenario: Require-all mode fails when a required toolchain is missing
+- **GIVEN** 少なくとも 1 つの必須ツールチェーン（`go`、Playwright Chromium、または `distribution` が `docker` の場合の `docker`）が欠落している
+- **WHEN** `ai-ddd doctor --target <dir> --require-all` を実行する
+- **THEN** 終了コード 1 で終了し、欠落した必須ツールチェーンを報告する
+
+#### Scenario: Invalid distribution flag is rejected
+- **GIVEN** `ai-ddd doctor` に `--dist invalid` または `--dist Docker` が渡された
+- **WHEN** コマンドを実行する
+- **THEN** 非対応の配布形態エラーを表示し、終了コード 1 で終了する
+
+#### Scenario: JSON output emits structured toolchain report
+- **GIVEN** `ai-ddd doctor --target <dir> --json` を実行した
+- **WHEN** 検出処理が完了する
+- **THEN** 標準出力に `ok`、`requireAll`、`distribution`、`tools`、`missingRequired`、`missingOptional` を含む JSON が出力される
