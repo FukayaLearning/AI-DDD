@@ -1,6 +1,6 @@
 ---
 id: ISS-0020-FEATURE
-status: hold
+status: ready
 category: QUAL
 agreed: 2026-12-02
 change:
@@ -36,16 +36,16 @@ Mechanically verify that evidence is valid for the current code and that a third
   * [ ] Option A: Allow no changes at all (Note: causes unnecessary failures when updating translations or evidence files themselves)
   * [x] Option B: Exclude evidence files themselves and translations (Recommended: permits regenerating evidence and updating translations while still detecting changes to target code)
   * [ ] Option C: Allow changes and only warn (Note: misses staleness)
-* [ ] 2. How to handle runtime environment dependencies for `--reproduce` (Docker / Go / Python / Rust)
+* [x] 2. How to handle runtime environment dependencies for `--reproduce` (Docker / Go / Python / Rust): Option B (opt-in and explicitly log skip reason when toolchains are missing)
   * [ ] Option A: Require in all environments (Note: cannot run locally when toolchains are missing)
-  * [ ] Option B: Make it opt-in and explicitly log the skip reason when toolchains are missing (Recommended: absorbs differences between CI and local environments while still checking reproducibility)
+  * [x] Option B: Make it opt-in and explicitly log the skip reason when toolchains are missing (Recommended: absorbs differences between CI and local environments while still checking reproducibility)
   * [ ] Option C: Do not run it (Note: cannot verify reproducibility)
-* [ ] 3. Whether to retroactively apply `index.md` to already archived changes
+* [x] 3. Whether to retroactively apply `index.md` to already archived changes: Option B (require only for future changes and grandfather past ones)
   * [ ] Option A: Retroactively apply to all (Note: high cost to rewrite past changes)
-  * [ ] Option B: Require only for future changes and grandfather past ones (Recommended: improves future quality without breaking existing evidence)
+  * [x] Option B: Require only for future changes and grandfather past ones (Recommended: improves future quality without breaking existing evidence)
   * [ ] Option C: Do not retroactively apply (Note: past changes remain harder to audit)
-* [ ] 4. Column structure of `index.md`
-  * [ ] Option A: Task / Commit / Files / Evidence path / Result (Recommended: lets reviewers see evidence at a glance and matches existing README labels)
+* [x] 4. Column structure of `index.md`: Option A (`Task / Commit / Files / Evidence path / Result`)
+  * [x] Option A: Task / Commit / Files / Evidence path / Result (Recommended: lets reviewers see evidence at a glance and matches existing README labels)
   * [ ] Option B: Copy the full README text (Note: duplicates content and doubles maintenance)
   * [ ] Option C: Do not fix columns (Note: cannot be checked mechanically)
 

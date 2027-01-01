@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0009-FEATURE.md sha256=0c7db87f1b98f9812e259e4d47b6222f17f5f88e7b9b89465a8fe148592d382e locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0009-FEATURE.md sha256=00433ffa61dbff7d4853557d1a27373c3b3bdf5d42be4bd66640c1d386e54480 locale=ja -->
 
 # ISS-0009-FEATURE: Determine the base branch and build initialization hearing and merge method into the product
 
@@ -29,24 +29,24 @@ PR #3 / #4 はマージコミット方式で、author = `FukayaTakashi` = `merge
 
 ## 本リポジトリ側で必要な是正
 
-* [ ] GitHub の `default_branch` を `master` に戻す
-  * [ ] 現状: 2026-12-02 時点で `master`（確認済み）
-  * [ ] 選択肢A: `master` を維持する(推奨:ベースブランチの前提と GitHub の設定が一致するため)
+* [x] GitHub の `default_branch` を `master` に戻す: 選択肢A（`master` を維持）
+  * [x] 現状: 2026-12-02 時点で `master`（確認済み）
+  * [x] 選択肢A: `master` を維持する(推奨:ベースブランチの前提と GitHub の設定が一致するため)
   * [ ] 選択肢B: 別のブランチをベースにする(備考:既存の前提と成果物の参照を変更する必要がある)
-* [ ] branch protection を設定するか否かを決定する（運用が単独承認のため、承認必須を実際に強制できるかは要議論）
+* [x] branch protection を設定するか否かを決定する: 選択肢B（必須ステータスチェックと force push / 削除禁止のみ設定）
   * [ ] 選択肢A: 承認必須を強制する(備考:単独運用では承認者が足りず、運用が回らない)
-  * [ ] 選択肢B: 必須ステータスチェックと force push / 削除禁止のみ設定する(推奨:単独運用でも回り、合意ゲートはマージ 1 点という方針と整合するため)
+  * [x] 選択肢B: 必須ステータスチェックと force push / 削除禁止のみ設定する(推奨:単独運用でも回り、合意ゲートはマージ 1 点という方針と整合するため)
   * [ ] 選択肢C: 設定しない(備考:直接 push や削除を機械的に防げない)
 
 ## パラメーター
 
-* [ ] 1. `squash_merge_commit_message` を `PR_BODY` にするか。レビュー支援のために PR 本文へ記述量が増えているため、マージコミットメッセージが煩雑化する懸念があり、現状 `COMMIT_MESSAGES` のままが妥当ではないか
-  * [ ] 選択肢A: `COMMIT_MESSAGES` のままにする(推奨:PR 本文は長く、履歴を汚すため。squash 自体を非推奨にし merge commit を推奨)
+* [x] 1. `squash_merge_commit_message` を `PR_BODY` にするか: 選択肢A（`COMMIT_MESSAGES` を維持し、merge commit を推奨）
+  * [x] 選択肢A: `COMMIT_MESSAGES` のままにする(推奨:PR 本文は長く、履歴を汚すため。squash 自体を非推奨にし merge commit を推奨)
   * [ ] 選択肢B: `PR_BODY` にする(備考:PR 本文の記述量がマージコミットに載り、履歴が煩雑になる)
   * [ ] 選択肢C: `PR_TITLE` にする(備考:本文の情報が失われる)
-* [ ] 2. マージコミットメッセージに載せる最小限の情報（課題ID / PR 番号）をどう決めるか
+* [x] 2. マージコミットメッセージに載せる最小限の情報（課題ID / PR 番号）: 選択肢B（件名に `ISS-...` と `Change:` を追加）
   * [ ] 選択肢A: GitHub 既定のみにする(備考:課題ID/変更名を履歴から辿れない)
-  * [ ] 選択肢B: 件名に `ISS-...` と `Change:` を追加する(推奨:履歴から課題と変更を辿れるため)
+  * [x] 選択肢B: 件名に `ISS-...` と `Change:` を追加する(推奨:履歴から課題と変更を辿れるため)
   * [ ] 選択肢C: 本文に `Issue:` / `Change:` / PR 番号を追加する(備考:情報量は多いが、履歴の 1 行目では辿れない)
 
 ## 出典

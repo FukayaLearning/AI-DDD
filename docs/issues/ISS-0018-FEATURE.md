@@ -1,6 +1,6 @@
 ---
 id: ISS-0018-FEATURE
-status: hold
+status: ready
 category: TOOL
 agreed: 2026-12-02
 change:
@@ -28,20 +28,20 @@ Provide reviewers with a consistent view of a change's intent, mapping between r
 
 ## Parameters
 
-* [ ] 1. Output destination: change directory / `docs/reviews/` / PR body
+* [x] 1. Output destination: Option B (`docs/reviews/<change>/guide.md`)
   * [ ] Option A: `evidence/review-guide.md` in the change directory (Note: hard to reference after archiving)
-  * [ ] Option B: `docs/reviews/<change>/guide.md` (Recommended: persists after archiving and can be referenced from the PR)
+  * [x] Option B: `docs/reviews/<change>/guide.md` (Recommended: persists after archiving and can be referenced from the PR)
   * [ ] Option C: PR body only (Note: can be edited or deleted)
-* [ ] 2. Generation timing: after archive / at PR creation / explicit command
+* [x] 2. Generation timing: Option C (generate via explicit command)
   * [ ] Option A: Auto-generate after archiving (Note: makes archive heavier and reviewing generated content harder)
   * [ ] Option B: Generate at PR creation (Note: must be run every time a PR is created)
-  * [ ] Option C: Generate via explicit command (Recommended: allows the author to inspect the content before attaching it to the PR)
-* [ ] 3. Whether to auto-post to the PR body or only generate a file
+  * [x] Option C: Generate via explicit command (Recommended: allows the author to inspect the content before attaching it to the PR)
+* [x] 3. Whether to auto-post to the PR body or only generate a file: Option B (generate file only; PR body is summary and link)
   * [ ] Option A: Auto-post to the PR body (Note: requires managing edit permissions and timing for the PR body)
-  * [ ] Option B: Generate a file only, and keep the PR body as a summary and link (Recommended: puts details in the guide and avoids bloating the PR body)
-* [ ] 4. Division of responsibilities for checklist items that can be mechanically checked (N2/N4)
+  * [x] Option B: Generate a file only, and keep the PR body as a summary and link (Recommended: puts details in the guide and avoids bloating the PR body)
+* [x] 4. Division of responsibilities for checklist items that can be mechanically checked (N2/N4): Option B (delegate mechanically checkable items to CI)
   * [ ] Option A: Put everything in the guide for humans to verify (Note: pushes mechanically checkable items onto humans)
-  * [ ] Option B: Delegate mechanically checkable items to CI and focus the guide on human checks (Recommended: reduces review load and avoids duplication)
+  * [x] Option B: Delegate mechanically checkable items to CI and focus the guide on human checks (Recommended: reduces review load and avoids duplication)
 
 ## Source
 - Origin: 2026-12-02 review-load review

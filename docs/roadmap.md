@@ -5,15 +5,15 @@
 | ID | Category | Title | Agreed | Change | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | ISS-0007-CHORE | DOC | Add basic design artifacts (system spec, API, screens, data models, tables, external interfaces) | 2026-11-30 | - | hold |
-| ISS-0008-CHORE | QUAL | Record review feedback and agreement evidence in repository files | 2026-11-30 | - | hold |
-| ISS-0009-FEATURE | QUAL | Determine the base branch and build initialization hearing and merge method into the product | 2026-11-30 | - | hold |
+| ISS-0008-CHORE | QUAL | Record review feedback and agreement evidence in repository files | 2026-11-30 | - | ready |
+| ISS-0009-FEATURE | QUAL | Determine the base branch and build initialization hearing and merge method into the product | 2026-11-30 | - | ready |
 | ISS-0012-CHORE | ARCH | Document the conversion procedure from requirements to requirements/specs and design for reproducibility | 2026-11-30 | - | hold |
-| ISS-0018-FEATURE | TOOL | Generate a human review guide and PR body from change artifacts | 2026-12-02 | - | hold |
-| ISS-0019-FEATURE | TOOL | Extend the pre-review CI gate with artifact completeness checks | 2026-12-02 | - | hold |
-| ISS-0020-FEATURE | QUAL | Verify evidence freshness and reproducibility, and generate index.md | 2026-12-02 | - | hold |
+| ISS-0018-FEATURE | TOOL | Generate a human review guide and PR body from change artifacts | 2026-12-02 | - | ready |
+| ISS-0019-FEATURE | TOOL | Extend the pre-review CI gate with artifact completeness checks | 2026-12-02 | - | ready |
+| ISS-0020-FEATURE | QUAL | Verify evidence freshness and reproducibility, and generate index.md | 2026-12-02 | - | ready |
 | ISS-0055-CHORE | DOC | Polish glossary representation table (IPA reference) and USDM label definitions | 2026-12-29 | - | hold |
-| ISS-0056-FEATURE | TOOL | Define loop engineering review modes and execution profiles | 2027-01-01 | - | hold |
-| ISS-0057-FEATURE | ARCH | Rationalize branch strategy and batch-branch exceptions for loop engineering | 2027-01-01 | - | hold |
-| ISS-0058-FEATURE | QUAL | Allow AI development loops to continue with configurable provisional external specifications | 2027-01-01 | - | hold |
-| ISS-0059-FEATURE | TOOL | Implement AI review, fix, and merge workflows for HITL/HOTL/HOOTL execution profiles | 2027-01-01 | - | hold |
-| ISS-0060-FEATURE | TOOL | Define HOOTL Sub-Issue creation and issue-flow tracking | 2027-01-01 | - | hold |
+| ISS-0056-FEATURE | TOOL | Define loop engineering review modes and execution profiles | 2027-01-01 | - | ready |
+| ISS-0057-FEATURE | ARCH | Rationalize branch strategy and batch-branch exceptions for loop engineering | 2027-01-01 | - | ready |
+| ISS-0058-FEATURE | QUAL | Allow AI development loops to continue with configurable provisional external specifications | 2027-01-01 | - | ready |
+| ISS-0059-FEATURE | TOOL | Implement AI review, fix, and merge workflows for HITL/HOTL/HOOTL execution profiles | 2027-01-01 | - | ready |
+| ISS-0060-FEATURE | TOOL | Define HOOTL Sub-Issue creation and issue-flow tracking | 2027-01-01 | - | ready |

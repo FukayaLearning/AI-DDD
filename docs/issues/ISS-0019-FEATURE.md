@@ -1,6 +1,6 @@
 ---
 id: ISS-0019-FEATURE
-status: hold
+status: ready
 category: TOOL
 agreed: 2026-12-02
 change:
@@ -35,17 +35,17 @@ Catch every defect that can be checked mechanically in CI before a human reviews
 
 ## Parameters
 
-* [ ] 1. Design of the root profile (full `verify` vs. docs/i18n/roadmap only)
+* [x] 1. Design of the root profile (full `verify` vs. docs/i18n/roadmap only): Option B (profile limited to docs/i18n/roadmap/evidence)
   * [ ] Option A: Run full `verify` (Note: causes false positives because the root does not use the 4-layer structure)
-  * [ ] Option B: Provide a profile limited to docs/i18n/roadmap/evidence (Recommended: avoids false positives and serves as a pre-review gate)
+  * [x] Option B: Provide a profile limited to docs/i18n/roadmap/evidence (Recommended: avoids false positives and serves as a pre-review gate)
   * [ ] Option C: Do not provide a profile; list individual commands (Note: makes CI maintenance cumbersome)
-* [ ] 2. How to handle `evidence --check` on PRs with no active change
+* [x] 2. How to handle `evidence --check` on PRs with no active change: Option B (skip and log the skip)
   * [ ] Option A: Always run and fail (Note: causes unnecessary failures on PRs with no change)
-  * [ ] Option B: Skip when no active change exists and log the skip (Recommended: avoids unnecessary failures while keeping execution status visible)
+  * [x] Option B: Skip when no active change exists and log the skip (Recommended: avoids unnecessary failures while keeping execution status visible)
   * [ ] Option C: Always skip (Note: misses missing evidence)
-* [ ] 3. Scope of the docs link check
+* [x] 3. Scope of the docs link check: Option B (README / docs / openspec specs / examples)
   * [ ] Option A: README only (Note: misses broken links in docs/specs)
-  * [ ] Option B: README / docs / openspec specs / examples (Recommended: checks all documents referenced during review)
+  * [x] Option B: README / docs / openspec specs / examples (Recommended: checks all documents referenced during review)
   * [ ] Option C: docs only (Note: misses README and specs)
 
 ## Source

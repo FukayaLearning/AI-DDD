@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0008-CHORE.md sha256=7c4b94af85b30651ef9a4774de81e53ed450e623f6a02ae86638dc904a31ae69 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0008-CHORE.md sha256=7868272ffbc52755b85fc944f1dbae0e5bc63d65bcc42e17c8b690670193b636 locale=ja -->
 
 # ISS-0008-CHORE: Record review feedback and agreement evidence in repository files
 
@@ -26,22 +26,23 @@
 
 ## パラメーター
 
-* [ ] 1. 記録場所: 変更ディレクトリの `evidence/` 配下か、`docs/reviews/` のような永続文書か
+* [x] 1. 記録場所: 選択肢C（両方: 変更中は `evidence/`、archive 後 PR は `docs/reviews/`）
   * [ ] 選択肢A: 変更ディレクトリの `evidence/` 配下に置く(備考:archive 後の PR 指摘を変更ディレクトリに置けず、永続性がない)
   * [ ] 選択肢B: `docs/reviews/` に置く(備考:変更中の自己検証と分離される)
-  * [ ] 選択肢C: 両方（変更中は `evidence/`、archive 後 PR は `docs/reviews/`）(推奨:役割を分け、変更中と永続記録の両方を残せるため)
-* [ ] 2. 記録フォーマット（指摘 ID、指摘者、指摘元チャット、指摘内容、対応コミット、クローズ PR）
+  * [x] 選択肢C: 両方（変更中は `evidence/`、archive 後 PR は `docs/reviews/`）(推奨:役割を分け、変更中と永続記録の両方を残せるため)
+* [x] 2. 記録フォーマット（指摘 ID、指摘者、指摘元チャット、指摘内容、対応コミット、クローズ PR）: 選択肢B（front-matter＋表 `RV-<change>-NNN`）
   * [ ] 選択肢A: 自由記述にする(備考:機械検査できず、指摘の追跡が難しい)
-  * [ ] 選択肢B: front-matter＋表（`RV-<change>-NNN`、指摘元、指摘者、内容、status、addressed_by、closed_by）にする(推奨:指摘を追跡でき、status/commit/PR を機械検査できるため)
+  * [x] 選択肢B: front-matter＋表（`RV-<change>-NNN`、指摘元、指摘者、内容、status、addressed_by、closed_by）にする(推奨:指摘を追跡でき、status/commit/PR を機械検査できるため)
   * [ ] 選択肢C: GitHub コメントのみにする(備考:変更・削除されうるため証跡にならない)
-* [ ] 3. 指摘のクローズをどう機械検証するか
+* [x] 3. 指摘のクローズをどう機械検証するか: 選択肢B（open の残りと `addressed_by` の commit 存在を検査）
   * [ ] 選択肢A: open の残りを検査する(備考:commit の存在を確認できず、対応済みの主張を検証できない)
-  * [ ] 選択肢B: open の残りと `addressed_by` の commit 存在を検査する(推奨:リポジトリ内で再現可能な範囲で対応を検証できるため)
+  * [x] 選択肢B: open の残りと `addressed_by` の commit 存在を検査する(推奨:リポジトリ内で再現可能な範囲で対応を検証できるため)
   * [ ] 選択肢C: GitHub API で PR のマージまで検査する(備考:API 依存で再現性が下がる。補助として扱う)
-* [ ] 4. 対話中の指摘を対話中にファイルへ書き出すタイミングをどう決めるか
+* [x] 4. 対話・レビュー指摘をファイルへ書き出すタイミングと管理単位: 選択肢D（1指摘1ファイル＋コメントID＋観点別進捗＋集約）
   * [ ] 選択肢A: 指摘受領時に即時追記する(推奨:漏れを防ぎ、修正コミットに証跡を載せられるため)
   * [ ] 選択肢B: 対話の最後にまとめて追記する(備考:指摘が失われたり、対応コミットと分離したりする)
   * [ ] 選択肢C: 人間が手動で追記する(備考:記録漏れが起きうる)
+  * [x] 選択肢D: 複数エージェントによる並列レビューでファイル競合を防ぐため、1指摘ずつコメントID（GitHub 接続時は PR レビューコメントの ID と同一）を付けた別ファイルで管理し、観点ごとのレビュー進捗は別ファイル/ディレクトリで記録する。全レビュー完了後、関連する修正を1度にまとめて行えるよう関連指摘を1つに集約する（GitHub PR に個別レビューコメント記入済みの場合は集約後に削除する）
 
 ## 出典
 
