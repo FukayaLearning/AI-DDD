@@ -4,9 +4,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkDocsLinks } from "../src/docs-links.js";
 import {
   checkReviews,
   consolidateReviewFindings,
+  generateReviewGuide,
   getReviewDir,
   recordReviewFinding,
   setPerspectiveProgress,
@@ -194,6 +196,81 @@ assert.deepEqual(VALID_REVIEW_SCOPES, ["change", "persistent"]);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+}
+
+// 5. generateReviewGuide works for active & archived changes with zero broken links and CI/human split
+{
+  const dir = makeTmp();
+  try {
+    // Active change (without evidence/index.md yet)
+    const activeDir = path.join(dir, "openspec", "changes", "sample-active");
+    fs.mkdirSync(path.join(activeDir, "specs", "orders"), { recursive: true });
+    fs.writeFileSync(path.join(activeDir, "proposal.md"), "# Proposal\n\nIssue: ISS-0018-FEATURE\n");
+    fs.writeFileSync(path.join(activeDir, "design.md"), "# Design\n");
+    fs.writeFileSync(
+      path.join(activeDir, "specs", "orders", "spec.md"),
+      "## ADDED Requirements\n\n### Requirement: REQ-ORD-001 Place order\nSHALL place order.\n\n#### Scenario: SCN-ORD-001-01 Valid\n- **THEN** placed\n"
+    );
+    fs.mkdirSync(path.join(dir, "docs", "traceability"), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "docs", "traceability", "matrix.md"),
+      "| REQ-ORD-001 | src/orders.js | tests/orders.test.mjs |\n"
+    );
+
+    const helpRes = runCli(["review", "--help"]);
+    assert.equal(helpRes.status, 0);
+    assert.match(helpRes.stdout, /ai-ddd review guide/);
+
+    const cliWrite = runCli(["review", "--write", "--change", "sample-active", "--target", dir, "--json"]);
+    assert.equal(cliWrite.status, 0, cliWrite.stderr);
+    const guideData = JSON.parse(cliWrite.stdout);
+    assert.equal(guideData.issueId, "ISS-0018-FEATURE");
+    assert.equal(guideData.archived, false);
+    assert.ok(fs.existsSync(guideData.guidePath));
+    assert.ok(guideData.markdown.includes("### CI-Delegated Mechanical Checks"));
+    assert.ok(guideData.markdown.includes("### Human-Focused Review Checklist"));
+    assert.ok(guideData.markdown.includes("REQ-ORD-001"));
+    assert.ok(guideData.markdown.includes("src/orders.js"));
+    assert.equal(checkDocsLinks(dir).ok, true, JSON.stringify(checkDocsLinks(dir).errors));
+
+    // Archived change with evidence/index.md
+    const archDir = path.join(dir, "openspec", "changes", "archive", "2027-01-02-old-change");
+    fs.mkdirSync(path.join(archDir, "specs", "billing"), { recursive: true });
+    fs.mkdirSync(path.join(archDir, "evidence"), { recursive: true });
+    fs.writeFileSync(path.join(archDir, "proposal.md"), "# Proposal\n\nIssue: ISS-0001-FEATURE\n");
+    fs.writeFileSync(path.join(archDir, "evidence", "index.md"), "# Index\n");
+    fs.writeFileSync(path.join(archDir, "specs", "billing", "spec.md"), "### Requirement: Bill\nSHALL bill.\n");
+
+    const archRes = runCli(["review", "guide", "--change", "old-change", "--target", dir, "--json"]);
+    assert.equal(archRes.status, 0, archRes.stderr);
+    const archGuide = JSON.parse(archRes.stdout);
+    assert.equal(archGuide.archived, true);
+    assert.equal(archGuide.hasEvidenceIndex, true);
+    assert.ok(archGuide.markdown.includes("[evidence/index.md]"));
+    assert.equal(checkDocsLinks(dir).ok, true, JSON.stringify(checkDocsLinks(dir).errors));
+    assert.equal(checkReviews({ targetDir: dir }).skipped, true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 6. .github/pull_request_template.md carries required review guide metadata
+{
+  const tpl = fs.readFileSync(path.join(ROOT, ".github", "pull_request_template.md"), "utf8");
+  for (const token of [
+    "Issue:",
+    "Change:",
+    "Base Branch:",
+    "Mode:",
+    "Review-Unit:",
+    "docs/reviews/<change>/guide.md",
+    "evidence/index.md",
+    "## Recommended Reading Order",
+    "## Human-Focused Review Checklist",
+  ]) {
+    assert.ok(tpl.includes(token), `Missing '${token}' in .github/pull_request_template.md`);
+  }
+  assert.equal(fs.existsSync(path.join(ROOT, ".github", "PULL_REQUEST_TEMPLATE.md")), false);
 }
 
 console.log("PASS: durable review feedback record tests");

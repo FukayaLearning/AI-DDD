@@ -8,5 +8,5 @@
 
 ## Verification
 
-- [ ] 2.1 Extend `tests/reviews.test.mjs` covering `generateReviewGuide` (active & archived), CI vs human checklist split, safe links, CLI `--write`/`guide`/`--help`, and `.github/pull_request_template.md`
+- [x] 2.1 Extend `tests/reviews.test.mjs` covering `generateReviewGuide` (active & archived), CI vs human checklist split, safe links, CLI `--write`/`guide`/`--help`, and `.github/pull_request_template.md`
 - [ ] 2.2 [verify] Capture verification evidence under `evidence/2.2/` (`check.sh`, `result.txt`, `README.md`)
