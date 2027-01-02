@@ -1,9 +1,9 @@
 ---
 id: ISS-0020-FEATURE
-status: ready
+status: proposed
 category: QUAL
 agreed: 2026-12-02
-change:
+change: evidence-freshness-and-index
 source: https://github.com/FukayaLearning/AI-DDD/issues/20
 title: Verify evidence freshness and reproducibility, and generate index.md
 title_ja: evidence の鮮度・再現性を検査し、index.md を生成する

@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0020-FEATURE.md sha256=9cee78cb5451fbfdd0d07be1d95ca34ca58150450eb722355c4c1181241203c2 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0020-FEATURE.md sha256=6f3b3f6b4565a82238f43822f260d74f2a978534e103be42810b7a86029f4756 locale=ja -->
 
 # ISS-0020-FEATURE: evidence の鮮度・再現性を検査し、index.md を生成する
 
