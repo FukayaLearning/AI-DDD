@@ -1,6 +1,6 @@
 ---
 id: ISS-0009-FEATURE
-status: proposed
+status: review
 category: QUAL
 agreed: 2026-11-30
 change: base-branch-and-merge-policy

@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0009-FEATURE.md sha256=43371b253ba7395922896618910205a722b218294a798e9e3cf4f24036d88df7 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0009-FEATURE.md sha256=e7b8d9ba16ff75c0cb5344c41f5871a95e1d38fb6e7ae4289783627055489a0a locale=ja -->
 
 # ISS-0009-FEATURE: Determine the base branch and build initialization hearing and merge method into the product
 
