@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=git-policy.md sha256=7883e52ade12c91946fdfbca2051b3ffd6732f8fa63e4e77f790dddfb14b7914 locale=ja -->
+<!-- ai-ddd-translation: source=git-policy.md sha256=cb1c9c3a57103ab78240f7ca95a1715afdb0e3e4a5322d3588fbde94ea5d7094 locale=ja -->
 
 # Git ベースブランチおよびマージ方針
 
@@ -55,3 +55,20 @@ gh api --method PUT repos/FukayaLearning/AI-DDD/branches/master/protection \
 }
 EOF
 ```
+
+## 4. ブランチ戦略・バッチ例外・HOOTL マージ権限（`ISS-0057-FEATURE`）
+
+- **GitFlow 形式のブランチ進行（`ISS-0057#1` Option B、`ISS-0057#3` Option A）**:
+  - `feature/*` / `hotfix/*` / `chore/*` は 1 変更を含み、`develop`（または内部 `epic/*`）へマージする。
+  - `develop` は `release/*` ブランチの作成元である。
+  - `release/*` が `<git.baseBranch>`（`master`）向け `HOTL` バッチ PR の **最終人間レビュー単位** であり、`epic/*` は内部統合ブランチとする。
+- **バッチ PR スコープ例外（`ISS-0057#2` Option A、`#6` Option A）**:
+  - 複数変更 PR が `ai-ddd pr-scope` を通過できるのは、head ブランチが `git.batchBranchPatterns`（既定 `["epic/*", "release/*"]`）に一致し、**かつ** `loop:batch` / `batch:hotl` ラベル（`--batch-label`）または有効な `Mode: HOTL|HOOTL` + `Review-Unit:` PR 本文メタデータがある場合に限る。
+  - 例外許可時は `[Batch Branch Scope]` と情報サマリー `[Batch PR Size Summary]` を出力する。
+  - 自動生成された `chore/close-issue-*` フォローアップ PR は複数のアーカイブ済み変更（`archive/...`）のみであれば `[Post-Merge Archive Scope]` で許可される（アクティブ変更が混在する場合は失敗）。
+- **逐次 `openspec sync` タイミング（`ISS-0057#7` Option A）**:
+  - 仕様競合を小さく解決するため、各 feature を `epic/*` または `release/*` にマージする前に feature ごとに `openspec sync` を実行する。
+- **モード連動 post-merge フォローアップ PR（`ISS-0057#5` Option A）**:
+  - `HITL` / `HOTL` のフォローアップ PR は人間マージ待ちで残し、`HOOTL` のみ `git.postMergeFollowupMerge.HOOTL` が `"auto"` の場合に自動マージを許可する。
+- **HOOTL ベースブランチマージ権限（`ISS-0057#4` Option A — 唯一の正本）**:
+  - `<git.baseBranch>` への自律マージは `git.hootlMergePolicy`（`enabled`、`requireStrictCi`、`auditLogPath`）に従い、厳格自動ゲートの全通過と監査ログ記録を必須とする（既定 `enabled: false`）。

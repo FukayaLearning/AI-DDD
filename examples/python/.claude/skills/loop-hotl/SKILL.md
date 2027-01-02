@@ -12,8 +12,10 @@ This skill **coexists** with existing OpenSpec skills (`openspec-propose`, `open
 ## 1. Execution Profile
 
 - **Mode**: `HOTL`
-- **Review Unit**: EPIC or release batch branch (e.g., `epic/<name>`, `release/<version>`)
-- **Human Responsibility**: Upfront goal/parameter alignment, batch review approval at the boundary, and resolution of escalations.
+- **Review Unit**: GitFlow `release/*` batch branch as the final human review unit (`develop` is the source for `release/*`; `epic/*` branches are internal integration)
+- **Incremental Sync**: Run `openspec-sync-specs` per feature before merging into `epic/*` / `release/*`
+- **Post-Merge Follow-Up**: `HOTL` follow-up PRs remain open for human merge (`git.postMergeFollowupMerge.HOTL = "human"`)
+- **Human Responsibility**: Upfront goal/parameter alignment, batch review approval at the `release/*` boundary, and resolution of escalations.
 - **PR Metadata Labels**:
   - `Mode: HOTL`
   - `Review-Unit: <unit>`

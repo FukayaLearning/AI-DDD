@@ -13,6 +13,7 @@ This skill **coexists** with existing OpenSpec skills (`openspec-propose`, `open
 
 - **Mode**: `HOOTL`
 - **Review Unit**: Human-aligned parent goal / autonomous run
+- **Merge Authority**: Governed solely by `git.hootlMergePolicy` (`ISS-0057#4` — strict automated gates + audit log; disabled by default). Post-merge follow-up PRs follow `git.postMergeFollowupMerge.HOOTL` (`"auto"`).
 - **Human Responsibility**: Define the parent goal and autonomy guardrails, monitor generated reports and issue flow, and intervene on escalations.
 - **PR Metadata Labels**:
   - `Mode: HOOTL`

@@ -53,3 +53,21 @@ gh api --method PUT repos/FukayaLearning/AI-DDD/branches/master/protection \
 }
 EOF
 ```
+
+## 4. Branch Strategy, Batch Exemptions & HOOTL Merge Authority (`ISS-0057-FEATURE`)
+
+- **GitFlow-style branch progression (`ISS-0057#1` Option B, `ISS-0057#3` Option A)**:
+  - `feature/*` / `hotfix/*` / `chore/*` contain 1 change each and merge into `develop` (or an internal `epic/*` branch).
+  - `develop` is the source for `release/*` branches.
+  - `release/*` is the **final human review unit** for `HOTL` batch PRs targeting `<git.baseBranch>` (`master`); `epic/*` branches are internal integration branches.
+- **Batch PR scope exemption (`ISS-0057#2` Option A, `#6` Option A)**:
+  - Multi-change PRs pass `ai-ddd pr-scope` ONLY when the head branch matches `git.batchBranchPatterns` (default `["epic/*", "release/*"]`) **AND** either the `loop:batch` / `batch:hotl` label (`--batch-label`) or valid `Mode: HOTL|HOOTL` + `Review-Unit:` PR body metadata is present.
+  - Exempted batch PRs report `[Batch Branch Scope]` and informational `[Batch PR Size Summary]` instead of `[PR Size Warning]`.
+  - Automated `chore/close-issue-*` follow-up PRs may archive multiple batch changes (`archive/...`) with `[Post-Merge Archive Scope]`, but still fail if mixed with any active non-archive change.
+- **Incremental `openspec sync` timing (`ISS-0057#7` Option A)**:
+  - Run `openspec sync` per feature before merging into `epic/*` or `release/*` so spec conflicts are resolved incrementally.
+- **Mode-aware post-merge follow-up PRs (`ISS-0057#5` Option A)**:
+  - `HITL` and `HOTL` follow-up PRs remain open for human merge; `HOOTL` follow-up PRs may auto-merge when `git.postMergeFollowupMerge.HOOTL` is `"auto"`.
+- **HOOTL base-branch merge authority (`ISS-0057#4` Option A — single source of truth)**:
+  - Autonomous merges into `<git.baseBranch>` are governed solely by `git.hootlMergePolicy` (`enabled`, `requireStrictCi`, `auditLogPath`), requiring all strict automated gates to pass and writing an audit log entry. It is disabled by default (`enabled: false`).
+

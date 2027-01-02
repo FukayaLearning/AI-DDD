@@ -8,7 +8,7 @@
 
 ## 2. Docs & Loop Skills Sync
 
-- [ ] 2.1 Update `docs/git-policy.md` (+ stamped `.ja.md`) and `skills/loop-hotl/SKILL.md` / `skills/loop-hootl/SKILL.md` (synced to root + all 4 examples) with GitFlow `develop` -> `release`, per-feature `openspec sync`, and HOOTL merge authority policy; verify `node scripts/check-drift.mjs` exits 0
+- [x] 2.1 Update `docs/git-policy.md` (+ stamped `.ja.md`) and `skills/loop-hotl/SKILL.md` / `skills/loop-hootl/SKILL.md` (synced to root + all 4 examples) with GitFlow `develop` -> `release`, per-feature `openspec sync`, and HOOTL merge authority policy; verify `node scripts/check-drift.mjs` exits 0
 
 ## 3. Tests & Verification
 
