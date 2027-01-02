@@ -1,9 +1,9 @@
 ---
 id: ISS-0057-FEATURE
-status: ready
+status: proposed
 category: ARCH
 agreed: 2027-01-01
-change:
+change: branch-strategy-and-batch-scope
 source: https://github.com/FukayaLearning/AI-DDD/issues/57
 title: "Rationalize branch strategy and batch-branch exceptions for loop engineering"
 title_ja: "ループエンジニアリング向けにブランチ戦略とバッチブランチ例外を整理する"
