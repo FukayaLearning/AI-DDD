@@ -48,6 +48,11 @@ function runShell(cmd, args, cwd) {
     assert.ok(fs.existsSync(path.join(dir, "docs", "domain", "ubiquitous-language.md")));
     assert.ok(fs.existsSync(path.join(dir, "docs", "domain", "context-map.md")));
     assert.ok(fs.existsSync(path.join(dir, ".agents", "skills", "ddd-workflow", "SKILL.md")));
+    assert.ok(fs.existsSync(path.join(dir, ".agents", "skills", "loop-hotl", "SKILL.md")));
+    assert.ok(fs.existsSync(path.join(dir, ".agents", "skills", "loop-hootl", "SKILL.md")));
+    assert.ok(fs.existsSync(path.join(dir, ".claude", "skills", "loop-hotl", "SKILL.md")));
+    assert.ok(fs.existsSync(path.join(dir, ".github", "skills", "loop-hootl", "SKILL.md")));
+    assert.ok(fs.existsSync(path.join(dir, ".hermes", "skills", "loop-hotl", "SKILL.md")));
 
     const schemaText = fs.readFileSync(path.join(dir, "openspec", "schemas", "ddd-driven", "schema.yaml"), "utf8");
     assert.match(schemaText, /Git Workflow/);

@@ -12,7 +12,7 @@
 
 ## 2. Tests & End-to-End Verification
 
-- [ ] 2.1 Add unit and CLI tests in `tests/loop.test.mjs`, register it in `tests/run-all.mjs`, update `tests/cli.test.mjs` if installer skill assertions enumerate installed skills, and verify `node tests/loop.test.mjs` passes
+- [x] 2.1 Add unit and CLI tests in `tests/loop.test.mjs`, register it in `tests/run-all.mjs`, update `tests/cli.test.mjs` if installer skill assertions enumerate installed skills, and verify `node tests/loop.test.mjs` passes
 - [ ] 2.2 [verify] Run `npm test`, `npm run verify:examples`, `node bin/ai-ddd.js glossary --check --target .`, `node bin/ai-ddd.js roadmap --check --target .`, and `openspec validate loop-engineering-profiles --strict`, capturing POSIX `check.sh`, `result.txt` (ending with `EXIT_CODE=0`), and `README.md` under `openspec/changes/loop-engineering-profiles/evidence/2.2/`
 
 ## Workflow follow-up
