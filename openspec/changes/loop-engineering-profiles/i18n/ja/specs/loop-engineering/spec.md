@@ -1,0 +1,79 @@
+<!-- ai-ddd-translation: source=../../../../specs/loop-engineering/spec.md sha256=7296605157b24742f61e1221ff1c22c12527efeb687263c3d47e1585a236585c locale=ja -->
+
+# Spec Delta
+
+## Purpose
+
+第一級の HITL、HOTL、HOOTL レビューモードと実行プロファイル、マルチエージェント向け専用ループスキル、決定的なループ状態とチェックポイント管理、PR メタデータラベル付き統一構造化レポート、およびプラットフォーム用語集登録を定義する。
+
+## ADDED Requirements
+
+### Requirement: First-class review modes and execution profiles
+プラットフォームは、`HITL`、`HOTL`、`HOOTL` を、それぞれ異なる作業単位・レビュー境界・人間の責務を持つ第一級のレビューモードとして定義しなければならない（MUST）。モード選択は起動されたスキルと作業単位によって決定されなければならない（`openspec-propose` は `HITL`、`loop-hotl` は `HOTL`、`loop-hootl` は `HOOTL`）。
+
+#### Scenario: HITL mode maps to single-change review
+- **GIVEN** 開発者が1つの change に対して通常の OpenSpec ワークフローを起動する
+- **WHEN** 実行プロファイルが記録される
+- **THEN** レビューモードは `HITL` となり、レビュー境界はその単一 change になる
+
+#### Scenario: HOTL mode maps to EPIC or release batch review
+- **GIVEN** 開発者が EPIC または release バッチに対して `loop-hotl` スキルを起動する
+- **WHEN** 実行プロファイルが初期化される
+- **THEN** レビューモードは `HOTL` となり、最初に人間と目標をすり合わせ、バッチ境界で人間がレビューする
+
+#### Scenario: HOOTL mode maps to autonomous parent-goal execution
+- **GIVEN** 開発者が自律的な親目標に対して `loop-hootl` スキルを起動する
+- **WHEN** 実行プロファイルが初期化される
+- **THEN** レビューモードは `HOOTL` となり、人間は Issue の起票・完了・例外を観測する
+
+### Requirement: Dedicated loop skills and multi-agent distribution
+プラットフォームは、既存の OpenSpec スキルを置き換えることなく、併置される専用の `loop-hotl` および `loop-hootl` スキルを提供しなければならない（MUST）。両スキルはルートリポジトリにインストールされ、`ai-ddd init` によって選択されたすべての AI ツールのスキルディレクトリ（`.agents/skills/`、`.claude/skills/`、`.github/skills/`、`.hermes/skills/`）へ配布され、かつ `examples/*` とドリフトなしで同期されなければならない。
+
+#### Scenario: Project initialization deploys loop skills to selected tools
+- **GIVEN** `ai-ddd init --tools antigravity,claude,hermes,github-copilot` で新しいプロジェクトが初期化される
+- **WHEN** 初期化が完了する
+- **THEN** 選択された各ツールのスキルディレクトリ配下に `ddd-workflow`、`loop-hotl`、`loop-hootl` の `SKILL.md` が存在する
+
+#### Scenario: Drift check detects out-of-sync loop skills
+- **GIVEN** example リポジトリの `loop-hotl/SKILL.md` または `loop-hootl/SKILL.md` が変更または欠落している
+- **WHEN** `node scripts/check-drift.mjs` が実行される
+- **THEN** スクリプトは終了コード 1 で終了し、ドリフトまたは欠落したスキルファイルを報告する
+
+### Requirement: Deterministic loop state and checkpoint management
+CLI は `docs/loops/<run-id>/state.json` 配下のループ状態を決定的に管理するため、`ai-ddd loop init`、`ai-ddd loop checkpoint`、`ai-ddd loop report`、`ai-ddd loop check` を提供しなければならない（MUST）。状態レコードは、複数 change のループがセッション境界を越えて再開できるよう、`runId`、`mode`、`reviewUnit`、`branch`、`baseBranch`、`status`、`changes`、`provisionalTodos`、`risks`、`checkpoints` を保持しなければならない。
+
+#### Scenario: Initializing a loop run creates valid state
+- **GIVEN** 有効な `run-id`、レビューモード（`HITL`、`HOTL`、または `HOOTL`）、レビュー単位、ブランチ、ベースブランチがある
+- **WHEN** `ai-ddd loop init --run-id <id> --mode <mode> --unit <unit>` が実行される
+- **THEN** `docs/loops/<run-id>/state.json` が status `active` および空の追跡リストで作成される
+
+#### Scenario: Recording a checkpoint updates loop progress
+- **GIVEN** `docs/loops/<run-id>/state.json` に初期化済みのループ実行が存在する
+- **WHEN** `ai-ddd loop checkpoint --run-id <id> --change <name> --status <status>` が実行される
+- **THEN** `state.json` の change エントリとタイムスタンプ付きチェックポイントが追加または更新される
+
+#### Scenario: Invalid mode or malformed state fails validation
+- **GIVEN** 無効な `--mode` 値、または必須フィールドを欠く `state.json` がある
+- **WHEN** `ai-ddd loop init` または `ai-ddd loop check` が実行される
+- **THEN** コマンドは終了コード 1 で終了し、具体的なバリデーションエラーを報告する
+
+### Requirement: Unified structured report and PR metadata labels
+`ai-ddd loop report` は `state.json` から `docs/loops/<run-id>/report.md` を生成しなければならない（MUST）。レポートには、対象 change 一覧、仕様差分の要約、暫定判断/TODO、検証エビデンスへのリンク、プロダクトの振る舞いの要約、Issue の流れの要約、未解決のリスクを含め、`docs/reviews/` 規約と整合させる。また、PR 説明用のメタデータラベル（`Mode: <HITL|HOTL|HOOTL>` および `Review-Unit: <unit>`）を出力しなければならない。
+
+#### Scenario: Generating a HOTL batch report produces all required sections
+- **GIVEN** 記録済みの change、暫定 TODO、リスク、チェックポイントを含むループ実行がある
+- **WHEN** `ai-ddd loop report --run-id <id>` が実行される
+- **THEN** すべての必須セクションと PR メタデータラベル `Mode:` および `Review-Unit:` を含む `docs/loops/<run-id>/report.md` が生成される
+
+#### Scenario: Report check passes when state and report are consistent
+- **GIVEN** 有効な `docs/loops/<run-id>/state.json` と生成済みの `report.md` を持つリポジトリがある
+- **WHEN** `ai-ddd loop check --target .` が実行される
+- **THEN** コマンドは終了コード 0 で終了し、PASS サマリーを報告する
+
+### Requirement: Platform glossary registration for loop engineering terms
+プラットフォーム用語集（`docs/glossary.md` および `docs/glossary.ja.md`）は、翻訳ヘッダーを同期した状態で `Loop Engineering`、`HITL`、`HOTL`、`HOOTL`、`Execution Profile`、`Batch Branch`、`Provisional Specification` を定義しなければならない（MUST）。
+
+#### Scenario: Glossary check passes with new loop engineering terms
+- **GIVEN** 7つの新しいプラットフォーム用語が `docs/glossary.md` と `docs/glossary.ja.md` に追加され、日本語 sibling が再スタンプされている
+- **WHEN** `ai-ddd glossary --check --target .` が実行される
+- **THEN** コマンドは欠落・陳腐化エラー 0 件で終了コード 0 で終了する

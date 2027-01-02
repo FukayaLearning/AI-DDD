@@ -1,0 +1,7 @@
+PASS: durable review feedback record tests
+PASS: docs links, agent-doc parity, docs profile, and zero-change skip tests
+Change 'durable-review-feedback-records' is valid
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (423 doc files checked)
+SKIP: No review feedback records found in /home/antigravity/FukayaLearning/AI-DDD
+PASS: Roadmap verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (30 issues, 8 proposals)
+EXIT_CODE=0

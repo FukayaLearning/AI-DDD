@@ -30,20 +30,55 @@ jobs:
       - name: Check PR scope and size thresholds
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.head_ref }}
           HAS_REVIEW_EXCEPTION: ${{ contains(github.event.pull_request.labels.*.name, 'review:exception') }}
+          HAS_BATCH_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'loop:batch') || contains(github.event.pull_request.labels.*.name, 'batch:hotl') }}
         run: |
           printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          EXTRA_ARGS="--head $HEAD_REF"
           if [ "$HAS_REVIEW_EXCEPTION" = "true" ]; then
-            node bin/ai-ddd.js pr-scope --target . --base "origin/${{ github.base_ref }}" --allow-multiple --pr-body-file "$RUNNER_TEMP/pr-body.md"
-          else
-            node bin/ai-ddd.js pr-scope --target . --base "origin/${{ github.base_ref }}" --pr-body-file "$RUNNER_TEMP/pr-body.md"
+            EXTRA_ARGS="$EXTRA_ARGS --allow-multiple"
           fi
+          if [ "$HAS_BATCH_LABEL" = "true" ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --batch-label"
+          fi
+          # shellcheck disable=SC2086
+          node bin/ai-ddd.js pr-scope --target . --base "origin/${{ github.base_ref }}" $EXTRA_ARGS --pr-body-file "$RUNNER_TEMP/pr-body.md"
 
       - name: Check glossary reference integrity
         run: node bin/ai-ddd.js glossary --check --target .
 
-      - name: Verify root docs and translations
-        run: node bin/ai-ddd.js verify --target .
+      - name: Verify root docs, links, evidence, and translations
+        run: node bin/ai-ddd.js verify --profile docs --target .
+
+      - name: Check AGENTS.md and CLAUDE.md synchronization
+        run: diff -u AGENTS.md CLAUDE.md
+
+      - name: Check verification evidence for active changes
+        run: node bin/ai-ddd.js evidence --check --target .
+
+      - name: Validate OpenSpec specs and active changes
+        run: |
+          openspec validate --specs
+          FOUND=0
+          for d in openspec/changes/*; do
+            [ -d "$d" ] || continue
+            NAME="$(basename "$d")"
+            [ "$NAME" = "archive" ] && continue
+            FOUND=1
+            openspec validate "$NAME" --strict
+          done
+          if [ "$FOUND" -eq 0 ]; then
+            echo "SKIP: No active OpenSpec changes found for strict validation"
+          fi
+
+      - name: Check example traceability matrix freshness
+        run: |
+          for ex in examples/typescript examples/python examples/go examples/rust; do
+            [ -d "$ex" ] || continue
+            node bin/ai-ddd.js trace --check --target "$ex"
+          done
+          git diff --exit-code examples/*/docs/traceability/matrix.md
 
       - name: Regenerate roadmap and fail on diff
         run: |

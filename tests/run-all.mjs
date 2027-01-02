@@ -58,6 +58,26 @@ execFileSync(process.execPath, [path.join(ROOT, "tests", "pr-scope.test.mjs")], 
   cwd: ROOT,
   stdio: "inherit",
 });
+execFileSync(process.execPath, [path.join(ROOT, "tests", "loop.test.mjs")], {
+  cwd: ROOT,
+  stdio: "inherit",
+});
+execFileSync(process.execPath, [path.join(ROOT, "tests", "git-policy.test.mjs")], {
+  cwd: ROOT,
+  stdio: "inherit",
+});
+execFileSync(process.execPath, [path.join(ROOT, "tests", "docs-links.test.mjs")], {
+  cwd: ROOT,
+  stdio: "inherit",
+});
+execFileSync(process.execPath, [path.join(ROOT, "tests", "provisional.test.mjs")], {
+  cwd: ROOT,
+  stdio: "inherit",
+});
+execFileSync(process.execPath, [path.join(ROOT, "tests", "reviews.test.mjs")], {
+  cwd: ROOT,
+  stdio: "inherit",
+});
 
 const examplesDir = path.join(ROOT, "examples");
 if (fs.existsSync(examplesDir)) {

@@ -1,10 +1,34 @@
 ## Summary
 
-<!-- Briefly describe what this PR changes and why. -->
+<!-- Keep this concise: summarize intent and link to the generated review guide rather than duplicating its contents. -->
 
-## Related Issue
+## Related Issue & Metadata
 
-- `ISS-<NNNN>-<TYPE>` / #<N>
+- Issue: `ISS-<NNNN>-<TYPE>` / #<N>
+- Change: `<change-name>`
+- Base Branch: `master` (configured in `ai-ddd.config.json` `git.baseBranch`)
+- Mode: `HITL` <!-- `HITL` | `HOTL` | `HOOTL` -->
+- Review-Unit: `<change-name>` <!-- single change, `release/<ver>`, or parent goal -->
+- Merge Method: **Merge commit** (`<summary> (ISS-<NNNN>-<TYPE>, Change: <change>)`; see `docs/git-policy.md`)
+- Human Review Guide: `docs/reviews/<change>/guide.md` (generate via `node bin/ai-ddd.js review --write --change <change>`)
+- Evidence Index: `openspec/changes/<change>/evidence/index.md` (or `openspec/changes/archive/<date>-<change>/evidence/index.md`)
+
+## Recommended Reading Order
+
+1. `docs/reviews/<change>/guide.md`
+2. `openspec/changes/<change>/proposal.md` and delta `specs/`
+3. `openspec/changes/<change>/design.md`
+4. `openspec/changes/<change>/evidence/index.md`
+5. Implementation & test diff
+
+## Human-Focused Review Checklist
+
+<!-- Mechanically checkable items (schema strict validation, translations, glossary, roadmap, evidence freshness, doc links, layer deps, leakage) are delegated to CI. Focus human review here: -->
+
+- [ ] Specification intent matches the agreed Issue goals and edge cases
+- [ ] Ubiquitous Language terms are accurate and consistent across code and docs
+- [ ] Business trade-offs, security boundaries, and rollback safety are acceptable
+- [ ] Translation meaning (`*.ja.md`, `i18n/ja/`) accurately reflects base-language intent
 
 ## Review Notes
 
@@ -16,11 +40,13 @@
 
 <!-- Required ONLY when this PR modifies 2 or more OpenSpec changes. Document why the changes cannot be split and apply the `review:exception` label. Leave empty for single-change PRs. -->
 
-## Verification
+## Verification (CI-Delegated)
 
 - [ ] `node bin/ai-ddd.js roadmap --check --target . --base origin/master`
 - [ ] `node bin/ai-ddd.js pr-scope --target . --base origin/master`
 - [ ] `node bin/ai-ddd.js glossary --check --target .`
-- [ ] `node bin/ai-ddd.js verify --target .`
-- [ ] `npm test`
+- [ ] `node bin/ai-ddd.js evidence --check --target .`
+- [ ] `node bin/ai-ddd.js review check --target .`
+- [ ] `node bin/ai-ddd.js verify --profile docs --target .`
+- [ ] `npm test -- --require-all`
 - [ ] `npm run verify:examples`

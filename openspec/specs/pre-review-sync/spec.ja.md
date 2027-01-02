@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=9c93fec90603cd4cb01c5e3d1b3234042dfc84df8a74b68ed8c1ed3881d4de2d locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=bc4ae1911cacf965c6de932ffb6f466bf68b7b5c2b280b81a76180e25e396a49 locale=ja -->
 
 # pre-review-sync 仕様
 
@@ -76,3 +76,32 @@
 - **GIVEN** `.github/pull_request_template.md`
 - **WHEN** コントリビュータが pull request を作成する
 - **THEN** テンプレートには `.gitattributes` で生成物が折りたたまれる旨、翻訳ファイルが人間レビューのため表示されたままになる旨、および検証コマンド一覧が記載されている
+
+### Requirement: Merge commit policy and solo branch protection documentation
+リポジトリは `docs/git-policy.md`（およびスタンプ済み `docs/git-policy.ja.md`）を提供し、設定済みベースブランチ、マージコミット推奨（`COMMIT_MESSAGES`、squash はコミットの `author` からマージ実行者を失うため非推奨）、マージコミット件名形式（`<summary> (ISS-<NNNN>-<TYPE>, Change: <change>)`）、およびソロ/チームのブランチ保護方針（`pre-review-sync` 必須チェック、force push・削除禁止）を文書化しなければならない（MUST）。`AGENTS.md`、`CLAUDE.md`、`.github/pull_request_template.md` はこの方針を参照しなければならない（MUST）。
+
+#### Scenario: Git policy documents merge traceability and solo protection
+- **GIVEN** リポジトリ内の `docs/git-policy.md` と `docs/git-policy.ja.md`
+- **WHEN** 文書を検査し `ai-ddd verify --target .` を実行する
+- **THEN** 両方にマージ実行者トレーサビリティ、`COMMIT_MESSAGES`、`ISS-...` + `Change:` 件名形式、ソロ向け `gh api` ブランチ保護手順が記載され、翻訳検査が成功する
+
+#### Scenario: Pull request template surfaces base branch and merge subject guidance
+- **GIVEN** `.github/pull_request_template.md`
+- **WHEN** コントリビューターが PR を開く
+- **THEN** テンプレートにベースブランチ参照と `ISS-<NNNN>-<TYPE>` / `Change: <change>` に沿ったマージコミット件名の案内が含まれる
+
+### Requirement: Artifact completeness checks in pre-review CI workflow
+`.github/workflows/pr-check.yml` は `ai-ddd verify --profile docs --target .`、`ai-ddd evidence --check --target .`、アクティブ変更の `openspec validate --strict`（0 件時はスキップログ）、`openspec validate --specs`、`diff -u AGENTS.md CLAUDE.md`、および example のトレーサビリティ鮮度検査を実行しなければならない（MUST）。
+
+#### Scenario: Pre-review CI workflow executes completeness checks
+- **GIVEN** `.github/workflows/pr-check.yml`
+- **WHEN** ワークフロー定義を検査する
+- **THEN** 上記のすべての完全性検査ステップが含まれている
+
+### Requirement: PR template references review guide and human checklist
+`.github/pull_request_template.md` は `Issue`、`Change`、`Base Branch`、`Mode`、`Review-Unit` のプレースホルダー、`docs/reviews/<change>/guide.md` および `evidence/index.md` への参照、推奨の読む順番、機械検査を CI へ委任する人間向けレビューチェックリストを含まなければならない（MUST）。
+
+#### Scenario: PR template carries review guide and metadata fields
+- **GIVEN** `.github/pull_request_template.md`
+- **WHEN** テンプレートを検査したとき
+- **THEN** `Issue`、`Change`、`Base Branch`、`Mode`、`Review-Unit`、`guide.md`、`evidence/index.md`、読む順番、人間向けチェックリストが含まれる

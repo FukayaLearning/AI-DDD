@@ -41,6 +41,13 @@ The glossary MUST NOT define domain proper nouns. The ubiquitous language (UL) i
 | Change | Change | An OpenSpec unit of work under `openspec/changes/<name>/` containing a proposal, delta specs, design, and tasks. |
 | Evidence | Evidence | The `evidence/<task-id>/` artifacts that prove a `[verify]` task result: `README.md` plus `check.sh` and `result.txt`, or `review.md`; see [change evidence](../openspec/specs/change-evidence/spec.md). |
 | Traceability | Traceability | The chain from an issue to a proposal, requirements, scenarios, test cases, tests, and implementation annotations (`ISS-` → `REQ-` → `SCN-` → `UT-`/`IT-` → `@implements`). |
+| Loop Engineering | Loop Engineering | Structured multi-change and autonomous AI development workflows backed by deterministic CLI state, checkpoints, automated verification gates, and explicit human review boundaries. |
+| HITL | Human-in-the-Loop (HITL) | Review mode where a human reviews and approves each single OpenSpec change before merging. |
+| HOTL | Human-on-the-Loop (HOTL) | Review mode where goals and parameters are aligned upfront, AI executes a batch of changes (such as an EPIC or release) autonomously with checkpoints, and the human reviews at the batch boundary. |
+| HOOTL | Human-out-of-the-Loop (HOOTL) | Review mode where AI executes work autonomously under a human-aligned parent goal and strict automated gates, while the human observes issue intake, completion, and escalations. |
+| Execution Profile | Execution Profile | The configured combination of review mode (`HITL`, `HOTL`, or `HOOTL`), review unit, merge authority, loop limits, and reporting requirements for a workflow run. |
+| Batch Branch | Batch Branch | An EPIC or release branch grouping multiple OpenSpec changes for coordinated integration and `HOTL` batch review, exempted from `1 PR = 1 change` only under explicit auditable criteria. |
+| Provisional Specification | Provisional Specification | A deferrable external user-visible specification implemented with a configurable provisional default (overridable via environment variable or config file) and tracked as a TODO so development loops do not stall waiting for human input. |
 
 ## DDD Strategic Terms
 

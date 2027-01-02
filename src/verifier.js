@@ -7,7 +7,10 @@ import { verifyTranslations, verifyUiCatalogs } from "./i18n.js";
 import { checkRoadmap } from "./roadmap.js";
 import { checkSpecLeakage } from "./leakage.js";
 import { verifyIntegrationChecklists, verifyTestCaseIds } from "./test-spec.js";
-import { analyzeTraceability } from "./tracer.js";
+import { analyzeTraceability, renderTraceabilityMatrix } from "./tracer.js";
+import { checkDocsLinks } from "./docs-links.js";
+import { verifyEvidence } from "./evidence.js";
+import { checkReviews } from "./reviews.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PLATFORM_SCHEMA_PATH = path.resolve(__dirname, "..", "schemas", "ddd-driven", "schema.yaml");
@@ -517,6 +520,36 @@ function verifyModelIntegrity(absTarget, domainSources, allSources, cfg) {
   return findings;
 }
 
+export function checkAgentsClaudeSync(targetDir) {
+  const absTarget = path.resolve(targetDir);
+  const errors = [];
+  const pairs = [
+    { a: "AGENTS.md", b: "CLAUDE.md", skipFirstLine: false },
+    { a: "AGENTS.ja.md", b: "CLAUDE.ja.md", skipFirstLine: true },
+  ];
+  for (const { a, b, skipFirstLine } of pairs) {
+    const pathA = path.join(absTarget, a);
+    const pathB = path.join(absTarget, b);
+    if (!fs.existsSync(pathA) && !fs.existsSync(pathB)) continue;
+    if (!fs.existsSync(pathA) || !fs.existsSync(pathB)) {
+      const missing = fs.existsSync(pathA) ? b : a;
+      errors.push(`[Agent Doc Drift] ${missing}:1 missing counterpart for ${a}/${b} pair`);
+      continue;
+    }
+    const linesA = fs.readFileSync(pathA, "utf8").replace(/\r\n/g, "\n").split("\n");
+    const linesB = fs.readFileSync(pathB, "utf8").replace(/\r\n/g, "\n").split("\n");
+    const startIdx = skipFirstLine ? 1 : 0;
+    const maxLen = Math.max(linesA.length, linesB.length);
+    for (let i = startIdx; i < maxLen; i++) {
+      if (linesA[i] !== linesB[i]) {
+        errors.push(`[Agent Doc Drift] ${b}:${i + 1} differs from ${a}:${i + 1}`);
+        break;
+      }
+    }
+  }
+  return errors;
+}
+
 export function verifyProject(targetDir, options = {}) {
   const absTarget = path.resolve(targetDir);
   const errors = [];
@@ -536,11 +569,21 @@ export function verifyProject(targetDir, options = {}) {
   if (loadedCfg.error) {
     errors.push(`Invalid ${path.basename(loadedCfg.path)}: ${loadedCfg.error}`);
   }
+  if (options.profile !== undefined && options.profile !== "ddd" && options.profile !== "docs") {
+    return {
+      ok: false,
+      target: absTarget,
+      errors: [`Invalid --profile '${options.profile}' (expected 'ddd' or 'docs')`],
+      warnings,
+      stats: { filesChecked: 0, driverFilesChecked: 0 },
+    };
+  }
+  const activeProfile = options.profile ?? loadedCfg.config?.verification?.profile ?? "ddd";
   const localeConfig = loadedCfg.config?.locale ?? { base: "en", supported: [] };
-  if (loadedCfg.config?.verification?.profile === "docs") {
+  if (activeProfile === "docs") {
     errors.push(
       ...verifyTranslations(absTarget, localeConfig, warnings, {
-        extraPaths: loadedCfg.config.verification.docs,
+        extraPaths: loadedCfg.config?.verification?.docs ?? [],
       })
     );
     const glossaryReport = verifyGlossary(absTarget);
@@ -551,12 +594,30 @@ export function verifyProject(targetDir, options = {}) {
     if (!roadmapReport.skipped) {
       errors.push(...roadmapReport.errors);
     }
+    const evidenceReport = verifyEvidence(absTarget);
+    if (!evidenceReport.skipped) {
+      errors.push(...evidenceReport.errors);
+    }
+    const linksReport = checkDocsLinks(absTarget);
+    errors.push(...linksReport.errors);
+    errors.push(...checkAgentsClaudeSync(absTarget));
+    const reviewReport = checkReviews({ targetDir: absTarget });
+    if (!reviewReport.skipped) {
+      errors.push(...reviewReport.errors);
+    }
     return {
       ok: errors.length === 0,
       target: absTarget,
       errors,
       warnings,
-      stats: { filesChecked: 0, driverFilesChecked: 0, profile: "docs" },
+      stats: {
+        filesChecked: 0,
+        driverFilesChecked: 0,
+        docFilesChecked: linksReport.filesChecked,
+        evidenceSkipped: Boolean(evidenceReport.skipped),
+        reviewsSkipped: Boolean(reviewReport.skipped),
+        profile: "docs",
+      },
     };
   }
 
@@ -750,10 +811,26 @@ export function verifyProject(targetDir, options = {}) {
   // 5. Traceability check
   const traceReport = analyzeTraceability(absTarget);
   v2Sink.push(...traceReport.errors);
+  const matrixPath = path.join(absTarget, "docs", "traceability", "matrix.md");
+  if (fs.existsSync(matrixPath)) {
+    const actualMatrix = fs.readFileSync(matrixPath, "utf8").replace(/\r\n/g, "\n");
+    const expectedMatrix = renderTraceabilityMatrix(traceReport).replace(/\r\n/g, "\n");
+    if (actualMatrix !== expectedMatrix) {
+      v2Sink.push(
+        `[Stale Traceability Matrix] docs/traceability/matrix.md is outdated; run 'ai-ddd trace --target .'`
+      );
+    }
+  }
 
   // 6. Test specifications & test case IDs
   v2Sink.push(...verifyIntegrationChecklists(absTarget));
   v2Sink.push(...verifyTestCaseIds(absTarget));
+
+  // 7. Durable review feedback records
+  const reviewReport = checkReviews({ targetDir: absTarget });
+  if (!reviewReport.skipped) {
+    errors.push(...reviewReport.errors);
+  }
 
   return {
     ok: errors.length === 0,

@@ -215,3 +215,79 @@ The CLI SHALL provide `ai-ddd doctor [--target <dir>] [--dist <docker|binary|lib
 - **GIVEN** `ai-ddd doctor --target <dir> --json` is executed
 - **WHEN** probing finishes
 - **THEN** stdout contains JSON with `ok`, `requireAll`, `distribution`, `tools`, `missingRequired`, and `missingOptional`
+
+### Requirement: Base branch initialization and Git policy configuration
+`ai-ddd init` SHALL accept `--base-branch <name>` (and prompt interactively using the detected Git default branch, falling back to `master` outside Git) and persist `git: { baseBranch, mergeMethod, mergeCommitSubjectFormat }` in `ai-ddd.config.json`. `loadProjectConfig` MUST validate `git.baseBranch` and `git.mergeMethod` (`merge`, `squash`, or `rebase`) while providing backward-compatible defaults when `git` is omitted.
+
+#### Scenario: Non-interactive init persists explicit base branch
+- **GIVEN** a target directory initialized with `ai-ddd init --base-branch main --yes`
+- **WHEN** `ai-ddd.config.json` is loaded
+- **THEN** `config.git.baseBranch` is `"main"`, `config.git.mergeMethod` is `"merge"`, and the subject format includes `ISS-<NNNN>-<TYPE>` and `Change: <change>`
+
+#### Scenario: Invalid base branch or merge method is rejected
+- **GIVEN** `--base-branch "bad branch"` or `ai-ddd.config.json` with `git.mergeMethod: "fast-forward"`
+- **WHEN** `ai-ddd init` or `loadProjectConfig` runs
+- **THEN** validation fails with a clear error message
+
+#### Scenario: Existing config without git section keeps safe defaults
+- **GIVEN** an existing `ai-ddd.config.json` without a `git` field
+- **WHEN** `loadProjectConfig` parses it
+- **THEN** `config.git.baseBranch` defaults to `"master"` and `config.git.mergeMethod` defaults to `"merge"`
+
+### Requirement: Config-driven base branch defaults across CLI commands
+`ai-ddd pr-scope` and `ai-ddd loop init` SHALL default their base branch to `config.git.baseBranch` when `--base` is omitted (using `origin/<baseBranch>` for `pr-scope` and `<baseBranch>` for `loop init`), falling back to `master` when no config exists. Generated `openspec/config.yaml` and `AGENTS.md` MUST record the configured base branch and merge-commit policy.
+
+#### Scenario: Loop init inherits configured base branch
+- **GIVEN** a repository with `ai-ddd.config.json` setting `git.baseBranch: "main"`
+- **WHEN** `ai-ddd loop init --run-id demo --mode HOTL --unit epic/demo` runs without `--base`
+- **THEN** `state.json` records `baseBranch: "main"`
+
+#### Scenario: Generated AGENTS.md documents merge commit policy
+- **GIVEN** a project initialized with `ai-ddd init --base-branch main --yes`
+- **WHEN** the generated `AGENTS.md` and `openspec/config.yaml` are inspected
+- **THEN** both reference `main` as the base branch, recommend merge commits over squash merges, and include the `ISS-<NNNN>-<TYPE>` and `Change:` subject convention
+
+### Requirement: Docs verification profile, link checking, and agent-doc parity
+`ai-ddd verify` SHALL accept `--profile <ddd|docs>` (overriding `verification.profile` in config). Under the `docs` profile, it MUST run translation checks, glossary checks, roadmap checks, evidence checks, relative link/anchor checks across `README`/`docs`/`openspec/specs`/`examples` (reporting `<file>:<line>`), and `AGENTS.md`/`CLAUDE.md` parity checks (ignoring line 1 translation headers for `.ja.md`).
+
+#### Scenario: Broken relative doc link fails with file and line
+- **GIVEN** a Markdown file under `docs/` with a broken relative link on line 5
+- **WHEN** `ai-ddd verify --profile docs --target <dir>` runs
+- **THEN** the command fails with exit code 1 and reports `[Broken Doc Link]` with the file path and line `5`
+
+#### Scenario: AGENTS.md and CLAUDE.md drift fails verification
+- **GIVEN** `AGENTS.md` differs from `CLAUDE.md`
+- **WHEN** `ai-ddd verify --profile docs --target <dir>` runs
+- **THEN** the command fails with exit code 1 and reports `[Agent Doc Drift]`
+
+### Requirement: Evidence check skips cleanly when no active changes exist
+When `--change` is omitted and no active OpenSpec change exists under `openspec/changes/` (excluding `archive/`), `ai-ddd evidence --check` MUST exit with code 0, return `skipped: true` in JSON output, and print a `SKIP:` message logging the skip.
+
+#### Scenario: Zero active changes skips evidence check with log
+- **GIVEN** a repository with no active changes under `openspec/changes/`
+- **WHEN** `ai-ddd evidence --check --target <dir>` runs
+- **THEN** it exits with code 0 and prints a `SKIP:` line stating no active changes were found
+
+### Requirement: Traceability matrix freshness verification
+When `docs/traceability/matrix.md` exists in a `ddd-driven` project, `ai-ddd verify` MUST verify that its contents match the freshly rendered traceability matrix and fail with `[Stale Traceability Matrix]` when outdated.
+
+#### Scenario: Stale traceability matrix fails verification
+- **GIVEN** a `ddd-driven` project where `docs/traceability/matrix.md` differs from the rendered matrix
+- **WHEN** `ai-ddd verify --target <dir>` runs
+- **THEN** it fails with exit code 1 and reports `[Stale Traceability Matrix]`
+
+### Requirement: Review feedback CLI and verifier integration
+The CLI SHALL expose `ai-ddd review <finding|perspective|consolidate|resolve|check>` (and `ai-ddd review --check`). `verifyProject` MUST invoke `checkReviews` in both `docs` and `ddd` profiles, skipping cleanly when no review-feedback records exist.
+
+#### Scenario: Verifier invokes checkReviews cleanly across profiles
+- **GIVEN** a repository with no review-feedback records or with a closed verified record
+- **WHEN** `ai-ddd verify --profile docs` or `ai-ddd verify --target <dir>` runs
+- **THEN** verification succeeds, while an open review record causes verification to fail
+
+### Requirement: Evidence CLI index and reproduce flags
+`ai-ddd evidence` SHALL support `--index --change <name>` to write `openspec/changes/<name>/evidence/index.md` and `--check --reproduce` to opt into re-executing `check.sh` scripts, reporting skip reasons when optional toolchains are missing.
+
+#### Scenario: CLI generates index and runs reproduce check
+- **GIVEN** an active change with completed `[verify]` task evidence
+- **WHEN** `ai-ddd evidence --index --change <name>` and `ai-ddd evidence --check --change <name> --reproduce` run
+- **THEN** `evidence/index.md` is generated and both commands exit with code 0 when results match

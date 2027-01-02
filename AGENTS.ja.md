@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=AGENTS.md sha256=0d05d335889fbb803fe816678d4ace289b35b4bf399893fd3e89d960c7ea8abf locale=ja -->
+<!-- ai-ddd-translation: source=AGENTS.md sha256=217f89b501fb5594569531e9eeeb76be81a0867ad0e0f594d7b6b65f6d608168 locale=ja -->
 
 # AGENTS.md — AI-DDD リポジトリ指示
 
@@ -34,6 +34,8 @@
 ---
 
 ## 3. Git ブランチ運用とタスク単位コミット規律（`openspec-apply-change`）
+
+- **ベースブランチとマージ方針**: `ai-ddd.config.json` の `git.baseBranch`（既定 `master`）に設定する。マージコミット（`squash_merge_commit_message=COMMIT_MESSAGES` を維持し、squash は非推奨）および件名形式 `<summary> (ISS-<NNNN>-<TYPE>, Change: <change>)` を推奨する。ソロ/チームのブランチ保護方針は [docs/git-policy.md](docs/git-policy.md) を参照。
 
 `openspec-apply-change` を実行する際（ワークスペースが Git 管理下にない場合はすべての Git 手順を省略する）:
 

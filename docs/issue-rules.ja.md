@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=issue-rules.md sha256=78178f6379543a39ecd8e1198172d7402beee2cc06d89da2a3fbdfe5487bb3e6 locale=ja -->
+<!-- ai-ddd-translation: source=issue-rules.md sha256=ccd26879b7c574cf6245b31bc74600ac308690d80a0f0b0c4603de1e2091ceaf locale=ja -->
 
 # GitHub Issue / pre-issue ルール
 
@@ -91,7 +91,19 @@ title_ja: <日本語タイトル>
 - GitHub Issue の本文を更新せず、コメントだけで済ませること。
 - パラメーターの決定値を AI が新設すること。
 
-## 8. 参照
+## 8. HOOTL AI Sub-Issue（`origin: ai-sub-issue`）
+
+- トップレベルの Issue および親 EPIC／リリースゴールは人間が起票する。将来アイデアは優先度付けまで GitHub Issue のみに留める。
+- 人間合意済みの親ゴールの下で、HOOTL は以下の任意 front-matter を持つアクティブな子 pre-issue（`1 Issue = 1 Requirement = 1 Change`）を起票できる。
+  - `origin: ai-sub-issue`
+  - `parent: ISS-<NNNN>-<TYPE>`（循環なく人間合意済みの祖先へ辿れること）
+  - `delegated_at: YYYY-MM-DD`
+  - `agreed:` **空でなければならない**（`agreed` は人間合意専用。値が入ると `[Misrepresented Human Agreement]` で失敗し、ロードマップには `delegated:<date>` を表示する）。
+- `status: ready` の AI Sub-Issue でも `[Undecided Parameters]` は厳格に適用される。非ブロッキングな外部細部は `ISS-0058` の暫定デフォルト／TODO で解消する。
+- 起票前に `node bin/ai-ddd.js loop sub-issue-check --run-id <id> --parent <ISS-...> --title "<text>"` を実行し、兄弟重複（正規化完全一致／Jaccard >= 0.75）および親単位・ループ単位上限を確認する。
+- 課題流入・進行中・完了・ブロック・例外は `node bin/ai-ddd.js roadmap --flow [--run-id <id>]` で観測する。
+
+## 9. 参照
 
 - `openspec/specs/issue-roadmap/spec.md`: ID・status・category・roadmap の機械検査
 - `AGENTS.md` / `CLAUDE.md`: エージェントのルーティングと Git 運用

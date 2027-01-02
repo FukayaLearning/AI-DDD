@@ -86,6 +86,13 @@ jobs:
           {
             echo "Automated post-merge closure for PR #${PR_NUMBER}."
             echo ""
+            REVIEW_MODE="$(jq -r '.reviewMode // "HITL"' "$RUNNER_TEMP/close-result.json")"
+            REVIEW_UNIT="$(jq -r '.reviewUnit // ""' "$RUNNER_TEMP/close-result.json")"
+            echo "Mode: ${REVIEW_MODE}"
+            if [ -n "$REVIEW_UNIT" ]; then
+              echo "Review-Unit: ${REVIEW_UNIT}"
+            fi
+            echo ""
             jq -r '.githubIssueNumbers[]? | "Closes #\(.)"' "$RUNNER_TEMP/close-result.json"
             echo ""
             echo "### Archived changes"
@@ -109,11 +116,16 @@ jobs:
           fi
           echo "Follow-up PR: $PR_URL"
 
-          AUTO_MERGE="$(gh api "repos/${REPO}" --jq '.allow_auto_merge')"
-          if [ "$AUTO_MERGE" = "true" ]; then
-            gh pr merge "$PR_URL" --auto --merge --delete-branch
+          FOLLOWUP_POLICY="$(jq -r '.followupMergePolicy // "human"' "$RUNNER_TEMP/close-result.json")"
+          if [ "$FOLLOWUP_POLICY" = "auto" ]; then
+            AUTO_MERGE="$(gh api "repos/${REPO}" --jq '.allow_auto_merge')"
+            if [ "$AUTO_MERGE" = "true" ]; then
+              gh pr merge "$PR_URL" --auto --merge --delete-branch
+            else
+              gh pr merge "$PR_URL" --merge --delete-branch || echo "::warning::Could not immediately merge $PR_URL; please review and merge manually or enable allow_auto_merge."
+            fi
           else
-            gh pr merge "$PR_URL" --merge --delete-branch || echo "::warning::Could not immediately merge $PR_URL; please review and merge manually or enable allow_auto_merge."
+            echo "Follow-up merge policy is '${FOLLOWUP_POLICY}'; leaving ${PR_URL} open for human merge."
           fi
 
           # GITHUB_TOKEN merges do not reliably trigger GitHub's built-in Closes #N auto-close.

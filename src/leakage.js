@@ -15,6 +15,10 @@ export const DEFAULT_LEAKAGE_RULES = [
     regex:
       /\b(?:SELECT|INSERT|UPDATE|DELETE|HTTP|HTTPS|JSON|YAML|SQL|Playwright|React|Vue|Angular|Express|FastAPI|PostgreSQL|MySQL|Redis|Docker)\b/g,
   },
+  {
+    name: "env-access",
+    regex: /\b(?:process\.env\.[A-Z0-9_]+|os\.environ\b|os\.getenv\b|os\.Getenv\b|env::var\b)/g,
+  },
 ];
 
 function escapeRegExp(str) {

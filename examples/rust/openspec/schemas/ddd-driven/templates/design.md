@@ -57,3 +57,10 @@
 - **Evidence Layout**: <!-- `evidence/<task-id>/README.md` (Task/Commit/Files/Result), `check.sh` + `result.txt`, or `review.md` for context checks -->
 - **Reproducibility**: <!-- POSIX sh, repository-relative paths, deterministic checks, final EXIT_CODE line -->
 - **Archive**: <!-- `openspec archive` moves `evidence/` unchanged -->
+
+## Provisional External Specifications
+
+- **Decision Class**: <!-- `internal` (AI decides) | `external-deferrable` (configurable provisional default + TODO) | `blocking` (escalate only for irreversible data changes, security/legal constraints, or conflicting specs) -->
+- **Behavioral Config Keys & Precedence**: <!-- Startup-resolved precedence: `environment variable > configuration file > built-in default` (applied on restart/redeploy; do NOT put env var names in `spec.md`) -->
+- **UI Copy Boundary (`presentation/i18n/`)**: <!-- Keep user-facing UI text in `presentation/i18n/` catalogs with TODO markers; reserve env/config overrides for behavioral thresholds, feature flags, and external contract parameters -->
+- **TODO Tracking & Cleanup**: <!-- Stable TODO IDs (`ai-ddd loop checkpoint --todo`), review trigger, and post-decision cleanup via `ai-ddd loop todo-resolve --resolution promoted-permanent|retired-fixed` -->

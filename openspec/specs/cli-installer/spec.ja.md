@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=8ab97eb90eb92d9762c5b2fda9089fa79a8fe28c2e4b38360f26a0b1315d8fb0 locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=4718ddc53148654cf1e1f50695778939fe1f299a8848c9dabfb95005abf2e697 locale=ja -->
 
 # cli-installer 仕様
 
@@ -217,3 +217,79 @@ CLI は `node`、`go`、`python`、`rust`（`cargo`）、`docker`、および `p
 - **GIVEN** `ai-ddd doctor --target <dir> --json` を実行した
 - **WHEN** 検出処理が完了する
 - **THEN** 標準出力に `ok`、`requireAll`、`distribution`、`tools`、`missingRequired`、`missingOptional` を含む JSON が出力される
+
+### Requirement: Base branch initialization and Git policy configuration
+`ai-ddd init` は `--base-branch <name>` を受け付け（対話時は検出された Git デフォルトブランチを使用し、Git 外では `master` へフォールバック）、`ai-ddd.config.json` に `git: { baseBranch, mergeMethod, mergeCommitSubjectFormat }` を永続化しなければならない（SHALL）。`loadProjectConfig` は `git` 省略時に後方互換デフォルトを提供しつつ、`git.baseBranch` と `git.mergeMethod`（`merge`、`squash`、`rebase`）を検証しなければならない（MUST）。
+
+#### Scenario: Non-interactive init persists explicit base branch
+- **GIVEN** `ai-ddd init --base-branch main --yes` で初期化された対象ディレクトリ
+- **WHEN** `ai-ddd.config.json` が読み込まれる
+- **THEN** `config.git.baseBranch` は `"main"`、`config.git.mergeMethod` は `"merge"`、件名形式には `ISS-<NNNN>-<TYPE>` と `Change: <change>` が含まれる
+
+#### Scenario: Invalid base branch or merge method is rejected
+- **GIVEN** `--base-branch "bad branch"` または `git.mergeMethod: "fast-forward"` を持つ `ai-ddd.config.json`
+- **WHEN** `ai-ddd init` または `loadProjectConfig` が実行される
+- **THEN** 明確なエラーメッセージでバリデーションが失敗する
+
+#### Scenario: Existing config without git section keeps safe defaults
+- **GIVEN** `git` フィールドを持たない既存の `ai-ddd.config.json`
+- **WHEN** `loadProjectConfig` が解析する
+- **THEN** `config.git.baseBranch` は `"master"`、`config.git.mergeMethod` は `"merge"` をデフォルトとする
+
+### Requirement: Config-driven base branch defaults across CLI commands
+`ai-ddd pr-scope` と `ai-ddd loop init` は `--base` 省略時に `config.git.baseBranch` をデフォルトとし（`pr-scope` は `origin/<baseBranch>`、`loop init` は `<baseBranch>`）、設定未存在時は `master` へフォールバックしなければならない（SHALL）。生成された `openspec/config.yaml` と `AGENTS.md` は設定済みベースブランチとマージコミット方針を記録しなければならない（MUST）。
+
+#### Scenario: Loop init inherits configured base branch
+- **GIVEN** `ai-ddd.config.json` で `git.baseBranch: "main"` を設定したリポジトリ
+- **WHEN** `--base` なしで `ai-ddd loop init --run-id demo --mode HOTL --unit epic/demo` が実行される
+- **THEN** `state.json` に `baseBranch: "main"` が記録される
+
+#### Scenario: Generated AGENTS.md documents merge commit policy
+- **GIVEN** `ai-ddd init --base-branch main --yes` で初期化されたプロジェクト
+- **WHEN** 生成された `AGENTS.md` と `openspec/config.yaml` を検査する
+- **THEN** どちらもベースブランチとして `main` を参照し、squash よりマージコミットを推奨し、`ISS-<NNNN>-<TYPE>` と `Change:` の件名規約を含む
+
+### Requirement: Docs verification profile, link checking, and agent-doc parity
+`ai-ddd verify` は `--profile <ddd|docs>` を受け付けなければならない（SHALL）。`docs` プロファイルでは翻訳、用語集、ロードマップ、証跡、`README`/`docs`/`openspec/specs`/`examples` の相対リンク/アンカー（`<file>:<line>` 報告）、および `AGENTS.md`/`CLAUDE.md` 同期を検査する。
+
+#### Scenario: Broken relative doc link fails with file and line
+- **GIVEN** `docs/` 配下 5 行目に壊れた相対リンクを含む Markdown ファイル
+- **WHEN** `ai-ddd verify --profile docs --target <dir>` を実行する
+- **THEN** 終了コード 1 でファイルパスと行番号 `5` を含む `[Broken Doc Link]` を報告する
+
+#### Scenario: AGENTS.md and CLAUDE.md drift fails verification
+- **GIVEN** `AGENTS.md` と `CLAUDE.md` に差分がある
+- **WHEN** `ai-ddd verify --profile docs --target <dir>` を実行する
+- **THEN** 終了コード 1 で `[Agent Doc Drift]` を報告する
+
+### Requirement: Evidence check skips cleanly when no active changes exist
+`--change` 省略時かつアクティブ変更が 0 件の場合、`ai-ddd evidence --check` は終了コード 0、`skipped: true`、および `SKIP:` ログを返さなければならない（MUST）。
+
+#### Scenario: Zero active changes skips evidence check with log
+- **GIVEN** アクティブ変更が存在しないリポジトリ
+- **WHEN** `ai-ddd evidence --check --target <dir>` を実行する
+- **THEN** 終了コード 0 で `SKIP:` 行を出力する
+
+### Requirement: Traceability matrix freshness verification
+`ddd-driven` プロジェクトに `docs/traceability/matrix.md` が存在する場合、`ai-ddd verify` は鮮度を検証し陳腐化時に `[Stale Traceability Matrix]` で失敗しなければならない（MUST）。
+
+#### Scenario: Stale traceability matrix fails verification
+- **GIVEN** 再生成結果と一致しない `docs/traceability/matrix.md`
+- **WHEN** `ai-ddd verify --target <dir>` を実行する
+- **THEN** 終了コード 1 で `[Stale Traceability Matrix]` を報告する
+
+### Requirement: Review feedback CLI and verifier integration
+CLI は `ai-ddd review <finding|perspective|consolidate|resolve|check>`（および `ai-ddd review --check`）を公開しなければならない（SHALL）。`verifyProject` は `docs` と `ddd` の両プロファイルで `checkReviews` を呼び出し、レビュー指摘記録が存在しない場合はクリーンにスキップしなければならない（MUST）。
+
+#### Scenario: Verifier invokes checkReviews cleanly across profiles
+- **GIVEN** レビュー指摘記録が存在しない、または検証済みクローズ記録を持つリポジトリ
+- **WHEN** `ai-ddd verify --profile docs` または `ai-ddd verify --target <dir>` を実行したとき
+- **THEN** 検証は成功し、未クローズの指摘がある場合は失敗する
+
+### Requirement: Evidence CLI index and reproduce flags
+`ai-ddd evidence` は `openspec/changes/<name>/evidence/index.md` を出力する `--index --change <name>` と、`check.sh` を再実行して不足ツールチェーンのスキップ理由を出力する `--check --reproduce` を支援しなければならない（SHALL）。
+
+#### Scenario: CLI generates index and runs reproduce check
+- **GIVEN** 完了済み `[verify]` タスク証跡を持つアクティブ変更
+- **WHEN** `ai-ddd evidence --index --change <name>` と `ai-ddd evidence --check --change <name> --reproduce` を実行したとき
+- **THEN** `evidence/index.md` が生成され、結果が一致していればいずれも終了コード 0 で終了する

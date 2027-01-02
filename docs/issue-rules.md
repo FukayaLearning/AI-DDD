@@ -89,7 +89,19 @@ When a human makes a decision, mark both the parameter line and the chosen optio
 - Leaving only a GitHub comment without updating the Issue body.
 - Inventing a decided value for a parameter.
 
-## 8. References
+## 8. HOOTL AI Sub-Issues (`origin: ai-sub-issue`)
+
+- Top-level issues and parent EPIC/release goals remain human-created. Future ideas stay as GitHub Issues only until prioritized.
+- Under a human-agreed parent goal, HOOTL may create active child pre-issues (`1 Issue = 1 Requirement = 1 Change`) with optional front-matter fields:
+  - `origin: ai-sub-issue`
+  - `parent: ISS-<NNNN>-<TYPE>` (must trace without cycles to a human-agreed ancestor)
+  - `delegated_at: YYYY-MM-DD`
+  - `agreed:` **must be empty** (`agreed` is reserved strictly for human agreement; non-empty `agreed` fails `[Misrepresented Human Agreement]`; roadmap renders `delegated:<date>`).
+- `[Undecided Parameters]` remains enforced on `status: ready` AI Sub-Issues; settle non-blocking external details via `ISS-0058` provisional defaults/TODOs.
+- Before creating a Sub-Issue, run `node bin/ai-ddd.js loop sub-issue-check --run-id <id> --parent <ISS-...> --title "<text>"` to check sibling deduplication (normalized exact match / Jaccard >= 0.75) and per-parent / per-loop caps.
+- Observe intake, active work, completion, blocked items, and exceptions via `node bin/ai-ddd.js roadmap --flow [--run-id <id>]`.
+
+## 9. References
 
 - `openspec/specs/issue-roadmap/spec.md`: machine verification of ID, status, category, and roadmap
 - `AGENTS.md` / `CLAUDE.md`: agent routing and Git workflow

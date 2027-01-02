@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=glossary.md sha256=f8fb9befbfd3de2c8214006d32a35aaacc79830b36d17bf78784ca30c3ce02f9 locale=ja -->
+<!-- ai-ddd-translation: source=glossary.md sha256=25f8362e2bfac385248de3d493a26813e979bf1741a42a7b83435a679d4e6d77 locale=ja -->
 
 # 用語集
 
@@ -43,6 +43,13 @@ AI-DDD は語彙を 2 層で管理する。
 | Change | 変更 | `openspec/changes/<name>/` に置かれる OpenSpec の作業単位。proposal、delta specs、design、tasks を持つ。 |
 | Evidence | 証跡 | `[verify]` タスクの結果を証明する `evidence/<task-id>/` の成果物。`README.md` と `check.sh` + `result.txt`、または `review.md` を持つ。[change evidence](../openspec/specs/change-evidence/spec.md) を参照。 |
 | Traceability | トレーサビリティ | 課題から proposal、要件、シナリオ、試験ケース、テスト、実装注記までの連鎖（`ISS-` → `REQ-` → `SCN-` → `UT-`/`IT-` → `@implements`）。 |
+| Loop Engineering | ループエンジニアリング | 決定論的な CLI 状態管理、チェックポイント、自動検証ゲート、明示的な人間レビュー境界を備えた、複数変更・自律型の AI 開発ワークフロー。 |
+| HITL | Human-in-the-Loop (HITL) | 人間が単一の OpenSpec 変更ごとにレビュー・承認してマージするレビューモード。 |
+| HOTL | Human-on-the-Loop (HOTL) | 事前に目標とパラメーターを人間と合意し、AI が EPIC や release などのバッチ単位で自律実行・チェックポイント記録を行い、バッチ境界で人間がレビューするレビューモード。 |
+| HOOTL | Human-out-of-the-Loop (HOOTL) | 人間と合意した親ゴールと厳格な自動ゲートのもとで AI が自律実行し、人間は課題の流入・完了・エスカレーションを監視するレビューモード。 |
+| Execution Profile | 実行プロファイル | ワークフロー実行に対するレビューモード（`HITL` / `HOTL` / `HOOTL`）、レビュー単位、マージ権限、ループ上限、レポート要件の組み合わせ。 |
+| Batch Branch | バッチブランチ | 複数の OpenSpec 変更をまとめて統合・`HOTL` バッチレビューする EPIC または release ブランチ。明示的かつ監査可能な条件下でのみ `1 PR = 1 change` の例外対象となる。 |
+| Provisional Specification | 暫定仕様 | 保留可能な外部向け仕様を、設定変更可能な暫定デフォルト値（環境変数または設定ファイルで上書き可能）と TODO 記録で実装し、人間待ちで開発ループを止めないようにする手法。 |
 
 ## DDD 戦略用語
 

@@ -5,10 +5,15 @@
 | ID | Category | Title | Agreed | Change | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | ISS-0007-CHORE | DOC | 基本設計成果物（システム仕様書・API・画面・データモデル・テーブル・外部IF）を追加する | 2026-11-30 | - | hold |
-| ISS-0008-CHORE | QUAL | レビュー指摘と合意の証跡をリポジトリ内ファイルに記録する | 2026-11-30 | - | hold |
-| ISS-0009-FEATURE | QUAL | ベースブランチを確定し、初期化時のヒアリングとマージ方式を製品に組み込む | 2026-11-30 | - | hold |
+| ISS-0008-CHORE | QUAL | レビュー指摘と合意の証跡をリポジトリ内ファイルに記録する | 2026-11-30 | durable-review-feedback-records | review |
+| ISS-0009-FEATURE | QUAL | ベースブランチを確定し、初期化時のヒアリングとマージ方式を製品に組み込む | 2026-11-30 | base-branch-and-merge-policy | review |
 | ISS-0012-CHORE | ARCH | 要求から要件・仕様、設計への変換手順を明文化し、再現性を担保する | 2026-11-30 | - | hold |
-| ISS-0018-FEATURE | TOOL | アーカイブ後の PR に人間レビューガイドと PR 本文を自動生成する | 2026-12-02 | - | hold |
-| ISS-0019-FEATURE | TOOL | レビュー前 CI ゲートに成果物完全性検査を追加する | 2026-12-02 | - | hold |
-| ISS-0020-FEATURE | QUAL | evidence の鮮度・再現性を検査し、index.md を生成する | 2026-12-02 | - | hold |
+| ISS-0018-FEATURE | TOOL | アーカイブ後の PR に人間レビューガイドと PR 本文を自動生成する | 2026-12-02 | human-review-guide-generator | review |
+| ISS-0019-FEATURE | TOOL | レビュー前 CI ゲートに成果物完全性検査を追加する | 2026-12-02 | pre-review-ci-completeness-gates | review |
+| ISS-0020-FEATURE | QUAL | evidence の鮮度・再現性を検査し、index.md を生成する | 2026-12-02 | evidence-freshness-and-index | review |
 | ISS-0055-CHORE | DOC | 用語集の表現対応表（IPA言及）と USDM ラベル定義を精緻化する | 2026-12-29 | - | hold |
+| ISS-0056-FEATURE | TOOL | ループエンジニアリングのレビューモードと実行プロファイルを定義する | 2027-01-01 | loop-engineering-profiles | review |
+| ISS-0057-FEATURE | ARCH | ループエンジニアリング向けにブランチ戦略とバッチブランチ例外を整理する | 2027-01-01 | branch-strategy-and-batch-scope | review |
+| ISS-0058-FEATURE | QUAL | 外部仕様の暫定設定によりAI開発ループが人間待ちで止まらないようにする | 2027-01-01 | provisional-external-specifications | review |
+| ISS-0059-FEATURE | TOOL | HITL/HOTL/HOOTL実行プロファイル向けのAIレビュー・修正・マージを実装する | 2027-01-01 | loop-review-fix-merge-workflows | review |
+| ISS-0060-FEATURE | TOOL | HOOTLのSub-Issue起票と課題の流れの追跡を定義する | 2027-01-01 | hootl-sub-issue-flow | review |

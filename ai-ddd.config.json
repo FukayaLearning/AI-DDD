@@ -4,6 +4,25 @@
     "name": "ai-ddd-platform",
     "code": "AID"
   },
+  "git": {
+    "baseBranch": "master",
+    "mergeMethod": "merge",
+    "mergeCommitSubjectFormat": "<summary> (ISS-<NNNN>-<TYPE>, Change: <change>)",
+    "branchStrategy": "gitflow",
+    "integrationBranch": "develop",
+    "batchBranchPatterns": ["epic/*", "release/*"],
+    "finalReviewUnit": "release",
+    "postMergeFollowupMerge": {
+      "HITL": "human",
+      "HOTL": "human",
+      "HOOTL": "auto"
+    },
+    "hootlMergePolicy": {
+      "enabled": false,
+      "requireStrictCi": true,
+      "auditLogPath": "docs/loops/audit.jsonl"
+    }
+  },
   "locale": {
     "base": "en",
     "supported": ["ja"]
@@ -15,10 +34,22 @@
       "AGENTS.md",
       "CLAUDE.md",
       "docs/concept.md",
+      "docs/git-policy.md",
       "docs/glossary.md",
       "docs/issue-rules.md",
+      "docs/loop-workflows.md",
+      "docs/provisional-specs.md",
       "docs/issues",
       "openspec/specs"
     ]
+  },
+  "loop": {
+    "budgets": {
+      "maxChanges": 20,
+      "maxIterations": 50,
+      "maxRetriesPerChange": 3
+    },
+    "killSwitchFile": ".ai-ddd/loop-pause",
+    "killSwitchEnv": "AI_DDD_LOOP_PAUSE"
   }
 }

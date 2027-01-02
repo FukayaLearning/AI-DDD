@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=00e955cc878309a00f91fd8e2407a48dec6ae5b40ad631c52d4d6442f7411701 locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=8365040163f791fabfed97a5e69d0a78dc226aa8ff594b9a4c5e34f04e260a3e locale=ja -->
 
 # spec-leakage 仕様
 
@@ -65,3 +65,11 @@
 - **GIVEN** `ai-ddd.config.json` に `verification.profile: "docs"` を設定したリポジトリ
 - **WHEN** `ai-ddd verify --target .` を実行する
 - **THEN** `verifyProject` は文書・用語集・ロードマップ検査の後に戻り、`checkSpecLeakage` を実行しない
+
+### Requirement: Environment-variable access leakage detection
+`src/leakage.js` の `DEFAULT_LEAKAGE_RULES` は英語ベース `spec.md` ファイル内の生の環境変数アクセス式（`process.env.<KEY>`、`os.environ`、`os.getenv`、`os.Getenv`、`env::var`）に一致する `env-access` ルールを含み、`[Spec Leakage] <rel>:<line> '<term>' (env-access)` として報告しなければならない（SHALL）。
+
+#### Scenario: Raw env access expressions in spec.md are flagged
+- **GIVEN** `process.env.RETRY_LIMIT`、`os.getenv`、`os.Getenv`、または `env::var` を参照するアクティブな変更の `spec.md`
+- **WHEN** `checkSpecLeakage` を実行したとき
+- **THEN** 各出現がルール `(env-access)` 付きで報告される

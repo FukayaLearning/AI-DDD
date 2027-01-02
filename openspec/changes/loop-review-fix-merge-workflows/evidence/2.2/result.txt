@@ -1,0 +1,8 @@
+PASS: loop state, checkpoint, report, and CLI tests
+PASS: git base branch and merge policy tests
+PASS: PR scope and size check tests
+PASS: Zero drift across 4 examples (schemas/ddd-driven & ddd-workflow, loop-hotl, loop-hootl skills).
+Change 'loop-review-fix-merge-workflows' is valid
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (423 doc files checked)
+PASS: Roadmap verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (30 issues, 6 proposals)
+EXIT_CODE=0

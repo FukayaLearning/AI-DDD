@@ -37,8 +37,9 @@ Use this skill whenever designing, implementing, testing, or verifying changes i
 3. **Result<T, E> Error Handling**:
    - Model all expected domain and infrastructure failures as typed error values inside `Result<T, E>`. Reserve exceptions/panics solely for unrecoverable bugs.
    - Separate `DomainError` (invariant violations) from `InfrastructureError` (storage/external failures); do not put infrastructure codes such as `REPOSITORY_ERROR` in the domain vocabulary.
-4. **Specification Language**:
-   - Specs MUST describe observable domain behavior in Ubiquitous Language and MUST NOT contain internal class names, error codes, framework names, SQL/HTTP details, or rendering technology.
+4. **Specification Language & Provisional External Specifications**:
+   - Specs MUST describe observable domain behavior in Ubiquitous Language and MUST NOT contain internal class names, error codes, framework names, SQL/HTTP details, rendering technology, or raw environment-variable accesses (`process.env.*`, `os.environ`, `os.getenv`, `os.Getenv`, `env::var`).
+   - For undecided non-blocking external details (`external-deferrable`), use startup-resolved configurable defaults (`environment variable > configuration file > built-in default`), record behavioral config keys in `design.md` (`## Provisional External Specifications`) plus TODOs, keep UI copy inside `presentation/i18n/` catalogs, and clean up finalized keys via `ai-ddd loop todo-resolve --resolution promoted-permanent|retired-fixed` (see `docs/provisional-specs.md`).
 
 ## 2. Localization (base language = `locale.base`)
 
@@ -99,6 +100,7 @@ Use this skill whenever designing, implementing, testing, or verifying changes i
 3. **Independent Review Subagent (High-Capability Model, e.g., `pro`, ZERO Prior Context)**:
    - Launch fresh with **no conversation history**—pass only the OpenSpec docs, `docs/domain/`, `docs/testing/`, `docs/traceability/matrix.md`, source files, and test/coverage outputs.
    - Audits spec-to-implementation fidelity, Ubiquitous Language accuracy, test specs, localization sync, `drivers/` purity, and genuine C1 100% branch coverage.
+   - Record review/fix cycles via `ai-ddd loop review-cycle` and check loop budgets, retry caps, and the repository kill switch (`ai-ddd loop pause`/`resume`) via `ai-ddd loop guard`; exit only when deterministic checks pass, blocking findings equal zero, and reports are complete (see `docs/loop-workflows.md`).
 
 ## 6. Git Branching & Per-Task Commit Discipline (`openspec-apply`)
 

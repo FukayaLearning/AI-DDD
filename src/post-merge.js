@@ -7,11 +7,22 @@ import {
   writeRoadmap,
 } from "./roadmap.js";
 import { stampTranslationFile } from "./i18n.js";
+import { DEFAULT_FOLLOWUP_MERGE_POLICY, loadProjectConfig } from "./config.js";
 
 const ACTIVE_CHANGE_PATH_RE = /^openspec\/changes\/([^/]+)\//;
 const ISSUE_ID_GLOBAL_RE = /\b((?:ISS|ISS2)-\d{4,}-(?:CHORE|FEATURE|HOTFIX))\b/g;
 const CLOSING_KEYWORD_RE = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)\b/gi;
 const SOURCE_ISSUE_NUM_RE = /\/issues\/(\d+)\/?$/;
+
+export function detectReviewMode({ prTitle = "", prBody = "" } = {}) {
+  const combined = `${prTitle}\n${prBody}`.replace(/<!--[\s\S]*?-->/g, "");
+  const modeMatch = /^(?:[-*]\s+)?Mode\s*[:：]\s*(HITL|HOTL|HOOTL)\s*$/im.exec(combined);
+  const unitMatch = /^(?:[-*]\s+)?Review-Unit\s*[:：]\s*(.+?)\s*$/im.exec(combined);
+  return {
+    mode: modeMatch ? modeMatch[1].toUpperCase() : "HITL",
+    reviewUnit: unitMatch ? unitMatch[1].trim() : "",
+  };
+}
 
 function normalizeRel(filePath) {
   return String(filePath).trim().replace(/\\/g, "/").replace(/^\.\//, "");
@@ -181,6 +192,12 @@ export function closeMergedPr(
   } = {}
 ) {
   const root = path.resolve(targetDir);
+  const loadedCfg = loadProjectConfig(root);
+  const modeMeta = detectReviewMode({ prTitle, prBody });
+  const policyMap = loadedCfg.config?.git?.postMergeFollowupMerge ?? DEFAULT_FOLLOWUP_MERGE_POLICY;
+  const reviewMode = modeMeta.mode;
+  const reviewUnit = modeMeta.reviewUnit;
+  const followupMergePolicy = policyMap[reviewMode] || (reviewMode === "HOOTL" ? "auto" : "human");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return {
       ok: false,
@@ -189,6 +206,9 @@ export function closeMergedPr(
       date,
       dryRun,
       source: "none",
+      reviewMode,
+      reviewUnit,
+      followupMergePolicy,
       matchedChanges: [],
       matchedIssues: [],
       archivedChanges: [],
@@ -217,6 +237,9 @@ export function closeMergedPr(
       date,
       dryRun,
       source: targets.source,
+      reviewMode,
+      reviewUnit,
+      followupMergePolicy,
       matchedChanges: [],
       matchedIssues: [],
       archivedChanges: [],
@@ -253,6 +276,9 @@ export function closeMergedPr(
       date,
       dryRun,
       source: targets.source,
+      reviewMode,
+      reviewUnit,
+      followupMergePolicy,
       matchedChanges: targets.changes,
       matchedIssues: targets.issueIds,
       archivedChanges: [],
@@ -327,6 +353,9 @@ export function closeMergedPr(
     date,
     dryRun,
     source: targets.source,
+    reviewMode,
+    reviewUnit,
+    followupMergePolicy,
     matchedChanges: targets.changes,
     matchedIssues: targets.issueIds,
     archivedChanges,

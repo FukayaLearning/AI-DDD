@@ -33,6 +33,8 @@ You MAY edit files directly without running OpenSpec skills **ONLY IF** the user
 
 ## 3. Git Branching & Per-Task Commit Discipline (`openspec-apply-change`)
 
+- **Base branch & merge policy**: Configured in `ai-ddd.config.json` (`git.baseBranch`, default `master`). Recommend **merge commits** (keep `squash_merge_commit_message=COMMIT_MESSAGES`; discourage squash) with subject format `<summary> (ISS-<NNNN>-<TYPE>, Change: <change>)`. See [docs/git-policy.md](docs/git-policy.md) for solo vs team branch protection.
+
 When running `openspec-apply-change` (omit all Git steps if the workspace is not under Git control):
 
 1. **Pre-Task Branch Hearing & Post-Propose Baseline Commit**:

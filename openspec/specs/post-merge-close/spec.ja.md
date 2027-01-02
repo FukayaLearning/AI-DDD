@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=002ae676d319122639b46c3625392acf00d4ad3eb2648966137ca1b912d31b84 locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=9ae824b94d10a0f8406ad27ede1e1974152978b8a26e55f3988de05178f9a9e2 locale=ja -->
 
 # post-merge-close 仕様
 
@@ -66,3 +66,16 @@
 - **GIVEN** `chore/close-issue-*` の後続 PR が `--auto` やブランチ保護で `OPEN` のまま残り、後日 `master` へマージされる
 - **WHEN** そのフォローアップ PR の `pull_request` `closed` イベントが発火する
 - **THEN** `close-issues-after-followup-merge` ジョブが後続 PR 本文の `Closes #<N>` を読み取り、新たな後続 PR を作成せずに `OPEN` のままの Issue をクローズする
+
+### Requirement: Mode-aware post-merge follow-up merge policy
+`ai-ddd roadmap --close` はマージ済み PR メタデータから `Mode: <HITL|HOTL|HOOTL>` を検出（既定 `HITL`）して `reviewMode` と `followupMergePolicy`（`HITL`/`HOTL` は `"human"`、`HOOTL` は `"auto"`）を返さなければならず（MUST）、`post-merge-close.yml` は `"auto"` の場合のみ自動マージする。
+
+#### Scenario: HITL or HOTL merged PR leaves follow-up PR for human merge
+- **GIVEN** `HITL` または `HOTL` を示すマージ済み PR
+- **WHEN** `ai-ddd roadmap --close --json` を実行する
+- **THEN** `followupMergePolicy` は `"human"` となり自動マージしない
+
+#### Scenario: HOOTL merged PR permits automatic follow-up merge
+- **GIVEN** `Mode: HOOTL` を指定したマージ済み PR
+- **WHEN** `ai-ddd roadmap --close --json` を実行する
+- **THEN** `reviewMode` は `"HOOTL"`、`followupMergePolicy` は `"auto"` となる
