@@ -15,7 +15,7 @@ import {
 import { stampTranslationFile } from "./i18n.js";
 import { analyzeTraceability, writeTraceabilityMatrix } from "./tracer.js";
 import { verifyProject } from "./verifier.js";
-import { verifyEvidence } from "./evidence.js";
+import { generateEvidenceIndex, verifyEvidence } from "./evidence.js";
 import {
   buildIssueFlowReport,
   checkRoadmap,
@@ -254,6 +254,10 @@ function parseFlags(args) {
       flags.execute = true;
     } else if (token === "--flow") {
       flags.flow = true;
+    } else if (token === "--index") {
+      flags.index = true;
+    } else if (token === "--reproduce") {
+      flags.reproduce = true;
     } else if (token.startsWith("--")) {
       const key = token.slice(2);
       const val = args[i + 1];
@@ -679,7 +683,30 @@ export async function runCli(argv) {
 
   if (command === "evidence") {
     const targetDir = flags.target || ".";
-    const report = verifyEvidence(targetDir, { change: flags.change });
+    if (flags.index) {
+      try {
+        const res = generateEvidenceIndex(targetDir, flags.change, { write: true });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(
+            `Generated evidence index at ${res.indexPath} (${res.count} task(s))`
+          );
+        }
+        return 0;
+      } catch (err) {
+        if (flags.json) {
+          console.log(JSON.stringify({ ok: false, error: err.message }, null, 2));
+        } else {
+          console.error(`Evidence index failed: ${err.message}`);
+        }
+        return 1;
+      }
+    }
+    const report = verifyEvidence(targetDir, {
+      change: flags.change,
+      reproduce: Boolean(flags.reproduce),
+    });
     if (flags.json) {
       console.log(JSON.stringify(report, null, 2));
     } else if (report.skipped) {
@@ -688,8 +715,18 @@ export async function runCli(argv) {
       console.log(
         `PASS: Evidence verification succeeded for ${report.target} (${report.summary.changes} active changes, ${report.summary.verified}/${report.summary.tasks} [verify] tasks verified)`
       );
+      for (const skippedItem of report.skippedReproduce || []) {
+        console.log(
+          `SKIP: [${skippedItem.change}/${skippedItem.taskId}] ${skippedItem.script} (${skippedItem.reason})`
+        );
+      }
     } else {
       console.error(`FAIL: Evidence verification failed for ${report.target}:`);
+      for (const skippedItem of report.skippedReproduce || []) {
+        console.log(
+          `SKIP: [${skippedItem.change}/${skippedItem.taskId}] ${skippedItem.script} (${skippedItem.reason})`
+        );
+      }
       for (const err of report.errors) {
         console.error(`  - ${err}`);
       }
