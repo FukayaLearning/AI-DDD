@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0057-FEATURE.md sha256=0b84ada2b4cd4726bd1916bc9c7b8bc98c35d11080a3b5d2ae2acfcd3e951f02 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0057-FEATURE.md sha256=479dc6878f7401fd9defe080bb8e63b505dc125ec4d213e6a48d0cb5f5c0df0d locale=ja -->
 
 # ISS-0057-FEATURE: ループエンジニアリング向けにブランチ戦略とバッチブランチ例外を整理する
 

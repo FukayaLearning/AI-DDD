@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=7604bc800a83360f88339ca459149b2472965f71db98bc37e77349b30ba79ae4 locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=e626ace419119bfb30a995449dee700bb61f76e2ace4ed4a89d75cc5f24f1fd8 locale=ja -->
 
 # loop-engineering 仕様書
 
@@ -77,3 +77,11 @@ CLI は `docs/loops/<run-id>/state.json` 配下のループ状態を決定的に
 - **GIVEN** 7つの新しいプラットフォーム用語が `docs/glossary.md` と `docs/glossary.ja.md` に追加され、日本語 sibling が再スタンプされている
 - **WHEN** `ai-ddd glossary --check --target .` が実行される
 - **THEN** コマンドは欠落・陳腐化エラー 0 件で終了コード 0 で終了する
+
+### Requirement: GitFlow branch strategy, incremental sync, and HOOTL merge authority
+プラットフォームは GitFlow 形式（`feature/*` -> `develop` -> `release/*` -> `<baseBranch>`）を規定し、`release` を `HOTL` 最終人間レビュー単位、`epic/*` を内部統合とする。`loop-hotl` は feature マージ前に `openspec sync` を実行し、HOOTL ベースブランチマージは厳格ゲートと監査ログを伴う `git.hootlMergePolicy` に従う。
+
+#### Scenario: Git policy and loop skills describe GitFlow release review unit
+- **GIVEN** `docs/git-policy.md`、`skills/loop-hotl/SKILL.md`、`skills/loop-hootl/SKILL.md`
+- **WHEN** 文書を検査する
+- **THEN** `develop` が `release` のソースであること、`release` が最終人間レビュー単位であること、feature ごとの `openspec sync`、および `git.hootlMergePolicy` が記載されている

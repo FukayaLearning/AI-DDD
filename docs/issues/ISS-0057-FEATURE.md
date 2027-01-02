@@ -1,6 +1,6 @@
 ---
 id: ISS-0057-FEATURE
-status: proposed
+status: review
 category: ARCH
 agreed: 2027-01-01
 change: branch-strategy-and-batch-scope
