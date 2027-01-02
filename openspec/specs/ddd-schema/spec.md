@@ -108,3 +108,11 @@ The `ddd-driven` schema, its `tasks.md` template, and the `ddd-workflow` skill S
 - **GIVEN** a project created by `ai-ddd init` with the `ddd-driven` schema
 - **WHEN** its `openspec/config.yaml` and `AGENTS.md` are compared with the root project's convention
 - **THEN** they record the same `[verify]` tag, `evidence/<task-id>/` layout, README labels, commit-with-task rule, archive preservation, and `ai-ddd evidence --check` command
+
+### Requirement: Provisional external specifications section in design template
+The `ddd-driven` `design.md` template SHALL include a `## Provisional External Specifications` section documenting provisional behavioral config keys, precedence (`env > config > default`), startup effect, `presentation/i18n/` UI copy boundary, TODO IDs, and cleanup resolution, while keeping schema version `4`.
+
+#### Scenario: Design template includes provisional specifications section
+- **GIVEN** `schemas/ddd-driven/templates/design.md` and synchronized example copies
+- **WHEN** inspecting the template and `schema.yaml`
+- **THEN** `design.md` contains `## Provisional External Specifications` and `schema.yaml` remains version `4`

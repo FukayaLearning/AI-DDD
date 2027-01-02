@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=0b66fb21294ec6a24b0217d85ed906530e779ed2daeb54f0c6bcf2aa0d1481ed locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=cf2847cf3a90ea74f38a89b764bc152b539d880001497c9516368ae3f0bd11cb locale=ja -->
 
 # ddd-schema 仕様
 
@@ -110,3 +110,11 @@
 - **GIVEN** `ddd-driven` スキーマで `ai-ddd init` したプロジェクト
 - **WHEN** その `openspec/config.yaml` と `AGENTS.md` をルートプロジェクトの規約と比較する
 - **THEN** 同じ `[verify]` タグ、`evidence/<task-id>/` レイアウト、README ラベル、タスクとのコミット、アーカイブ保持、および `ai-ddd evidence --check` コマンドが記録されている
+
+### Requirement: Provisional external specifications section in design template
+`ddd-driven` の `design.md` テンプレートはスキーマバージョン `4` を維持したまま、暫定の振る舞い設定キー、優先順位（`env > config > default`）、起動時反映、`presentation/i18n/` UI 文言境界、TODO ID、およびクリーンアップ解決結果を記録する `## Provisional External Specifications` セクションを含まなければならない（SHALL）。
+
+#### Scenario: Design template includes provisional specifications section
+- **GIVEN** `schemas/ddd-driven/templates/design.md` および同期された各リファレンス例のコピー
+- **WHEN** テンプレートおよび `schema.yaml` を検査したとき
+- **THEN** `design.md` に `## Provisional External Specifications` が含まれ、`schema.yaml` はバージョン `4` のままである

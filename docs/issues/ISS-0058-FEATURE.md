@@ -1,6 +1,6 @@
 ---
 id: ISS-0058-FEATURE
-status: proposed
+status: review
 category: QUAL
 agreed: 2027-01-01
 change: provisional-external-specifications

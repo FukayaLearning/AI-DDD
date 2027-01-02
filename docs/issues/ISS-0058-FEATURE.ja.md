@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0058-FEATURE.md sha256=9c5a065075a02cc21ec800e440e0f11b3a0b55b8f88ae90aac4a19fb7ba33b42 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0058-FEATURE.md sha256=c28901f3691f807d8c973f48b6d079b8aead38618eaa76cc240a3ecbb2c88ce5 locale=ja -->
 
 # ISS-0058-FEATURE: 外部仕様の暫定設定によりAI開発ループが人間待ちで止まらないようにする
 
