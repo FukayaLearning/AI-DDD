@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=f3e8aca309f57046874ad8d8bbcc4111b821f3a4a91b8483262541436c6bba4c locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=7fd58476a640461afdf2f65003945c0ea14f180c1d8fd1285aa6f2d384fdf95c locale=ja -->
 
 # cli-installer 仕様
 
@@ -277,3 +277,11 @@ CLI は `node`、`go`、`python`、`rust`（`cargo`）、`docker`、および `p
 - **GIVEN** 再生成結果と一致しない `docs/traceability/matrix.md`
 - **WHEN** `ai-ddd verify --target <dir>` を実行する
 - **THEN** 終了コード 1 で `[Stale Traceability Matrix]` を報告する
+
+### Requirement: Review feedback CLI and verifier integration
+CLI は `ai-ddd review <finding|perspective|consolidate|resolve|check>`（および `ai-ddd review --check`）を公開しなければならない（SHALL）。`verifyProject` は `docs` と `ddd` の両プロファイルで `checkReviews` を呼び出し、レビュー指摘記録が存在しない場合はクリーンにスキップしなければならない（MUST）。
+
+#### Scenario: Verifier invokes checkReviews cleanly across profiles
+- **GIVEN** レビュー指摘記録が存在しない、または検証済みクローズ記録を持つリポジトリ
+- **WHEN** `ai-ddd verify --profile docs` または `ai-ddd verify --target <dir>` を実行したとき
+- **THEN** 検証は成功し、未クローズの指摘がある場合は失敗する
