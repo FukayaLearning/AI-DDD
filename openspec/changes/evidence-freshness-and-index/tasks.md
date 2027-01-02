@@ -2,7 +2,7 @@
 
 ## Implementation
 
-- [ ] 1.1 Extend `src/evidence.js` with `parseEvidenceReadme`, `isExcludedFromStaleness`, Git ancestor/freshness checks, required active-change `evidence/index.md`, `generateEvidenceIndex`, and opt-in `reproduce`
+- [x] 1.1 Extend `src/evidence.js` with `parseEvidenceReadme`, `isExcludedFromStaleness`, Git ancestor/freshness checks, required active-change `evidence/index.md`, `generateEvidenceIndex`, and opt-in `reproduce`
 - [ ] 1.2 Wire `--index` and `--reproduce` in `src/cli.js` `evidence` command
 
 ## Verification
