@@ -6,7 +6,7 @@
 
 - [x] 1.1 Implement `src/loop.js` (`initLoopRun`, `recordCheckpoint`, `generateLoopReport`, `formatPrSummary`, `checkLoopRuns`) managing `docs/loops/<run-id>/state.json` and `report.md`, and verify the module imports cleanly with Node.js built-ins only
 - [x] 1.2 Wire `ai-ddd loop <init|checkpoint|report|check>` into `src/cli.js` (including `--json` and help text) and verify `node bin/ai-ddd.js loop --help` / `--check --target .` run as expected
-- [ ] 1.3 Author `skills/loop-hotl/SKILL.md` and `skills/loop-hootl/SKILL.md` and install them under root `.{agents,claude,github,hermes}/skills/{loop-hotl,loop-hootl}/SKILL.md`, verifying all 8 root copies match the canonical files
+- [x] 1.3 Author `skills/loop-hotl/SKILL.md` and `skills/loop-hootl/SKILL.md` and install them under root `.{agents,claude,github,hermes}/skills/{loop-hotl,loop-hootl}/SKILL.md`, verifying all 8 root copies match the canonical files
 - [ ] 1.4 Extend `src/installer.js`, `scripts/check-drift.mjs`, and `examples/{typescript,python,go,rust}/` to distribute and verify `ddd-workflow`, `loop-hotl`, and `loop-hootl` skills, verifying `node scripts/check-drift.mjs` exits 0
 - [ ] 1.5 Register the 7 new platform meta terms (`Loop Engineering`, `HITL`, `HOTL`, `HOOTL`, `Execution Profile`, `Batch Branch`, `Provisional Specification`) in `docs/glossary.md` and `docs/glossary.ja.md`, re-stamp `docs/glossary.ja.md`, and verify `node bin/ai-ddd.js glossary --check --target .` passes
 
