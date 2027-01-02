@@ -3,7 +3,7 @@
 ## Implementation
 
 - [x] 1.1 Extend `src/reviews.js` with `generateReviewGuide` writing `docs/reviews/<change>/guide.md` for active and archived changes without broken links or GitHub auto-post
-- [ ] 1.2 Wire `ai-ddd review --write --change <name>`, `ai-ddd review guide --change <name>`, and `review --help` in `src/cli.js`
+- [x] 1.2 Wire `ai-ddd review --write --change <name>`, `ai-ddd review guide --change <name>`, and `review --help` in `src/cli.js`
 - [ ] 1.3 Update `.github/pull_request_template.md` in place with `Issue`, `Change`, `Base Branch`, `Mode`, `Review-Unit`, guide/evidence references, reading order, and human-focused checklist
 
 ## Verification

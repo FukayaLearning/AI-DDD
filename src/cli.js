@@ -47,6 +47,7 @@ import { resolveProvisionalTodo } from "./provisional.js";
 import {
   checkReviews,
   consolidateReviewFindings,
+  generateReviewGuide,
   recordReviewFinding,
   setPerspectiveProgress,
   updateFindingResolution,
@@ -156,6 +157,7 @@ Options for 'install-schema':
   --global                  Install into XDG user OpenSpec schemas dir
 
 Options for 'review':
+  guide                     Generate docs/reviews/<change>/guide.md (--change, [--base], [--target], [--json]; alias: --write --change)
   finding                   Record a per-finding file (--change, --comment-id, [--scope], [--perspective], [--group], [--github-comment-id], [--reviewer], [--source], [--content], [--status])
   perspective               Update per-perspective progress (--change, --perspective, --status, [--scope], [--reviewer], [--note])
   consolidate               Consolidate findings into RV-<change>-NNN (--change, [--scope], [--force])
@@ -165,9 +167,11 @@ Options for 'review':
 }
 
 function printReviewHelp() {
-  console.log(`ai-ddd review - Durable Review Feedback Record Manager
+  console.log(`ai-ddd review - Durable Review Feedback & Human Review Guide Manager
 
 Usage:
+  ai-ddd review guide --change <name> [--base <ref>] [--target <dir>] [--json]
+  ai-ddd review --write --change <name> [--base <ref>] [--target <dir>] [--json]
   ai-ddd review finding --change <name> --comment-id <id> [--scope <change|persistent>] [--perspective <name>] [--group <key>] [--github-comment-id <id>] [--reviewer <name>] [--source <src>] [--content <text>] [--status <open|in_progress|closed>] [--target <dir>] [--json]
   ai-ddd review perspective --change <name> --perspective <name> --status <pending|in_progress|completed> [--scope <change|persistent>] [--reviewer <name>] [--note <text>] [--target <dir>] [--json]
   ai-ddd review consolidate --change <name> [--scope <change|persistent>] [--force] [--target <dir>] [--json]
@@ -450,6 +454,10 @@ async function promptMissingInitOptions(flags) {
 export async function runCli(argv) {
   if (argv[0] === "loop" && (argv.includes("--help") || argv.includes("-h"))) {
     printLoopHelp();
+    return 0;
+  }
+  if (argv[0] === "review" && (argv.includes("--help") || argv.includes("-h"))) {
+    printReviewHelp();
     return 0;
   }
   if (argv.length === 0 || argv.includes("--help") || argv.includes("-h")) {
@@ -995,11 +1003,27 @@ export async function runCli(argv) {
   }
 
   if (command === "review") {
-    const sub = flags._[0] || (flags.check ? "check" : "");
+    const sub = flags._[0] || (flags.write ? "guide" : flags.check ? "check" : "");
     const targetDir = flags.target || ".";
     try {
       if (flags.help) {
         printReviewHelp();
+        return 0;
+      }
+      if (sub === "guide") {
+        const res = generateReviewGuide({
+          targetDir,
+          change: flags.change,
+          base: flags.base || null,
+          write: true,
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(
+            `Generated human review guide at ${res.guidePath} (${res.requirementCount} requirement(s))`
+          );
+        }
         return 0;
       }
       if (sub === "finding") {
