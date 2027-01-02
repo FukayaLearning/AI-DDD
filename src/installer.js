@@ -10,12 +10,13 @@ import { generateSkeletonDocs } from "./skeletons/common_docs.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const PLATFORM_ROOT = path.resolve(__dirname, "..");
 
+export const PLATFORM_SKILLS = ["ddd-workflow", "loop-hotl", "loop-hootl"];
 const SUPPORTED_TOOLS = ["antigravity", "claude", "hermes", "github-copilot"];
-const TOOL_SKILL_DIRS = {
-  antigravity: ".agents/skills/ddd-workflow",
-  claude: ".claude/skills/ddd-workflow",
-  hermes: ".hermes/skills/ddd-workflow",
-  "github-copilot": ".github/skills/ddd-workflow",
+const TOOL_SKILL_BASES = {
+  antigravity: ".agents/skills",
+  claude: ".claude/skills",
+  hermes: ".hermes/skills",
+  "github-copilot": ".github/skills",
 };
 
 function copyDirRecursive(src, dest) {
@@ -301,15 +302,18 @@ export function initProject(options) {
     "utf8"
   );
 
-  // 5. Deploy ddd-workflow skill to selected AI tool skill dirs
-  const skillSrc = path.join(PLATFORM_ROOT, "skills", "ddd-workflow", "SKILL.md");
-  const skillContent = fs.readFileSync(skillSrc, "utf8");
+  // 5. Deploy platform skills to selected AI tool skill dirs
+  const skillContents = PLATFORM_SKILLS.map((skill) => ({
+    skill,
+    content: fs.readFileSync(path.join(PLATFORM_ROOT, "skills", skill, "SKILL.md"), "utf8"),
+  }));
   for (const tool of tools) {
-    const relSkillDir = TOOL_SKILL_DIRS[tool];
-    if (relSkillDir) {
-      const destSkillDir = path.join(absTarget, relSkillDir);
+    const relSkillBase = TOOL_SKILL_BASES[tool];
+    if (!relSkillBase) continue;
+    for (const { skill, content } of skillContents) {
+      const destSkillDir = path.join(absTarget, relSkillBase, skill);
       fs.mkdirSync(destSkillDir, { recursive: true });
-      fs.writeFileSync(path.join(destSkillDir, "SKILL.md"), skillContent, "utf8");
+      fs.writeFileSync(path.join(destSkillDir, "SKILL.md"), content, "utf8");
     }
   }
 
