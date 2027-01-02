@@ -5,6 +5,9 @@ import { stdin as input, stdout as output } from "node:process";
 import { initProject, installSchema } from "./installer.js";
 import {
   deriveContextCode,
+  detectGitDefaultBranch,
+  loadProjectConfig,
+  normalizeBaseBranch,
   normalizeLocale,
   normalizeLocaleConfig,
   parseSupportedLocales,
@@ -56,6 +59,7 @@ Options for 'init':
   --context-code <code>     Short 2-5 letter prefix for REQ/SCN/UT/IT IDs
   --lang <language>         typescript | python | go | rust
   --dist <distribution>     docker | binary | library
+  --base-branch <name>      Base Git branch (default: detected or master)
   --base-locale <bcp47>     Required base language (BCP 47 tag, default: en)
   --supported-locales <csv> Optional comma-separated supported languages (e.g. ja,fr)
   --locale <bcp47>          Legacy alias for --base-locale en --supported-locales <bcp47>
@@ -276,11 +280,15 @@ async function promptMissingInitOptions(flags) {
   let contextCode = flags["context-code"];
   let lang = flags.lang;
   let dist = flags.dist;
+  let baseBranch = flags["base-branch"];
   let baseLocale = flags["base-locale"];
   let supportedLocales = flags["supported-locales"];
   const legacyLocale = flags.locale;
   let globalSchema = Boolean(flags.globalSchema);
 
+  if (baseBranch !== undefined) {
+    baseBranch = normalizeBaseBranch(baseBranch);
+  }
   if (
     legacyLocale !== undefined &&
     (baseLocale !== undefined || supportedLocales !== undefined)
@@ -294,6 +302,7 @@ async function promptMissingInitOptions(flags) {
   }
 
   let resolvedLocale;
+  const detectedBaseBranch = detectGitDefaultBranch(targetDir);
   if (canPrompt) {
     const rl = readline.createInterface({ input, output });
     try {
@@ -314,6 +323,10 @@ async function promptMissingInitOptions(flags) {
         const ans = await rl.question("Distribution mode [docker|binary|library] (docker): ");
         dist = (ans.trim() || "docker").toLowerCase();
       }
+      if (!baseBranch) {
+        const ans = await rl.question(`Base branch (${detectedBaseBranch}): `);
+        baseBranch = normalizeBaseBranch(ans.trim() || detectedBaseBranch);
+      }
       const prompted = await promptLocaleOptions((q) => rl.question(q), {
         baseLocale,
         supportedLocales,
@@ -333,6 +346,7 @@ async function promptMissingInitOptions(flags) {
       supportedLocales,
       legacyLocale,
     });
+    baseBranch = baseBranch !== undefined ? normalizeBaseBranch(baseBranch) : detectedBaseBranch;
   }
 
   projectName = projectName || defaultName;
@@ -360,6 +374,7 @@ async function promptMissingInitOptions(flags) {
     projectName,
     contextName,
     contextCode,
+    baseBranch,
     baseLocale: resolvedLocale.base,
     supportedLocales: resolvedLocale.supported,
     lang,
@@ -620,9 +635,12 @@ export async function runCli(argv) {
         const prBody = fs.readFileSync(flags["pr-body-file"], "utf8");
         exceptionReason = extractExceptionReasonFromPrBody(prBody);
       }
+      const targetDir = flags.target || ".";
+      const loadedCfg = loadProjectConfig(targetDir);
+      const defaultBaseBranch = loadedCfg.config?.git?.baseBranch || "master";
       const report = analyzePrScope({
-        targetDir: flags.target || ".",
-        base: flags.base || "origin/master",
+        targetDir,
+        base: flags.base || `origin/${defaultBaseBranch}`,
         maxFiles: flags["max-files"] !== undefined ? flags["max-files"] : DEFAULT_MAX_FILES,
         maxLines: flags["max-lines"] !== undefined ? flags["max-lines"] : DEFAULT_MAX_LINES,
         allowMultiple: Boolean(flags.allowMultiple),
@@ -652,13 +670,15 @@ export async function runCli(argv) {
     const targetDir = flags.target || ".";
     try {
       if (sub === "init") {
+        const loadedCfg = loadProjectConfig(targetDir);
+        const defaultBaseBranch = loadedCfg.config?.git?.baseBranch || "master";
         const res = initLoopRun({
           targetDir,
           runId: flags["run-id"],
           mode: flags.mode,
           reviewUnit: flags.unit,
           branch: flags.branch,
-          baseBranch: flags.base || "master",
+          baseBranch: flags.base || defaultBaseBranch,
           force: Boolean(flags.force),
         });
         if (flags.json) {

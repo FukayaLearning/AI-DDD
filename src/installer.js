@@ -82,6 +82,7 @@ export function buildOpenSpecConfig({
   contextCode,
   lang,
   dist,
+  baseBranch = "master",
   baseLocale,
   supportedLocales,
   locale,
@@ -98,6 +99,7 @@ context: |
   Bounded Context: ${contextName} (${contextCode}, 1 repository = 1 Bounded Context; cross-repo OpenSpec linking is T.B.D.)
   Language: ${lang}
   Distribution: ${dist}
+  Base Branch: ${baseBranch} (prefer merge commits over squash; keep squash_merge_commit_message=COMMIT_MESSAGES; subject format: <summary> (ISS-<NNNN>-<TYPE>, Change: <change>))
   Localization: ${i18nNote}
   Error Handling: Result<T, E> everywhere for expected domain and infrastructure failures
   Layer Architecture: Layer-first 4-layer DDD (domain, application, infrastructure, presentation) + main composition root
@@ -166,6 +168,7 @@ ${yamlList(
 export function buildAgentsMd({
   projectName,
   contextName,
+  baseBranch = "master",
   baseLocale,
   supportedLocales,
   locale,
@@ -211,6 +214,9 @@ You MAY edit files directly without running OpenSpec skills **ONLY IF** the user
 
 ## 3. Git Branching & Per-Task Commit Discipline (\`openspec-apply-change\`)
 
+- **Base branch**: \`${baseBranch}\` (recorded in \`ai-ddd.config.json\` under \`git.baseBranch\`).
+- **Merge method**: Recommend **merge commits** (keep \`squash_merge_commit_message=COMMIT_MESSAGES\` and discourage squash merges because squash erases the merge executor from commit \`author\`). Include \`ISS-<NNNN>-<TYPE>\` and \`Change: <change>\` in merge commit subjects.
+
 When running \`openspec-apply-change\` (omit all Git steps if the workspace is not under Git control):
 
 1. **Pre-Task Branch Hearing & Post-Propose Baseline Commit**:
@@ -239,6 +245,7 @@ export function initProject(options) {
     projectName,
     contextName,
     contextCode,
+    baseBranch = "master",
     baseLocale,
     supportedLocales,
     locale,
@@ -252,6 +259,7 @@ export function initProject(options) {
   const projectConfig = buildProjectConfig({
     contextName,
     contextCode,
+    baseBranch,
     baseLocale: resolvedLocale.base,
     supportedLocales: resolvedLocale.supported,
     distribution: dist,
@@ -296,6 +304,7 @@ export function initProject(options) {
       contextCode: projectConfig.context.code,
       lang,
       dist,
+      baseBranch: projectConfig.git.baseBranch,
       baseLocale: resolvedBase,
       supportedLocales: resolvedSupported,
     }),
@@ -323,6 +332,7 @@ export function initProject(options) {
     buildAgentsMd({
       projectName,
       contextName,
+      baseBranch: projectConfig.git.baseBranch,
       baseLocale: resolvedBase,
       supportedLocales: resolvedSupported,
     }),
