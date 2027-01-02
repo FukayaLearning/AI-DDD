@@ -29,9 +29,13 @@ import {
 } from "./pr-scope.js";
 import {
   checkLoopRuns,
+  evaluateLoopGuard,
   generateLoopReport,
   initLoopRun,
+  planRollback,
   recordCheckpoint,
+  recordReviewCycle,
+  setKillSwitch,
 } from "./loop.js";
 import { resolveProvisionalTodo } from "./provisional.js";
 
@@ -126,6 +130,10 @@ Options for 'loop':
   init                      Initialize docs/loops/<run-id>/state.json (--run-id, --mode, --unit, [--branch], [--base], [--force])
   checkpoint                Record a checkpoint (--run-id, [--change], [--issue], [--status], [--run-status], [--note], [--spec-diff], [--behavior], [--evidence], [--todo], [--risk])
   todo-resolve              Resolve a provisional TODO (--run-id, --todo-id, --resolution <promoted-permanent|retired-fixed>, [--note])
+  guard                     Evaluate kill switch, budget, and retry caps (--run-id, [--change], [--json])
+  pause / resume            Toggle repository kill switch ([--reason], [--target], [--json])
+  review-cycle              Record an AI review/fix cycle (--run-id, --change, [--blocking], [--resolved], [--passed], [--outcome], [--note])
+  rollback                  Plan or execute a git revert rollback (--run-id, --commit, [--reason], [--execute], [--json])
   report                    Generate docs/loops/<run-id>/report.md (--run-id, [--stdout], [--pr-summary], [--json])
   check                     Validate all loop runs under docs/loops/ ([--target], [--json])
 
@@ -142,6 +150,11 @@ Usage:
   ai-ddd loop init --run-id <id> --mode <HITL|HOTL|HOOTL> --unit <unit> [--branch <name>] [--base <name>] [--force] [--target <dir>] [--json]
   ai-ddd loop checkpoint --run-id <id> [--change <name>] [--issue <ISS-...>] [--status <status>] [--run-status <status>] [--note <text>] [--spec-diff <text>] [--behavior <text>] [--evidence <path>] [--todo "id|summary|configKey|trigger"] [--risk "id|severity|summary|mitigation"] [--target <dir>] [--json]
   ai-ddd loop todo-resolve --run-id <id> --todo-id <tid> --resolution <promoted-permanent|retired-fixed> [--note <text>] [--target <dir>] [--json]
+  ai-ddd loop guard --run-id <id> [--change <name>] [--target <dir>] [--json]
+  ai-ddd loop pause [--reason <text>] [--target <dir>] [--json]
+  ai-ddd loop resume [--target <dir>] [--json]
+  ai-ddd loop review-cycle --run-id <id> --change <name> [--reviewer <name>] [--blocking <n>] [--resolved <n>] [--passed] [--outcome <pass|retry>] [--note <text>] [--target <dir>] [--json]
+  ai-ddd loop rollback --run-id <id> --commit <sha> [--reason <text>] [--execute] [--target <dir>] [--json]
   ai-ddd loop report --run-id <id> [--stdout] [--pr-summary] [--target <dir>] [--json]
   ai-ddd loop check [--target <dir>] [--json]
   ai-ddd loop --check [--target <dir>] [--json]
@@ -196,6 +209,10 @@ function parseFlags(args) {
       flags.stdout = true;
     } else if (token === "--pr-summary") {
       flags.prSummary = true;
+    } else if (token === "--passed") {
+      flags.passed = true;
+    } else if (token === "--execute") {
+      flags.execute = true;
     } else if (token.startsWith("--")) {
       const key = token.slice(2);
       const val = args[i + 1];
@@ -765,6 +782,84 @@ export async function runCli(argv) {
         } else {
           console.log(
             `Resolved provisional TODO '${res.todo.id}' in '${res.state.runId}' -> ${res.todo.resolution}`
+          );
+        }
+        return 0;
+      }
+
+      if (sub === "guard") {
+        const res = evaluateLoopGuard({
+          targetDir,
+          runId: flags["run-id"],
+          change: flags.change || "",
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else if (res.allowed) {
+          console.log(
+            `ALLOW: Loop '${flags["run-id"]}' within budgets (changes=${res.usage.changes}/${res.budgets.maxChanges}, iterations=${res.usage.iterations}/${res.budgets.maxIterations})`
+          );
+        } else {
+          console.error(`BLOCK: Loop '${flags["run-id"]}' cannot continue:`);
+          for (const reason of res.reasons) console.error(`  - ${reason}`);
+        }
+        return res.allowed ? 0 : 1;
+      }
+
+      if (sub === "pause" || sub === "resume") {
+        const paused = sub === "pause";
+        const res = setKillSwitch({
+          targetDir,
+          paused,
+          reason: flags.reason || "",
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(
+            paused
+              ? `Paused loop execution via ${res.file}${res.reason ? ` (${res.reason})` : ""}`
+              : `Resumed loop execution (cleared ${res.file})`
+          );
+        }
+        return 0;
+      }
+
+      if (sub === "review-cycle") {
+        const res = recordReviewCycle({
+          targetDir,
+          runId: flags["run-id"],
+          change: flags.change,
+          reviewer: flags.reviewer || "independent-subagent",
+          blockingFindings: flags.blocking !== undefined ? Number(flags.blocking) : 0,
+          resolvedFindings: flags.resolved !== undefined ? Number(flags.resolved) : 0,
+          deterministicPassed: Boolean(flags.passed),
+          outcome: flags.outcome,
+          note: flags.note || "",
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(
+            `Recorded review cycle #${res.entry.iteration} for '${res.entry.change}' (${res.entry.outcome})`
+          );
+        }
+        return 0;
+      }
+
+      if (sub === "rollback") {
+        const res = planRollback({
+          targetDir,
+          runId: flags["run-id"],
+          commitSha: flags.commit,
+          reason: flags.reason || "",
+          execute: Boolean(flags.execute),
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(
+            `${res.entry.executed ? "Executed" : "Planned"} rollback: ${res.command} (audit: ${res.auditPath})`
           );
         }
         return 0;
