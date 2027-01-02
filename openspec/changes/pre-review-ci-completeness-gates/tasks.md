@@ -3,7 +3,7 @@
 ## 1. Link Checker, Verifier Profile & Evidence Skip
 
 - [x] 1.1 Implement `src/docs-links.js` (`checkDocsLinks`) with line-numbered relative link and anchor verification across `README`, `docs`, `openspec/specs`, and `examples`; run against `.` and fix any genuine broken relative links discovered
-- [ ] 1.2 Extend `src/verifier.js`, `src/evidence.js`, `src/tracer.js`, and `src/cli.js` with `checkAgentsClaudeSync`, `--profile <ddd|docs>`, zero-active-change `skipped: true` logging in `evidence --check`, and traceability matrix freshness check
+- [x] 1.2 Extend `src/verifier.js`, `src/evidence.js`, `src/tracer.js`, and `src/cli.js` with `checkAgentsClaudeSync`, `--profile <ddd|docs>`, zero-active-change `skipped: true` logging in `evidence --check`, and traceability matrix freshness check
 - [ ] 1.3 Update `.github/workflows/pr-check.yml` with `verify --profile docs`, `evidence --check`, active-change `openspec validate --strict` + `openspec validate --specs`, `diff -u AGENTS.md CLAUDE.md`, and example traceability freshness
 
 ## 2. Tests & Verification

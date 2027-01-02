@@ -70,6 +70,7 @@ Options for 'init':
 
 Options for 'verify':
   --target <dir>            Target repository path (default: .)
+  --profile <ddd|docs>      Override verification profile (ddd | docs)
   --json                    Print JSON output
 
 Options for 'trace':
@@ -430,13 +431,18 @@ export async function runCli(argv) {
 
   if (command === "verify") {
     const targetDir = flags.target || ".";
-    const report = verifyProject(targetDir, { base: flags.base });
+    const report = verifyProject(targetDir, { base: flags.base, profile: flags.profile });
     if (flags.json) {
       console.log(JSON.stringify(report, null, 2));
     } else if (report.ok) {
-      console.log(
-        `PASS: Governance verification succeeded for ${report.target} (${report.stats.filesChecked} source files, ${report.stats.driverFilesChecked} driver files checked)`
-      );
+      const detail =
+        report.stats.profile === "docs"
+          ? `${report.stats.docFilesChecked ?? 0} doc files checked`
+          : `${report.stats.filesChecked} source files, ${report.stats.driverFilesChecked} driver files checked`;
+      console.log(`PASS: Governance verification succeeded for ${report.target} (${detail})`);
+      if (report.stats.evidenceSkipped) {
+        console.log("  SKIP: No active OpenSpec changes found for evidence check");
+      }
       for (const warn of report.warnings) {
         console.warn(`  WARN: ${warn}`);
       }
@@ -594,6 +600,8 @@ export async function runCli(argv) {
     const report = verifyEvidence(targetDir, { change: flags.change });
     if (flags.json) {
       console.log(JSON.stringify(report, null, 2));
+    } else if (report.skipped) {
+      console.log(`SKIP: No active OpenSpec changes found in ${report.target}`);
     } else if (report.ok) {
       console.log(
         `PASS: Evidence verification succeeded for ${report.target} (${report.summary.changes} active changes, ${report.summary.verified}/${report.summary.tasks} [verify] tasks verified)`

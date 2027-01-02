@@ -99,9 +99,11 @@ export function verifyEvidence(targetDir = ".", options = {}) {
     (sum, change) => sum + change.tasks.filter((task) => task.ok).length,
     0
   );
+  const skipped = !options.change && changeDirs.length === 0;
 
   return {
     ok: errors.length === 0,
+    skipped,
     target: root,
     changes,
     summary: { changes: changes.length, tasks: taskCount, verified },
