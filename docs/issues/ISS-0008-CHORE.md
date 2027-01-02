@@ -1,9 +1,9 @@
 ---
 id: ISS-0008-CHORE
-status: ready
+status: proposed
 category: QUAL
 agreed: 2026-11-30
-change:
+change: durable-review-feedback-records
 source: https://github.com/FukayaLearning/AI-DDD/issues/8
 title: Record review feedback and agreement evidence in repository files
 title_ja: レビュー指摘と合意の証跡をリポジトリ内ファイルに記録する
