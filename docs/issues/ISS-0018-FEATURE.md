@@ -1,9 +1,9 @@
 ---
 id: ISS-0018-FEATURE
-status: ready
+status: proposed
 category: TOOL
 agreed: 2026-12-02
-change:
+change: human-review-guide-generator
 source: https://github.com/FukayaLearning/AI-DDD/issues/18
 title: Generate a human review guide and PR body from change artifacts
 title_ja: アーカイブ後の PR に人間レビューガイドと PR 本文を自動生成する
