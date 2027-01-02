@@ -7,7 +7,7 @@
   "baseBranch": "master",
   "status": "active",
   "createdAt": "2027-01-02T02:51:33.723Z",
-  "updatedAt": "2027-01-02T03:24:14.999Z",
+  "updatedAt": "2027-01-02T03:27:25.594Z",
   "changes": [
     {
       "name": "loop-engineering-profiles",
@@ -80,6 +80,14 @@
       "specDiffSummary": "Added review-guide (3 reqs); updated pre-review-sync (+1 req)",
       "behaviorSummary": "Added generateReviewGuide writing docs/reviews/<change>/guide.md (active & archived, CI-delegated vs human checklist, safe links, no auto-post), ai-ddd review guide / --write --change / --help, and updated .github/pull_request_template.md",
       "evidencePath": "openspec/changes/human-review-guide-generator/evidence/2.2/README.md"
+    },
+    {
+      "name": "evidence-freshness-and-index",
+      "issueId": "ISS-0020-FEATURE",
+      "status": "completed",
+      "specDiffSummary": "Updated change-evidence (+3 reqs) and cli-installer (+1 req)",
+      "behaviorSummary": "Added evidence freshness checks with exclusions and Allow-Modified, active-change evidence/index.md generation and enforcement (archived grandfathered), opt-in --reproduce with missing-toolchain skip logging, and generated index.md across all 10 active EPIC changes",
+      "evidencePath": "openspec/changes/evidence-freshness-and-index/evidence/2.3/README.md"
     }
   ],
   "provisionalTodos": [],
@@ -92,9 +100,9 @@
     }
   ],
   "issueFlow": {
-    "created": 9,
+    "created": 10,
     "active": 0,
-    "completed": 9,
+    "completed": 10,
     "blocked": 0,
     "exceptions": 0
   },
@@ -152,6 +160,12 @@
       "change": "human-review-guide-generator",
       "status": "completed",
       "note": "Issue #9 complete"
+    },
+    {
+      "timestamp": "2027-01-02T03:27:25.594Z",
+      "change": "evidence-freshness-and-index",
+      "status": "completed",
+      "note": "Issue #10 complete"
     }
   ]
 }
