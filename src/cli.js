@@ -33,6 +33,7 @@ import {
   initLoopRun,
   recordCheckpoint,
 } from "./loop.js";
+import { resolveProvisionalTodo } from "./provisional.js";
 
 const VALID_LANGS = new Set(["typescript", "python", "go", "rust"]);
 const VALID_DISTS = new Set(["docker", "binary", "library"]);
@@ -124,6 +125,7 @@ Options for 'pr-scope':
 Options for 'loop':
   init                      Initialize docs/loops/<run-id>/state.json (--run-id, --mode, --unit, [--branch], [--base], [--force])
   checkpoint                Record a checkpoint (--run-id, [--change], [--issue], [--status], [--run-status], [--note], [--spec-diff], [--behavior], [--evidence], [--todo], [--risk])
+  todo-resolve              Resolve a provisional TODO (--run-id, --todo-id, --resolution <promoted-permanent|retired-fixed>, [--note])
   report                    Generate docs/loops/<run-id>/report.md (--run-id, [--stdout], [--pr-summary], [--json])
   check                     Validate all loop runs under docs/loops/ ([--target], [--json])
 
@@ -139,6 +141,7 @@ function printLoopHelp() {
 Usage:
   ai-ddd loop init --run-id <id> --mode <HITL|HOTL|HOOTL> --unit <unit> [--branch <name>] [--base <name>] [--force] [--target <dir>] [--json]
   ai-ddd loop checkpoint --run-id <id> [--change <name>] [--issue <ISS-...>] [--status <status>] [--run-status <status>] [--note <text>] [--spec-diff <text>] [--behavior <text>] [--evidence <path>] [--todo "id|summary|configKey|trigger"] [--risk "id|severity|summary|mitigation"] [--target <dir>] [--json]
+  ai-ddd loop todo-resolve --run-id <id> --todo-id <tid> --resolution <promoted-permanent|retired-fixed> [--note <text>] [--target <dir>] [--json]
   ai-ddd loop report --run-id <id> [--stdout] [--pr-summary] [--target <dir>] [--json]
   ai-ddd loop check [--target <dir>] [--json]
   ai-ddd loop --check [--target <dir>] [--json]
@@ -744,6 +747,24 @@ export async function runCli(argv) {
         } else {
           console.log(
             `Recorded checkpoint for '${res.state.runId}' (${res.state.checkpoints.length} checkpoint(s), status=${res.state.status})`
+          );
+        }
+        return 0;
+      }
+
+      if (sub === "todo-resolve") {
+        const res = resolveProvisionalTodo({
+          targetDir,
+          runId: flags["run-id"],
+          todoId: flags["todo-id"],
+          resolution: flags.resolution,
+          note: flags.note || "",
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(
+            `Resolved provisional TODO '${res.todo.id}' in '${res.state.runId}' -> ${res.todo.resolution}`
           );
         }
         return 0;
