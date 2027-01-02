@@ -7,7 +7,7 @@
   "baseBranch": "master",
   "status": "active",
   "createdAt": "2027-01-02T02:51:33.723Z",
-  "updatedAt": "2027-01-02T03:21:10.850Z",
+  "updatedAt": "2027-01-02T03:24:14.999Z",
   "changes": [
     {
       "name": "loop-engineering-profiles",
@@ -72,6 +72,14 @@
       "specDiffSummary": "Added review-feedback (3 reqs); updated cli-installer (+1 req)",
       "behaviorSummary": "Added src/reviews.js (Option D: 1-finding-1-file, per-perspective progress, RV-<change>-NNN consolidation with deleteGithubCommentIds, dual change/persistent scopes, checkReviews), ai-ddd review CLI, and verifier integration; milestone full test suite passed",
       "evidencePath": "openspec/changes/durable-review-feedback-records/evidence/2.2/README.md"
+    },
+    {
+      "name": "human-review-guide-generator",
+      "issueId": "ISS-0018-FEATURE",
+      "status": "completed",
+      "specDiffSummary": "Added review-guide (3 reqs); updated pre-review-sync (+1 req)",
+      "behaviorSummary": "Added generateReviewGuide writing docs/reviews/<change>/guide.md (active & archived, CI-delegated vs human checklist, safe links, no auto-post), ai-ddd review guide / --write --change / --help, and updated .github/pull_request_template.md",
+      "evidencePath": "openspec/changes/human-review-guide-generator/evidence/2.2/README.md"
     }
   ],
   "provisionalTodos": [],
@@ -84,9 +92,9 @@
     }
   ],
   "issueFlow": {
-    "created": 8,
+    "created": 9,
     "active": 0,
-    "completed": 8,
+    "completed": 9,
     "blocked": 0,
     "exceptions": 0
   },
@@ -138,6 +146,12 @@
       "change": "durable-review-feedback-records",
       "status": "completed",
       "note": "Issue #8 complete (milestone tests PASS)"
+    },
+    {
+      "timestamp": "2027-01-02T03:24:14.999Z",
+      "change": "human-review-guide-generator",
+      "status": "completed",
+      "note": "Issue #9 complete"
     }
   ]
 }
