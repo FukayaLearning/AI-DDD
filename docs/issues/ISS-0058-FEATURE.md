@@ -1,9 +1,9 @@
 ---
 id: ISS-0058-FEATURE
-status: ready
+status: proposed
 category: QUAL
 agreed: 2027-01-01
-change:
+change: provisional-external-specifications
 source: https://github.com/FukayaLearning/AI-DDD/issues/58
 title: "Allow AI development loops to continue with configurable provisional external specifications"
 title_ja: "外部仕様の暫定設定によりAI開発ループが人間待ちで止まらないようにする"
