@@ -1,9 +1,9 @@
 ---
 id: ISS-0009-FEATURE
-status: ready
+status: proposed
 category: QUAL
 agreed: 2026-11-30
-change:
+change: base-branch-and-merge-policy
 source: https://github.com/FukayaLearning/AI-DDD/issues/9
 title: Determine the base branch and build initialization hearing and merge method into the product
 title_ja: ベースブランチを確定し、初期化時のヒアリングとマージ方式を製品に組み込む
