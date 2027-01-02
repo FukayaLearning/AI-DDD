@@ -37,8 +37,9 @@ Use this skill whenever designing, implementing, testing, or verifying changes i
 3. **Result<T, E> Error Handling**:
    - Model all expected domain and infrastructure failures as typed error values inside `Result<T, E>`. Reserve exceptions/panics solely for unrecoverable bugs.
    - Separate `DomainError` (invariant violations) from `InfrastructureError` (storage/external failures); do not put infrastructure codes such as `REPOSITORY_ERROR` in the domain vocabulary.
-4. **Specification Language**:
-   - Specs MUST describe observable domain behavior in Ubiquitous Language and MUST NOT contain internal class names, error codes, framework names, SQL/HTTP details, or rendering technology.
+4. **Specification Language & Provisional External Specifications**:
+   - Specs MUST describe observable domain behavior in Ubiquitous Language and MUST NOT contain internal class names, error codes, framework names, SQL/HTTP details, rendering technology, or raw environment-variable accesses (`process.env.*`, `os.environ`, `os.getenv`, `os.Getenv`, `env::var`).
+   - For undecided non-blocking external details (`external-deferrable`), use startup-resolved configurable defaults (`environment variable > configuration file > built-in default`), record behavioral config keys in `design.md` (`## Provisional External Specifications`) plus TODOs, keep UI copy inside `presentation/i18n/` catalogs, and clean up finalized keys via `ai-ddd loop todo-resolve --resolution promoted-permanent|retired-fixed` (see `docs/provisional-specs.md`).
 
 ## 2. Localization (base language = `locale.base`)
 

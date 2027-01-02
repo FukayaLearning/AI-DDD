@@ -38,7 +38,7 @@ node bin/ai-ddd.js loop init \
 ### Phase C: Autonomous Execution & Checkpointing
 1. For each delegated work item (keeping `1 Issue = 1 Requirement = 1 Change`):
    - Execute `openspec-propose` -> `openspec-apply-change` (1-task = 1-commit) -> verification evidence -> `openspec-sync-specs`.
-   - Resolve non-blocking external details with configurable provisional defaults and record them with `--todo`.
+   - Resolve non-blocking external details (`external-deferrable`) with startup-resolved configurable provisional defaults (`env > config file > built-in default`; keep UI copy in `presentation/i18n/` catalogs), record them with `--todo`, and clean up finalized items via `ai-ddd loop todo-resolve --resolution promoted-permanent|retired-fixed` (see `docs/provisional-specs.md`).
    - Run deterministic checks and independent review before advancing.
    - Record checkpoints and issue-flow updates via `ai-ddd loop checkpoint`.
 2. Emit structured monitoring reports periodically and at run completion:

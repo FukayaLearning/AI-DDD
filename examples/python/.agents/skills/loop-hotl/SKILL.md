@@ -42,7 +42,7 @@ This creates `docs/loops/<run-id>/state.json` so progress survives session reset
 For each issue in order:
 1. Run `openspec-propose` (creating `proposal.md` with `Issue: ISS-<NNNN>-<TYPE>`, delta `specs/`, `design.md`, `tasks.md`, and required translations). Commit the post-propose baseline and update the issue status to `proposed`.
 2. Run `openspec-apply-change` following **1-task = 1-commit** discipline. For `[verify]` tasks, capture reproducible evidence under `openspec/changes/<change>/evidence/<task-id>/`.
-3. For non-blocking external specification ambiguities, use a configurable provisional default (recorded via `--todo "id|summary|configKey|trigger"`) and keep going without stopping.
+3. For non-blocking external specification ambiguities (`external-deferrable`), use a startup-resolved configurable provisional default (`env > config file > built-in default`; keep UI copy inside `presentation/i18n/` catalogs, never env-overridden copy), record it via `--todo "id|summary|configKey|trigger"`, and keep going without stopping. After human decisions finalize a provisional spec, close it with `ai-ddd loop todo-resolve --run-id <run-id> --todo-id <tid> --resolution promoted-permanent|retired-fixed` (see `docs/provisional-specs.md`).
 4. Run `openspec-sync-specs` to merge delta specs into `openspec/specs/` incrementally, validate with `openspec validate --specs`, and update the issue status to `review`.
 5. Record a checkpoint:
    ```bash
