@@ -12,4 +12,4 @@
 ## 3. Tests & Verification
 
 - [x] 3.1 Add `tests/git-policy.test.mjs` covering base branch normalization, detection, config defaults/validation, `init --base-branch`, `loop init` inheritance, `pr-scope` default, and `formatMergeCommitSubject`; register in `tests/run-all.mjs`
-- [ ] 3.2 [verify] Run `node tests/git-policy.test.mjs`, `npm test -- --require-all`, `node bin/ai-ddd.js verify --target .`, `node bin/ai-ddd.js roadmap --check --target .`, `node bin/ai-ddd.js glossary --check --target .`, and `openspec validate base-branch-and-merge-policy --strict`, capturing evidence under `openspec/changes/base-branch-and-merge-policy/evidence/3.2/`
+- [x] 3.2 [verify] Run `node tests/git-policy.test.mjs`, `npm test -- --require-all`, `node bin/ai-ddd.js verify --target .`, `node bin/ai-ddd.js roadmap --check --target .`, `node bin/ai-ddd.js glossary --check --target .`, and `openspec validate base-branch-and-merge-policy --strict`, capturing evidence under `openspec/changes/base-branch-and-merge-policy/evidence/3.2/`

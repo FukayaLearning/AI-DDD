@@ -1,0 +1,6 @@
+PASS: git base branch and merge policy tests
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (0 source files, 0 driver files checked)
+PASS: Roadmap verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (30 issues, 2 proposals)
+PASS: Glossary verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (48 English terms, 48 Japanese terms)
+Change 'base-branch-and-merge-policy' is valid
+EXIT_CODE=0
