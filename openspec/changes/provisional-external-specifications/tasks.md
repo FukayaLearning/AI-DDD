@@ -2,7 +2,7 @@
 
 ## Implementation
 
-- [ ] 1.1 Implement `src/provisional.js` (`DECISION_CLASSES`, `PROVISIONAL_BOUNDARIES`, `PROVISIONAL_RESOLUTIONS`, `resolveConfigValue`, `loadProvisionalConfig`, `validateProvisionalBoundary`, `resolveProvisionalTodo`)
+- [x] 1.1 Implement `src/provisional.js` (`DECISION_CLASSES`, `PROVISIONAL_BOUNDARIES`, `PROVISIONAL_RESOLUTIONS`, `resolveConfigValue`, `loadProvisionalConfig`, `validateProvisionalBoundary`, `resolveProvisionalTodo`)
 - [ ] 1.2 Extend `src/leakage.js` with the `env-access` rule
 - [ ] 1.3 Wire `ai-ddd loop todo-resolve` in `src/cli.js` (and ensure `src/loop.js` exports helpers cleanly if needed)
 - [ ] 1.4 Add `## Provisional External Specifications` to `schemas/ddd-driven/templates/design.md` (keeping schema version `4`), update `skills/{ddd-workflow,loop-hotl,loop-hootl}/SKILL.md`, and sync root + all 4 examples
