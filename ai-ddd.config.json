@@ -7,7 +7,21 @@
   "git": {
     "baseBranch": "master",
     "mergeMethod": "merge",
-    "mergeCommitSubjectFormat": "<summary> (ISS-<NNNN>-<TYPE>, Change: <change>)"
+    "mergeCommitSubjectFormat": "<summary> (ISS-<NNNN>-<TYPE>, Change: <change>)",
+    "branchStrategy": "gitflow",
+    "integrationBranch": "develop",
+    "batchBranchPatterns": ["epic/*", "release/*"],
+    "finalReviewUnit": "release",
+    "postMergeFollowupMerge": {
+      "HITL": "human",
+      "HOTL": "human",
+      "HOOTL": "auto"
+    },
+    "hootlMergePolicy": {
+      "enabled": false,
+      "requireStrictCi": true,
+      "auditLogPath": "docs/loops/audit.jsonl"
+    }
   },
   "locale": {
     "base": "en",

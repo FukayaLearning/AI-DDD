@@ -2,7 +2,7 @@
 
 ## 1. Config, PR Scope & Post-Merge Logic
 
-- [ ] 1.1 Extend `src/config.js` and root `ai-ddd.config.json` with `branchStrategy`, `integrationBranch`, `batchBranchPatterns`, `finalReviewUnit`, `postMergeFollowupMerge`, and `hootlMergePolicy` validation and defaults
+- [x] 1.1 Extend `src/config.js` and root `ai-ddd.config.json` with `branchStrategy`, `integrationBranch`, `batchBranchPatterns`, `finalReviewUnit`, `postMergeFollowupMerge`, and `hootlMergePolicy` validation and defaults
 - [ ] 1.2 Extend `src/pr-scope.js` and `src/cli.js` with `matchesBranchPattern`, `extractBatchMetadataFromPrBody`, `--head`, `--batch-label`, batch branch exemption, informational batch size summary, and `chore/close-issue-*` multi-archive exemption
 - [ ] 1.3 Extend `src/post-merge.js` with `detectReviewMode` and mode-aware `reviewMode` / `followupMergePolicy`, and update `.github/workflows/pr-check.yml` and `.github/workflows/post-merge-close.yml`
 

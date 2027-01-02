@@ -9,6 +9,20 @@ export const DEFAULT_BASE_BRANCH = "master";
 export const VALID_MERGE_METHODS = new Set(["merge", "squash", "rebase"]);
 export const DEFAULT_MERGE_COMMIT_SUBJECT_FORMAT =
   "<summary> (ISS-<NNNN>-<TYPE>, Change: <change>)";
+export const DEFAULT_BRANCH_STRATEGY = "gitflow";
+export const DEFAULT_INTEGRATION_BRANCH = "develop";
+export const DEFAULT_BATCH_BRANCH_PATTERNS = ["epic/*", "release/*"];
+export const DEFAULT_FINAL_REVIEW_UNIT = "release";
+export const DEFAULT_FOLLOWUP_MERGE_POLICY = {
+  HITL: "human",
+  HOTL: "human",
+  HOOTL: "auto",
+};
+export const DEFAULT_HOOTL_MERGE_POLICY = {
+  enabled: false,
+  requireStrictCi: true,
+  auditLogPath: "docs/loops/audit.jsonl",
+};
 
 const LOCALE_SAFE_CHARS_RE = /^[A-Za-z0-9-]+$/;
 
@@ -404,6 +418,12 @@ export function loadProjectConfig(targetDir) {
       baseBranch: DEFAULT_BASE_BRANCH,
       mergeMethod: "merge",
       mergeCommitSubjectFormat: DEFAULT_MERGE_COMMIT_SUBJECT_FORMAT,
+      branchStrategy: DEFAULT_BRANCH_STRATEGY,
+      integrationBranch: DEFAULT_INTEGRATION_BRANCH,
+      batchBranchPatterns: [...DEFAULT_BATCH_BRANCH_PATTERNS],
+      finalReviewUnit: DEFAULT_FINAL_REVIEW_UNIT,
+      postMergeFollowupMerge: { ...DEFAULT_FOLLOWUP_MERGE_POLICY },
+      hootlMergePolicy: { ...DEFAULT_HOOTL_MERGE_POLICY },
     };
     if (raw.git !== undefined) {
       if (typeof raw.git !== "object" || raw.git === null || Array.isArray(raw.git)) {
@@ -423,11 +443,76 @@ export function loadProjectConfig(targetDir) {
         raw.git.mergeCommitSubjectFormat !== undefined
           ? String(raw.git.mergeCommitSubjectFormat)
           : DEFAULT_MERGE_COMMIT_SUBJECT_FORMAT;
+      const branchStrategy = raw.git.branchStrategy ?? DEFAULT_BRANCH_STRATEGY;
+      if (typeof branchStrategy !== "string" || branchStrategy.trim() === "") {
+        throw new Error(`Invalid 'git.branchStrategy': '${branchStrategy}'`);
+      }
+      const integrationBranch =
+        raw.git.integrationBranch !== undefined
+          ? normalizeBaseBranch(raw.git.integrationBranch)
+          : DEFAULT_INTEGRATION_BRANCH;
+      let batchBranchPatterns = [...DEFAULT_BATCH_BRANCH_PATTERNS];
+      if (raw.git.batchBranchPatterns !== undefined) {
+        if (!Array.isArray(raw.git.batchBranchPatterns)) {
+          throw new Error("Invalid 'git.batchBranchPatterns': expected an array of strings");
+        }
+        batchBranchPatterns = raw.git.batchBranchPatterns.map((p) => {
+          if (typeof p !== "string" || p.trim() === "") {
+            throw new Error(`Invalid 'git.batchBranchPatterns' entry '${p}'`);
+          }
+          return p.trim();
+        });
+      }
+      const finalReviewUnit = raw.git.finalReviewUnit ?? DEFAULT_FINAL_REVIEW_UNIT;
+      let postMergeFollowupMerge = { ...DEFAULT_FOLLOWUP_MERGE_POLICY };
+      if (raw.git.postMergeFollowupMerge !== undefined) {
+        if (
+          typeof raw.git.postMergeFollowupMerge !== "object" ||
+          raw.git.postMergeFollowupMerge === null ||
+          Array.isArray(raw.git.postMergeFollowupMerge)
+        ) {
+          throw new Error("Invalid 'git.postMergeFollowupMerge': expected an object");
+        }
+        for (const mode of ["HITL", "HOTL", "HOOTL"]) {
+          if (raw.git.postMergeFollowupMerge[mode] !== undefined) {
+            const val = raw.git.postMergeFollowupMerge[mode];
+            if (val !== "human" && val !== "auto") {
+              throw new Error(
+                `Invalid 'git.postMergeFollowupMerge.${mode}': '${val}' (expected 'human' or 'auto')`
+              );
+            }
+            postMergeFollowupMerge[mode] = val;
+          }
+        }
+      }
+      let hootlMergePolicy = { ...DEFAULT_HOOTL_MERGE_POLICY };
+      if (raw.git.hootlMergePolicy !== undefined) {
+        if (
+          typeof raw.git.hootlMergePolicy !== "object" ||
+          raw.git.hootlMergePolicy === null ||
+          Array.isArray(raw.git.hootlMergePolicy)
+        ) {
+          throw new Error("Invalid 'git.hootlMergePolicy': expected an object");
+        }
+        hootlMergePolicy = {
+          enabled: Boolean(raw.git.hootlMergePolicy.enabled ?? false),
+          requireStrictCi: raw.git.hootlMergePolicy.requireStrictCi !== false,
+          auditLogPath: String(
+            raw.git.hootlMergePolicy.auditLogPath || DEFAULT_HOOTL_MERGE_POLICY.auditLogPath
+          ),
+        };
+      }
       git = {
         ...raw.git,
         baseBranch,
         mergeMethod,
         mergeCommitSubjectFormat,
+        branchStrategy,
+        integrationBranch,
+        batchBranchPatterns,
+        finalReviewUnit,
+        postMergeFollowupMerge,
+        hootlMergePolicy,
       };
     }
     return {
