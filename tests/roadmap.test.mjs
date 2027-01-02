@@ -12,8 +12,11 @@ import {
   renderRoadmap,
   writeRoadmap,
   checkRoadmap,
+  checkSubIssueCreation,
+  buildIssueFlowReport,
   STATUSES,
   CATEGORIES,
+  ORIGINS,
 } from "../src/roadmap.js";
 
 function makeTempDir() {
@@ -730,6 +733,166 @@ function initGitRepo(dir) {
     writeRoadmap(dir, loadIssueFiles(dir).issues);
     const report = checkRoadmap(dir);
     assert.equal(report.ok, true, JSON.stringify(report.errors));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 38. Valid ai-sub-issue passes checkRoadmap and renders delegated:<date>
+{
+  const dir = makeTempDir();
+  try {
+    assert.deepEqual(ORIGINS, ["human", "ai-sub-issue"]);
+    writeIssue(dir, "ISS-0001-FEATURE.md", { id: "ISS-0001-FEATURE", agreed: "2027-01-01" });
+    writeIssue(dir, "ISS-0002-HOTFIX.md", {
+      id: "ISS-0002-HOTFIX",
+      agreed: "",
+      origin: "ai-sub-issue",
+      parent: "ISS-0001-FEATURE",
+      delegated_at: "2027-01-02",
+      title: "Fix retry bug",
+      title_ja: "リトライバグ修正",
+    });
+    const issues = loadIssueFiles(dir).issues;
+    writeRoadmap(dir, issues);
+    const report = checkRoadmap(dir);
+    assert.equal(report.ok, true, JSON.stringify(report.errors));
+    const md = renderRoadmap(issues, { locale: "en" });
+    assert.ok(md.includes("delegated:2027-01-02"), md);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 39. Misrepresented Human Agreement, Invalid Origin, cycle, and missing parent are rejected
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(dir, "ISS-0001-FEATURE.md", { id: "ISS-0001-FEATURE", agreed: "2027-01-01" });
+    writeIssue(dir, "ISS-0002-HOTFIX.md", {
+      id: "ISS-0002-HOTFIX",
+      agreed: "2027-01-02",
+      origin: "ai-sub-issue",
+      parent: "ISS-0001-FEATURE",
+      delegated_at: "2027-01-02",
+    });
+    writeIssue(dir, "ISS-0003-HOTFIX.md", {
+      id: "ISS-0003-HOTFIX",
+      agreed: "",
+      origin: "bot",
+    });
+    writeIssue(dir, "ISS-0004-HOTFIX.md", {
+      id: "ISS-0004-HOTFIX",
+      agreed: "",
+      origin: "ai-sub-issue",
+      parent: "ISS-0005-HOTFIX",
+      delegated_at: "2027-01-02",
+    });
+    writeIssue(dir, "ISS-0005-HOTFIX.md", {
+      id: "ISS-0005-HOTFIX",
+      agreed: "",
+      origin: "ai-sub-issue",
+      parent: "ISS-0004-HOTFIX",
+      delegated_at: "2027-01-02",
+    });
+    writeIssue(dir, "ISS-0006-HOTFIX.md", {
+      id: "ISS-0006-HOTFIX",
+      agreed: "",
+      origin: "ai-sub-issue",
+      parent: "ISS-0999-FEATURE",
+      delegated_at: "2027-01-02",
+    });
+    writeRoadmap(dir, loadIssueFiles(dir).issues);
+    const report = checkRoadmap(dir);
+    assert.equal(report.ok, false);
+    assert.ok(report.errors.some((e) => e.includes("[Misrepresented Human Agreement]")));
+    assert.ok(report.errors.some((e) => e.includes("[Invalid Origin]")));
+    assert.ok(report.errors.some((e) => e.includes("[Parent Cycle]")));
+    assert.ok(report.errors.some((e) => e.includes("ISS-0999-FEATURE")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 40. ai-sub-issue ready still enforces [Undecided Parameters]
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(dir, "ISS-0001-FEATURE.md", { id: "ISS-0001-FEATURE", agreed: "2027-01-01" });
+    writeIssue(
+      dir,
+      "ISS-0002-HOTFIX.md",
+      {
+        id: "ISS-0002-HOTFIX",
+        status: "ready",
+        agreed: "",
+        origin: "ai-sub-issue",
+        parent: "ISS-0001-FEATURE",
+        delegated_at: "2027-01-02",
+      },
+      "# ISS-0002-HOTFIX\n\n## Parameters\n\n* [ ] 1. Open question\n"
+    );
+    writeRoadmap(dir, loadIssueFiles(dir).issues);
+    const report = checkRoadmap(dir);
+    assert.equal(report.ok, false);
+    assert.ok(report.errors.some((e) => e.includes("[Undecided Parameters]")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 41. checkSubIssueCreation enforces sibling dedup and per-parent / per-loop caps with escalation
+{
+  const dir = makeTempDir();
+  try {
+    writeIssue(dir, "ISS-0001-FEATURE.md", { id: "ISS-0001-FEATURE", agreed: "2027-01-01" });
+    writeIssue(dir, "ISS-0002-HOTFIX.md", {
+      id: "ISS-0002-HOTFIX",
+      agreed: "",
+      origin: "ai-sub-issue",
+      parent: "ISS-0001-FEATURE",
+      delegated_at: "2027-01-02",
+      title: "Fix retry timeout handling in gateway",
+    });
+    const exactDup = checkSubIssueCreation({
+      targetDir: dir,
+      parentId: "ISS-0001-FEATURE",
+      title: "fix retry timeout handling in gateway!",
+    });
+    assert.equal(exactDup.allowed, false);
+    assert.equal(exactDup.duplicateOf, "ISS-0002-HOTFIX");
+
+    const nearDup = checkSubIssueCreation({
+      targetDir: dir,
+      parentId: "ISS-0001-FEATURE",
+      title: "Fix retry timeout handling in payment gateway",
+    });
+    assert.equal(nearDup.allowed, false);
+    assert.equal(nearDup.duplicateOf, "ISS-0002-HOTFIX");
+
+    const parentCapped = checkSubIssueCreation({
+      targetDir: dir,
+      parentId: "ISS-0001-FEATURE",
+      title: "Add separate metrics export",
+      maxPerParent: 1,
+    });
+    assert.equal(parentCapped.allowed, false);
+    assert.equal(parentCapped.escalate, true);
+
+    const loopCapped = checkSubIssueCreation({
+      targetDir: dir,
+      parentId: "ISS-0001-FEATURE",
+      title: "Add separate metrics export",
+      maxPerParent: 5,
+      maxPerLoop: 1,
+    });
+    assert.equal(loopCapped.allowed, false);
+    assert.equal(loopCapped.escalate, true);
+
+    const flow = buildIssueFlowReport({ targetDir: dir });
+    assert.equal(flow.byOrigin.human.total, 1);
+    assert.equal(flow.byOrigin["ai-sub-issue"].total, 1);
+    assert.equal(flow.byParent["ISS-0001-FEATURE"].length, 1);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

@@ -8,5 +8,5 @@
 
 ## Verification
 
-- [ ] 2.1 Extend `tests/roadmap.test.mjs` and `tests/loop.test.mjs` covering AI Sub-Issue provenance, validation errors, dedup, rate caps, escalation, `roadmap --flow`, and `loop sub-issue-check`
+- [x] 2.1 Extend `tests/roadmap.test.mjs` and `tests/loop.test.mjs` covering AI Sub-Issue provenance, validation errors, dedup, rate caps, escalation, `roadmap --flow`, and `loop sub-issue-check`
 - [ ] 2.2 [verify] Capture verification evidence under `evidence/2.2/` (`check.sh`, `result.txt`, `README.md`)

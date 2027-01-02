@@ -397,4 +397,45 @@ function runCli(args, cwd = ROOT) {
   }
 }
 
+// 8. CLI loop sub-issue-check and roadmap --flow
+{
+  const dir = makeTempDir();
+  try {
+    const issuesDir = path.join(dir, "docs", "issues");
+    fs.mkdirSync(issuesDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(issuesDir, "ISS-0001-FEATURE.md"),
+      "---\nid: ISS-0001-FEATURE\nstatus: ready\ncategory: TOOL\nagreed: 2027-01-01\nchange:\nsource: https://example.com/1\ntitle: Parent Goal\ntitle_ja: 親ゴール\n---\n# ISS-0001-FEATURE\n"
+    );
+    fs.writeFileSync(
+      path.join(issuesDir, "ISS-0002-HOTFIX.md"),
+      "---\nid: ISS-0002-HOTFIX\nstatus: ready\ncategory: BUG\nagreed:\norigin: ai-sub-issue\nparent: ISS-0001-FEATURE\ndelegated_at: 2027-01-02\nchange:\nsource: https://example.com/2\ntitle: Fix timeout retry handling\ntitle_ja: タイムアウトリトライ修正\n---\n# ISS-0002-HOTFIX\n"
+    );
+    initLoopRun({ targetDir: dir, runId: "sub-run", mode: "HOOTL", reviewUnit: "ISS-0001-FEATURE" });
+
+    const okRes = runCli([
+      "loop", "sub-issue-check", "--target", dir, "--run-id", "sub-run",
+      "--parent", "ISS-0001-FEATURE", "--title", "Add telemetry metrics export", "--json",
+    ]);
+    assert.equal(okRes.status, 0, okRes.stderr);
+    assert.equal(JSON.parse(okRes.stdout).allowed, true);
+
+    const dupRes = runCli([
+      "loop", "sub-issue-check", "--target", dir, "--run-id", "sub-run",
+      "--parent", "ISS-0001-FEATURE", "--title", "Fix timeout retry handling bug", "--json",
+    ]);
+    assert.equal(dupRes.status, 1);
+    assert.equal(JSON.parse(dupRes.stdout).duplicateOf, "ISS-0002-HOTFIX");
+
+    const flowRes = runCli(["roadmap", "--flow", "--target", dir, "--run-id", "sub-run", "--json"]);
+    assert.equal(flowRes.status, 0, flowRes.stderr);
+    const flow = JSON.parse(flowRes.stdout);
+    assert.equal(flow.byOrigin.human.total, 1);
+    assert.equal(flow.byOrigin["ai-sub-issue"].total, 1);
+    assert.equal(flow.loop.runId, "sub-run");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 console.log("PASS: loop state, checkpoint, report, and CLI tests");
