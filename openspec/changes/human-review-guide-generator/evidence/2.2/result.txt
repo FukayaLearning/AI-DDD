@@ -1,0 +1,6 @@
+PASS: durable review feedback record tests
+PASS: docs links, agent-doc parity, docs profile, and zero-change skip tests
+Change 'human-review-guide-generator' is valid
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (425 doc files checked)
+PASS: Roadmap verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (30 issues, 9 proposals)
+EXIT_CODE=0
