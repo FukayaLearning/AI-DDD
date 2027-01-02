@@ -1,6 +1,6 @@
 ---
 id: ISS-0018-FEATURE
-status: proposed
+status: review
 category: TOOL
 agreed: 2026-12-02
 change: human-review-guide-generator

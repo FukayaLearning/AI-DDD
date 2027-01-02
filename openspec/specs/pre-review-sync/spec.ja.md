@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=e6f0aa78c04ee761bb0b76899a8adc36fbfbe5dde8daa59a7a6f303872231f16 locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=bc4ae1911cacf965c6de932ffb6f466bf68b7b5c2b280b81a76180e25e396a49 locale=ja -->
 
 # pre-review-sync 仕様
 
@@ -97,3 +97,11 @@
 - **GIVEN** `.github/workflows/pr-check.yml`
 - **WHEN** ワークフロー定義を検査する
 - **THEN** 上記のすべての完全性検査ステップが含まれている
+
+### Requirement: PR template references review guide and human checklist
+`.github/pull_request_template.md` は `Issue`、`Change`、`Base Branch`、`Mode`、`Review-Unit` のプレースホルダー、`docs/reviews/<change>/guide.md` および `evidence/index.md` への参照、推奨の読む順番、機械検査を CI へ委任する人間向けレビューチェックリストを含まなければならない（MUST）。
+
+#### Scenario: PR template carries review guide and metadata fields
+- **GIVEN** `.github/pull_request_template.md`
+- **WHEN** テンプレートを検査したとき
+- **THEN** `Issue`、`Change`、`Base Branch`、`Mode`、`Review-Unit`、`guide.md`、`evidence/index.md`、読む順番、人間向けチェックリストが含まれる

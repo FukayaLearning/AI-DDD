@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0018-FEATURE.md sha256=c27173f02f79c70fc461ea47900a61d560659df00754342d484bacfd6b57ed8f locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0018-FEATURE.md sha256=705cdac6da0fd39267a72632cd24f30d67694b68a0364a9ff919ea17cc667e21 locale=ja -->
 
 # ISS-0018-FEATURE: アーカイブ後の PR に人間レビューガイドと PR 本文を自動生成する
 
