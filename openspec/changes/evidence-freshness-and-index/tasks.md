@@ -8,5 +8,5 @@
 ## Verification
 
 - [x] 2.1 Update and extend `tests/evidence.test.mjs` (index fixtures, missing index, stale commit, modified file, exclusions, `Allow-Modified:`, `--index`, `--reproduce`, archived grandfathering)
-- [ ] 2.2 Generate `evidence/index.md` for all 9 earlier active changes and add minimal `Allow-Modified:` entries for shared files modified by subsequent EPIC changes so `evidence --check` passes for all 9
+- [x] 2.2 Generate `evidence/index.md` for all 9 earlier active changes and add minimal `Allow-Modified:` entries for shared files modified by subsequent EPIC changes so `evidence --check` passes for all 9
 - [ ] 2.3 [verify] Capture verification evidence under `evidence/2.3/` (without calling `--reproduce` recursively), generate `evidence/index.md`, and confirm `evidence --check` across all 10 active changes plus `--reproduce` on this change
