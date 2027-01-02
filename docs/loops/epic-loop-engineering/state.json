@@ -7,7 +7,7 @@
   "baseBranch": "master",
   "status": "active",
   "createdAt": "2027-01-02T02:51:33.723Z",
-  "updatedAt": "2027-01-02T03:17:38.107Z",
+  "updatedAt": "2027-01-02T03:21:10.850Z",
   "changes": [
     {
       "name": "loop-engineering-profiles",
@@ -64,6 +64,14 @@
       "specDiffSummary": "Updated issue-roadmap (+2 reqs) and loop-engineering (+1 req)",
       "behaviorSummary": "Added AI Sub-Issue provenance (origin/parent/delegated_at), delegated:<date> roadmap rendering, dedup & cap guardrails, roadmap --flow, loop sub-issue-check, and updated issue-rules & loop-hootl skill",
       "evidencePath": "openspec/changes/hootl-sub-issue-flow/evidence/2.2/README.md"
+    },
+    {
+      "name": "durable-review-feedback-records",
+      "issueId": "ISS-0008-CHORE",
+      "status": "completed",
+      "specDiffSummary": "Added review-feedback (3 reqs); updated cli-installer (+1 req)",
+      "behaviorSummary": "Added src/reviews.js (Option D: 1-finding-1-file, per-perspective progress, RV-<change>-NNN consolidation with deleteGithubCommentIds, dual change/persistent scopes, checkReviews), ai-ddd review CLI, and verifier integration; milestone full test suite passed",
+      "evidencePath": "openspec/changes/durable-review-feedback-records/evidence/2.2/README.md"
     }
   ],
   "provisionalTodos": [],
@@ -76,9 +84,9 @@
     }
   ],
   "issueFlow": {
-    "created": 7,
+    "created": 8,
     "active": 0,
-    "completed": 7,
+    "completed": 8,
     "blocked": 0,
     "exceptions": 0
   },
@@ -124,6 +132,12 @@
       "change": "hootl-sub-issue-flow",
       "status": "completed",
       "note": "Issue #7 complete"
+    },
+    {
+      "timestamp": "2027-01-02T03:21:10.850Z",
+      "change": "durable-review-feedback-records",
+      "status": "completed",
+      "note": "Issue #8 complete (milestone tests PASS)"
     }
   ]
 }
