@@ -1,0 +1,11 @@
+PASS: docs links, agent-doc parity, docs profile, and zero-change skip tests
+npm notice run ai-ddd@0.1.0 verify:examples
+npm notice run node scripts/check-drift.mjs && node bin/ai-ddd.js verify --target examples/typescript && node bin/ai-ddd.js verify --target examples/python && node bin/ai-ddd.js verify --target examples/go && node bin/ai-ddd.js verify --target examples/rust
+PASS: Zero drift across 4 examples (schemas/ddd-driven & ddd-workflow, loop-hotl, loop-hootl skills).
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/typescript (24 source files, 2 driver files checked)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/python (61 source files, 5 driver files checked)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/go (24 source files, 2 driver files checked)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD/examples/rust (61 source files, 5 driver files checked)
+PASS: Governance verification succeeded for /home/antigravity/FukayaLearning/AI-DDD (417 doc files checked)
+Change 'pre-review-ci-completeness-gates' is valid
+EXIT_CODE=0

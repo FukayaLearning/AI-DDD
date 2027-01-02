@@ -9,4 +9,4 @@
 ## 2. Tests & Verification
 
 - [x] 2.1 Add `tests/docs-links.test.mjs` testing broken links/anchors with `file:line`, `AGENTS.md`/`CLAUDE.md` drift, `verify --profile docs`, `evidence --check` zero-change skip, and stale traceability matrix; register in `tests/run-all.mjs`
-- [ ] 2.2 [verify] Run `node tests/docs-links.test.mjs`, `npm test -- --require-all`, `npm run verify:examples`, `node bin/ai-ddd.js verify --profile docs --target .`, and `openspec validate pre-review-ci-completeness-gates --strict`, capturing evidence under `openspec/changes/pre-review-ci-completeness-gates/evidence/2.2/`
+- [x] 2.2 [verify] Run `node tests/docs-links.test.mjs`, `npm test -- --require-all`, `npm run verify:examples`, `node bin/ai-ddd.js verify --profile docs --target .`, and `openspec validate pre-review-ci-completeness-gates --strict`, capturing evidence under `openspec/changes/pre-review-ci-completeness-gates/evidence/2.2/`
