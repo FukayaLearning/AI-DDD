@@ -23,6 +23,12 @@ import {
   DEFAULT_MAX_LINES,
   extractExceptionReasonFromPrBody,
 } from "./pr-scope.js";
+import {
+  checkLoopRuns,
+  generateLoopReport,
+  initLoopRun,
+  recordCheckpoint,
+} from "./loop.js";
 
 const VALID_LANGS = new Set(["typescript", "python", "go", "rust"]);
 const VALID_DISTS = new Set(["docker", "binary", "library"]);
@@ -39,6 +45,7 @@ Usage:
   ai-ddd evidence [options]         Verify evidence for completed [verify] tasks in active OpenSpec changes
   ai-ddd doctor [options]           Inspect local verification toolchains and versions
   ai-ddd pr-scope [options]         Verify PR scope (1 PR = 1 change) and size thresholds using git diff
+  ai-ddd loop <subcommand> [opts]   Manage HITL/HOTL/HOOTL loop state, checkpoints, and reports
   ai-ddd i18n stamp [options] <file> Stamp a translation doc or Web UI catalog with its base SHA-256 hash
   ai-ddd install-schema [options]   Deploy or update the ddd-driven OpenSpec schema
 
@@ -106,10 +113,42 @@ Options for 'pr-scope':
   --pr-body-file <file>     Read exception reason from a PR body markdown file
   --json                    Print JSON output
 
+Options for 'loop':
+  init                      Initialize docs/loops/<run-id>/state.json (--run-id, --mode, --unit, [--branch], [--base], [--force])
+  checkpoint                Record a checkpoint (--run-id, [--change], [--issue], [--status], [--run-status], [--note], [--spec-diff], [--behavior], [--evidence], [--todo], [--risk])
+  report                    Generate docs/loops/<run-id>/report.md (--run-id, [--stdout], [--pr-summary], [--json])
+  check                     Validate all loop runs under docs/loops/ ([--target], [--json])
+
 Options for 'install-schema':
   --target <dir>            Target repository path (default: .)
   --global                  Install into XDG user OpenSpec schemas dir
 `);
+}
+
+function printLoopHelp() {
+  console.log(`ai-ddd loop - Deterministic Loop State, Checkpoint & Report Manager
+
+Usage:
+  ai-ddd loop init --run-id <id> --mode <HITL|HOTL|HOOTL> --unit <unit> [--branch <name>] [--base <name>] [--force] [--target <dir>] [--json]
+  ai-ddd loop checkpoint --run-id <id> [--change <name>] [--issue <ISS-...>] [--status <status>] [--run-status <status>] [--note <text>] [--spec-diff <text>] [--behavior <text>] [--evidence <path>] [--todo "id|summary|configKey|trigger"] [--risk "id|severity|summary|mitigation"] [--target <dir>] [--json]
+  ai-ddd loop report --run-id <id> [--stdout] [--pr-summary] [--target <dir>] [--json]
+  ai-ddd loop check [--target <dir>] [--json]
+  ai-ddd loop --check [--target <dir>] [--json]
+`);
+}
+
+function parsePipeEntry(raw, fields, flagName) {
+  const parts = String(raw || "").split("|");
+  if (parts.length < 2 || !parts[0].trim()) {
+    throw new Error(
+      `Invalid --${flagName} value '${raw}': expected '${fields.join("|")}'`
+    );
+  }
+  const obj = {};
+  for (let i = 0; i < fields.length; i++) {
+    obj[fields[i]] = (parts[i] ?? "").trim();
+  }
+  return obj;
 }
 
 function parseFlags(args) {
@@ -138,6 +177,12 @@ function parseFlags(args) {
       flags.requireAll = true;
     } else if (token === "--allow-multiple") {
       flags.allowMultiple = true;
+    } else if (token === "--force") {
+      flags.force = true;
+    } else if (token === "--stdout") {
+      flags.stdout = true;
+    } else if (token === "--pr-summary") {
+      flags.prSummary = true;
     } else if (token.startsWith("--")) {
       const key = token.slice(2);
       const val = args[i + 1];
@@ -325,6 +370,10 @@ async function promptMissingInitOptions(flags) {
 }
 
 export async function runCli(argv) {
+  if (argv[0] === "loop" && (argv.includes("--help") || argv.includes("-h"))) {
+    printLoopHelp();
+    return 0;
+  }
   if (argv.length === 0 || argv.includes("--help") || argv.includes("-h")) {
     printHelp();
     return 0;
@@ -594,6 +643,111 @@ export async function runCli(argv) {
       return report.ok ? 0 : 1;
     } catch (err) {
       console.error(`PR scope check failed: ${err.message}`);
+      return 1;
+    }
+  }
+
+  if (command === "loop") {
+    const sub = flags._[0] || (flags.check ? "check" : "");
+    const targetDir = flags.target || ".";
+    try {
+      if (sub === "init") {
+        const res = initLoopRun({
+          targetDir,
+          runId: flags["run-id"],
+          mode: flags.mode,
+          reviewUnit: flags.unit,
+          branch: flags.branch,
+          baseBranch: flags.base || "master",
+          force: Boolean(flags.force),
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(
+            `Initialized loop run '${res.state.runId}' (${res.state.mode}, unit=${res.state.reviewUnit}) at ${res.statePath}`
+          );
+        }
+        return 0;
+      }
+
+      if (sub === "checkpoint") {
+        const todo = flags.todo
+          ? parsePipeEntry(flags.todo, ["id", "summary", "configKey", "trigger"], "todo")
+          : undefined;
+        const risk = flags.risk
+          ? parsePipeEntry(flags.risk, ["id", "severity", "summary", "mitigation"], "risk")
+          : undefined;
+        const res = recordCheckpoint({
+          targetDir,
+          runId: flags["run-id"],
+          change: flags.change,
+          issueId: flags.issue,
+          status: flags.status,
+          runStatus: flags["run-status"],
+          note: flags.note,
+          specDiffSummary: flags["spec-diff"],
+          behaviorSummary: flags.behavior,
+          evidencePath: flags.evidence,
+          todo,
+          risk,
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(
+            `Recorded checkpoint for '${res.state.runId}' (${res.state.checkpoints.length} checkpoint(s), status=${res.state.status})`
+          );
+        }
+        return 0;
+      }
+
+      if (sub === "report") {
+        const res = generateLoopReport({
+          targetDir,
+          runId: flags["run-id"],
+          write: !flags.stdout,
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else if (flags.prSummary) {
+          console.log(res.prSummary);
+        } else if (flags.stdout) {
+          console.log(res.markdown);
+        } else {
+          console.log(`Generated loop report at ${res.reportPath}`);
+          console.log(res.prSummary);
+        }
+        return 0;
+      }
+
+      if (sub === "check") {
+        const report = checkLoopRuns({ targetDir });
+        if (flags.json) {
+          console.log(JSON.stringify(report, null, 2));
+        } else if (report.skipped) {
+          console.log(`SKIP: No loop runs found under docs/loops/ in ${report.target}`);
+        } else if (report.ok) {
+          console.log(
+            `PASS: Loop verification succeeded for ${report.target} (${report.runs.length} run(s) checked)`
+          );
+        } else {
+          console.error(`FAIL: Loop verification failed for ${report.target}:`);
+          for (const err of report.errors) {
+            console.error(`  - ${err}`);
+          }
+        }
+        return report.ok ? 0 : 1;
+      }
+
+      printLoopHelp();
+      return sub ? 1 : 0;
+    } catch (err) {
+      if (flags.json) {
+        console.log(JSON.stringify({ ok: false, error: err.message }, null, 2));
+      } else {
+        console.error(`Loop command failed: ${err.message}`);
+      }
       return 1;
     }
   }
