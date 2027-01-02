@@ -7,7 +7,7 @@
 
 ## 2. Policy Documentation & Root Configuration
 
-- [ ] 2.1 Add `git` config to root `ai-ddd.config.json`, create `docs/git-policy.md` (+ stamped `docs/git-policy.ja.md`), and update `AGENTS.md`, `CLAUDE.md` (+ stamped `.ja.md`), and `.github/pull_request_template.md`
+- [x] 2.1 Add `git` config to root `ai-ddd.config.json`, create `docs/git-policy.md` (+ stamped `docs/git-policy.ja.md`), and update `AGENTS.md`, `CLAUDE.md` (+ stamped `.ja.md`), and `.github/pull_request_template.md`
 
 ## 3. Tests & Verification
 

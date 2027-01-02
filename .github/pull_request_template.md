@@ -5,6 +5,8 @@
 ## Related Issue
 
 - `ISS-<NNNN>-<TYPE>` / #<N>
+- Base Branch: `master` (configured in `ai-ddd.config.json` `git.baseBranch`)
+- Merge Method: **Merge commit** (`<summary> (ISS-<NNNN>-<TYPE>, Change: <change>)`; see `docs/git-policy.md`)
 
 ## Review Notes
 

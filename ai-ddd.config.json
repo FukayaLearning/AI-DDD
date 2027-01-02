@@ -4,6 +4,11 @@
     "name": "ai-ddd-platform",
     "code": "AID"
   },
+  "git": {
+    "baseBranch": "master",
+    "mergeMethod": "merge",
+    "mergeCommitSubjectFormat": "<summary> (ISS-<NNNN>-<TYPE>, Change: <change>)"
+  },
   "locale": {
     "base": "en",
     "supported": ["ja"]
@@ -15,6 +20,7 @@
       "AGENTS.md",
       "CLAUDE.md",
       "docs/concept.md",
+      "docs/git-policy.md",
       "docs/glossary.md",
       "docs/issue-rules.md",
       "docs/issues",
