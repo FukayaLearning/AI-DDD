@@ -1,9 +1,9 @@
 ---
 id: ISS-0059-FEATURE
-status: ready
+status: proposed
 category: TOOL
 agreed: 2027-01-01
-change:
+change: loop-review-fix-merge-workflows
 source: https://github.com/FukayaLearning/AI-DDD/issues/59
 title: "Implement AI review, fix, and merge workflows for HITL/HOTL/HOOTL execution profiles"
 title_ja: "HITL/HOTL/HOOTL実行プロファイル向けのAIレビュー・修正・マージを実装する"
