@@ -52,7 +52,7 @@ export function detectGitDefaultBranch(targetDir = ".") {
   try {
     const branch = execFileSync(
       "git",
-      ["-C", absDir, "rev-parse", "--abbrev-ref", "HEAD"],
+      ["-C", absDir, "symbolic-ref", "--quiet", "--short", "HEAD"],
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
     ).trim();
     if (branch && branch !== "HEAD") {
