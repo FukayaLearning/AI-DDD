@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "runId": "epic-loop-engineering",
+  "mode": "HOTL",
+  "reviewUnit": "epic/loop-engineering",
+  "branch": "epic/loop-engineering",
+  "baseBranch": "master",
+  "status": "active",
+  "createdAt": "2027-01-02T02:51:33.723Z",
+  "updatedAt": "2027-01-02T02:51:33.773Z",
+  "changes": [
+    {
+      "name": "loop-engineering-profiles",
+      "issueId": "ISS-0056-FEATURE",
+      "status": "completed",
+      "specDiffSummary": "Added loop-engineering main spec (5 requirements)",
+      "behaviorSummary": "Added HITL/HOTL/HOOTL profiles, loop-hotl/loop-hootl skills, ai-ddd loop CLI, drift check, and 7 glossary terms",
+      "evidencePath": "openspec/changes/loop-engineering-profiles/evidence/2.2/README.md"
+    }
+  ],
+  "provisionalTodos": [],
+  "risks": [],
+  "issueFlow": {
+    "created": 1,
+    "active": 0,
+    "completed": 1,
+    "blocked": 0,
+    "exceptions": 0
+  },
+  "checkpoints": [
+    {
+      "timestamp": "2027-01-02T02:51:33.773Z",
+      "change": "loop-engineering-profiles",
+      "status": "completed",
+      "note": "Issue #1 complete; HOTL loop initialized"
+    }
+  ]
+}
