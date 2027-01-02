@@ -54,3 +54,9 @@ Escalate immediately with `--run-status escalated` and a `--risk` entry only whe
 2. Security, privacy, or legal/compliance constraints.
 3. Conflicting specifications or ambiguous parent-goal boundaries.
 4. Repeated verification/fix failures exceeding the retry cap or configured run budget limits.
+
+## 4. Review/Fix Cycles, Guards & Rollback
+
+- Enforce run budgets and the kill switch (`ai-ddd loop pause` / `resume`, `.ai-ddd/loop-pause`, `AI_DDD_LOOP_PAUSE`) via `ai-ddd loop guard` before every iteration.
+- Record independent-subagent review cycles via `ai-ddd loop review-cycle`; never exit or auto-merge while deterministic checks fail or blocking findings remain.
+- Plan or execute audited reverts for defective autonomous merges via `ai-ddd loop rollback --run-id <run-id> --commit <sha>` (see `docs/loop-workflows.md`).

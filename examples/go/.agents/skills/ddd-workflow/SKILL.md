@@ -100,6 +100,7 @@ Use this skill whenever designing, implementing, testing, or verifying changes i
 3. **Independent Review Subagent (High-Capability Model, e.g., `pro`, ZERO Prior Context)**:
    - Launch fresh with **no conversation history**—pass only the OpenSpec docs, `docs/domain/`, `docs/testing/`, `docs/traceability/matrix.md`, source files, and test/coverage outputs.
    - Audits spec-to-implementation fidelity, Ubiquitous Language accuracy, test specs, localization sync, `drivers/` purity, and genuine C1 100% branch coverage.
+   - Record review/fix cycles via `ai-ddd loop review-cycle` and check loop budgets, retry caps, and the repository kill switch (`ai-ddd loop pause`/`resume`) via `ai-ddd loop guard`; exit only when deterministic checks pass, blocking findings equal zero, and reports are complete (see `docs/loop-workflows.md`).
 
 ## 6. Git Branching & Per-Task Commit Discipline (`openspec-apply`)
 

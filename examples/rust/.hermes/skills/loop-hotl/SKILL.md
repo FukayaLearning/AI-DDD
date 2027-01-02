@@ -74,4 +74,10 @@ Pause immediately, record a `--risk` checkpoint with `--run-status escalated`, a
 1. Irreversible data changes.
 2. Security, privacy, or legal/compliance constraints.
 3. Conflicting specifications that cannot be reconciled cleanly.
-4. Repeated verification/fix failures exceeding the configured retry cap.
+4. Repeated verification/fix failures exceeding the configured retry cap or run budgets.
+
+## 4. Review/Fix Cycles, Guards & Rollback
+
+- Check `ai-ddd loop guard --run-id <run-id> --change <name>` before starting or retrying a change (enforces `loop.budgets` and `.ai-ddd/loop-pause` / `AI_DDD_LOOP_PAUSE` kill switch).
+- Record independent-subagent reviews with `ai-ddd loop review-cycle`; exit only when deterministic checks pass, blocking findings are zero, and reports are complete.
+- Address human batch-review feedback in the same branch without rewriting history; for defective merged commits, generate an audited revert plan via `ai-ddd loop rollback --run-id <run-id> --commit <sha>` (see `docs/loop-workflows.md`).
