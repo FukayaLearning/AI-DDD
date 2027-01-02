@@ -1,9 +1,9 @@
 ---
 id: ISS-0056-FEATURE
-status: ready
+status: proposed
 category: TOOL
 agreed: 2027-01-01
-change:
+change: loop-engineering-profiles
 source: https://github.com/FukayaLearning/AI-DDD/issues/56
 title: "Define loop engineering review modes and execution profiles"
 title_ja: "ループエンジニアリングのレビューモードと実行プロファイルを定義する"

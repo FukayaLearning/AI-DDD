@@ -12,7 +12,7 @@
 | ISS-0019-FEATURE | TOOL | Extend the pre-review CI gate with artifact completeness checks | 2026-12-02 | - | ready |
 | ISS-0020-FEATURE | QUAL | Verify evidence freshness and reproducibility, and generate index.md | 2026-12-02 | - | ready |
 | ISS-0055-CHORE | DOC | Polish glossary representation table (IPA reference) and USDM label definitions | 2026-12-29 | - | hold |
-| ISS-0056-FEATURE | TOOL | Define loop engineering review modes and execution profiles | 2027-01-01 | - | ready |
+| ISS-0056-FEATURE | TOOL | Define loop engineering review modes and execution profiles | 2027-01-01 | loop-engineering-profiles | proposed |
 | ISS-0057-FEATURE | ARCH | Rationalize branch strategy and batch-branch exceptions for loop engineering | 2027-01-01 | - | ready |
 | ISS-0058-FEATURE | QUAL | Allow AI development loops to continue with configurable provisional external specifications | 2027-01-01 | - | ready |
 | ISS-0059-FEATURE | TOOL | Implement AI review, fix, and merge workflows for HITL/HOTL/HOOTL execution profiles | 2027-01-01 | - | ready |

@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0056-FEATURE.md sha256=00a953b2a6b7d8ef0700ffb5fe4e4a7b2a66a89ac2d46bce1f398a301ce1db34 locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0056-FEATURE.md sha256=336f2b28732205cb30a4d19fc5bfb7e241bbefe33679faaa1a5e6d55efdb9274 locale=ja -->
 
 # ISS-0056-FEATURE: ループエンジニアリングのレビューモードと実行プロファイルを定義する
 
