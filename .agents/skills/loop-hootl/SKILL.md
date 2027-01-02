@@ -60,3 +60,9 @@ Escalate immediately with `--run-status escalated` and a `--risk` entry only whe
 - Enforce run budgets and the kill switch (`ai-ddd loop pause` / `resume`, `.ai-ddd/loop-pause`, `AI_DDD_LOOP_PAUSE`) via `ai-ddd loop guard` before every iteration.
 - Record independent-subagent review cycles via `ai-ddd loop review-cycle`; never exit or auto-merge while deterministic checks fail or blocking findings remain.
 - Plan or execute audited reverts for defective autonomous merges via `ai-ddd loop rollback --run-id <run-id> --commit <sha>` (see `docs/loop-workflows.md`).
+
+## 5. Delegated Sub-Issue Intake & Flow Tracking
+
+- Create AI Sub-Issues **only** under a human-agreed parent (`origin: ai-sub-issue`, `parent: ISS-...`, `delegated_at: YYYY-MM-DD`, empty `agreed:`). Keep `1 Issue = 1 Requirement = 1 Change` and settle non-blocking external details via `ISS-0058` provisional defaults so `status: ready` passes `[Undecided Parameters]`.
+- Run `ai-ddd loop sub-issue-check --run-id <run-id> --parent <ISS-...> --title "<text>"` before creating a Sub-Issue to enforce sibling deduplication and per-parent / per-loop caps (escalating when reached).
+- Emit compact intake/consumption summaries for human observation via `ai-ddd roadmap --flow --run-id <run-id>` (see `docs/issue-rules.md`).
