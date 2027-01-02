@@ -24,6 +24,7 @@ import {
   analyzePrScope,
   DEFAULT_MAX_FILES,
   DEFAULT_MAX_LINES,
+  extractBatchMetadataFromPrBody,
   extractExceptionReasonFromPrBody,
 } from "./pr-scope.js";
 import {
@@ -109,12 +110,14 @@ Options for 'doctor':
 
 Options for 'pr-scope':
   --target <dir>            Target repository path (default: .)
-  --base <ref>              Base git ref for diff comparison (default: origin/master)
+  --base <ref>              Base git ref for diff comparison (default: origin/<git.baseBranch>)
+  --head <branch>           Head branch name for batch/follow-up exemption checks
+  --batch-label             Indicate explicit batch PR label (loop:batch / batch:hotl)
   --max-files <n>           Warning threshold for changed files (default: ${DEFAULT_MAX_FILES})
   --max-lines <n>           Warning threshold for total changed lines (default: ${DEFAULT_MAX_LINES})
   --allow-multiple          Allow multiple changes when --exception-reason is also supplied
   --exception-reason <text> Documented reason for a review:exception multi-change PR
-  --pr-body-file <file>     Read exception reason from a PR body markdown file
+  --pr-body-file <file>     Read exception reason and Mode:/Review-Unit: markers from a PR body file
   --json                    Print JSON output
 
 Options for 'loop':
@@ -181,6 +184,8 @@ function parseFlags(args) {
       flags.requireAll = true;
     } else if (token === "--allow-multiple") {
       flags.allowMultiple = true;
+    } else if (token === "--batch-label") {
+      flags.batchLabel = true;
     } else if (token === "--force") {
       flags.force = true;
     } else if (token === "--stdout") {
@@ -631,13 +636,21 @@ export async function runCli(argv) {
   if (command === "pr-scope") {
     try {
       let exceptionReason = flags["exception-reason"] || "";
-      if (String(exceptionReason).trim() === "" && flags["pr-body-file"] !== undefined) {
+      let batchMetadata = null;
+      if (flags["pr-body-file"] !== undefined) {
         const prBody = fs.readFileSync(flags["pr-body-file"], "utf8");
-        exceptionReason = extractExceptionReasonFromPrBody(prBody);
+        if (String(exceptionReason).trim() === "") {
+          exceptionReason = extractExceptionReasonFromPrBody(prBody);
+        }
+        batchMetadata = extractBatchMetadataFromPrBody(prBody);
       }
       const targetDir = flags.target || ".";
       const loadedCfg = loadProjectConfig(targetDir);
       const defaultBaseBranch = loadedCfg.config?.git?.baseBranch || "master";
+      const batchBranchPatterns = loadedCfg.config?.git?.batchBranchPatterns || [
+        "epic/*",
+        "release/*",
+      ];
       const report = analyzePrScope({
         targetDir,
         base: flags.base || `origin/${defaultBaseBranch}`,
@@ -645,6 +658,10 @@ export async function runCli(argv) {
         maxLines: flags["max-lines"] !== undefined ? flags["max-lines"] : DEFAULT_MAX_LINES,
         allowMultiple: Boolean(flags.allowMultiple),
         exceptionReason,
+        headBranch: flags.head,
+        batchBranchPatterns,
+        batchLabel: Boolean(flags.batchLabel),
+        batchMetadata,
       });
       if (flags.json) {
         console.log(JSON.stringify(report, null, 2));
@@ -652,10 +669,12 @@ export async function runCli(argv) {
         console.log(
           `PASS: PR scope check succeeded (${report.changes.length} change(s), ${report.files} file(s), ${report.totalLines} line(s))`
         );
+        for (const msg of report.info || []) console.log(`  INFO: ${msg}`);
         for (const w of report.warnings) console.warn(`  WARN: ${w}`);
       } else {
         console.error("FAIL: PR scope check failed:");
         for (const e of report.errors) console.error(`  - ${e}`);
+        for (const msg of report.info || []) console.log(`  INFO: ${msg}`);
         for (const w of report.warnings) console.warn(`  WARN: ${w}`);
       }
       return report.ok ? 0 : 1;

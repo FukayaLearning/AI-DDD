@@ -107,6 +107,33 @@ export function parseNumstat(output) {
   return { files, addedLines, deletedLines, totalLines: addedLines + deletedLines, paths };
 }
 
+export function matchesBranchPattern(branchName, patterns = ["epic/*", "release/*"]) {
+  const name = String(branchName || "").trim();
+  if (!name) return false;
+  for (const raw of patterns || []) {
+    const pat = String(raw || "").trim();
+    if (!pat) continue;
+    const escaped = pat.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
+    if (new RegExp(`^${escaped}$`).test(name)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function extractBatchMetadataFromPrBody(body) {
+  const cleaned = String(body || "").replace(/<!--[\s\S]*?-->/g, "");
+  const modeMatch = /^(?:[-*]\s+)?Mode\s*[:：]\s*(HITL|HOTL|HOOTL)\s*$/im.exec(cleaned);
+  const unitMatch = /^(?:[-*]\s+)?Review-Unit\s*[:：]\s*(.+?)\s*$/im.exec(cleaned);
+  const mode = modeMatch ? modeMatch[1].toUpperCase() : "";
+  const reviewUnit = unitMatch ? unitMatch[1].trim() : "";
+  return {
+    mode,
+    reviewUnit,
+    hasBatchMarker: (mode === "HOTL" || mode === "HOOTL") && reviewUnit !== "",
+  };
+}
+
 export function evaluatePrScope({
   files = 0,
   addedLines = 0,
@@ -116,35 +143,77 @@ export function evaluatePrScope({
   maxLines = DEFAULT_MAX_LINES,
   allowMultiple = false,
   exceptionReason = "",
+  headBranch = "",
+  batchBranchPatterns = ["epic/*", "release/*"],
+  batchLabel = false,
+  batchMetadata = null,
 } = {}) {
   const resolvedMaxFiles = validateThreshold(maxFiles, "maxFiles");
   const resolvedMaxLines = validateThreshold(maxLines, "maxLines");
   const totalLines = addedLines + deletedLines;
   const errors = [];
   const warnings = [];
+  const info = [];
+  let exemptionType = null;
+
+  const isAllowlistedBatchBranch = matchesBranchPattern(headBranch, batchBranchPatterns);
+  const hasExplicitBatchMarker = Boolean(batchLabel) || Boolean(batchMetadata?.hasBatchMarker);
+  const isPostMergeArchiveFollowup =
+    String(headBranch || "").startsWith("chore/close-issue-") &&
+    changes.length > 0 &&
+    changes.every((c) => c.startsWith("archive/"));
 
   if (changes.length > 1) {
-    const hasException = Boolean(allowMultiple) && String(exceptionReason || "").trim() !== "";
-    if (!hasException) {
-      errors.push(
-        `[Multiple Changes] PR modifies ${changes.length} OpenSpec changes (${changes.join(", ")}); expected 1 change per PR (use review:exception label with a documented reason for exceptions)`
+    if (isPostMergeArchiveFollowup) {
+      exemptionType = "post-merge-archive";
+      info.push(
+        `[Post-Merge Archive Scope] Allowing ${changes.length} archived changes on '${headBranch}': ${changes.join(", ")}`
+      );
+    } else if (isAllowlistedBatchBranch && hasExplicitBatchMarker) {
+      exemptionType = "batch-branch";
+      const label = batchMetadata?.hasBatchMarker
+        ? `Mode: ${batchMetadata.mode}, Review-Unit: ${batchMetadata.reviewUnit}`
+        : "batch label";
+      info.push(
+        `[Batch Branch Scope] Allowing ${changes.length} OpenSpec changes on '${headBranch}' (${label}): ${changes.join(", ")}`
       );
     } else {
-      warnings.push(
-        `[Multiple Changes Exception] Allowing ${changes.length} OpenSpec changes (${changes.join(", ")}): ${String(exceptionReason).trim()}`
-      );
+      const hasException = Boolean(allowMultiple) && String(exceptionReason || "").trim() !== "";
+      if (!hasException) {
+        errors.push(
+          `[Multiple Changes] PR modifies ${changes.length} OpenSpec changes (${changes.join(", ")}); expected 1 change per PR (use review:exception label with a documented reason, or allowlisted batch branch with batch label / Mode+Review-Unit metadata)`
+        );
+      } else {
+        exemptionType = "review-exception";
+        warnings.push(
+          `[Multiple Changes Exception] Allowing ${changes.length} OpenSpec changes (${changes.join(", ")}): ${String(exceptionReason).trim()}`
+        );
+      }
     }
+  } else if (isAllowlistedBatchBranch && hasExplicitBatchMarker) {
+    exemptionType = "batch-branch";
+    info.push(
+      `[Batch Branch Scope] Batch branch '${headBranch}' includes ${changes.length} change(s)${changes.length > 0 ? `: ${changes.join(", ")}` : ""}`
+    );
   }
 
-  if (files > resolvedMaxFiles) {
-    warnings.push(
-      `[PR Size Warning] Changed file count ${files} exceeds threshold ${resolvedMaxFiles}`
-    );
-  }
-  if (totalLines > resolvedMaxLines) {
-    warnings.push(
-      `[PR Size Warning] Changed line count ${totalLines} exceeds threshold ${resolvedMaxLines}`
-    );
+  if (files > resolvedMaxFiles || totalLines > resolvedMaxLines) {
+    if (exemptionType === "batch-branch") {
+      info.push(
+        `[Batch PR Size Summary] ${files} changed file(s), ${totalLines} total changed line(s) (thresholds: ${resolvedMaxFiles} files / ${resolvedMaxLines} lines)`
+      );
+    } else {
+      if (files > resolvedMaxFiles) {
+        warnings.push(
+          `[PR Size Warning] Changed file count ${files} exceeds threshold ${resolvedMaxFiles}`
+        );
+      }
+      if (totalLines > resolvedMaxLines) {
+        warnings.push(
+          `[PR Size Warning] Changed line count ${totalLines} exceeds threshold ${resolvedMaxLines}`
+        );
+      }
+    }
   }
 
   return {
@@ -156,6 +225,9 @@ export function evaluatePrScope({
     maxFiles: resolvedMaxFiles,
     maxLines: resolvedMaxLines,
     changes,
+    headBranch: String(headBranch || ""),
+    exemptionType,
+    info,
     errors,
     warnings,
   };
@@ -199,6 +271,18 @@ export function extractExceptionReasonFromPrBody(body) {
   return "";
 }
 
+function detectCurrentGitBranch(root) {
+  try {
+    const branch = execFileSync("git", ["-C", root, "rev-parse", "--abbrev-ref", "HEAD"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+    return branch === "HEAD" ? "" : branch;
+  } catch {
+    return "";
+  }
+}
+
 export function analyzePrScope({
   targetDir = ".",
   base = "origin/master",
@@ -206,10 +290,15 @@ export function analyzePrScope({
   maxLines = DEFAULT_MAX_LINES,
   allowMultiple = false,
   exceptionReason = "",
+  headBranch,
+  batchBranchPatterns = ["epic/*", "release/*"],
+  batchLabel = false,
+  batchMetadata = null,
 } = {}) {
   const resolvedMaxFiles = validateThreshold(maxFiles, "maxFiles");
   const resolvedMaxLines = validateThreshold(maxLines, "maxLines");
   const root = path.resolve(targetDir);
+  const resolvedHead = headBranch !== undefined ? headBranch : detectCurrentGitBranch(root);
   const output = execFileSync("git", ["-C", root, "diff", "--numstat", "-z", `${base}...HEAD`], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
@@ -225,5 +314,9 @@ export function analyzePrScope({
     maxLines: resolvedMaxLines,
     allowMultiple,
     exceptionReason,
+    headBranch: resolvedHead,
+    batchBranchPatterns,
+    batchLabel,
+    batchMetadata,
   });
 }
