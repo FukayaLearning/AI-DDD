@@ -44,6 +44,13 @@ import {
   setKillSwitch,
 } from "./loop.js";
 import { resolveProvisionalTodo } from "./provisional.js";
+import {
+  checkReviews,
+  consolidateReviewFindings,
+  recordReviewFinding,
+  setPerspectiveProgress,
+  updateFindingResolution,
+} from "./reviews.js";
 
 const VALID_LANGS = new Set(["typescript", "python", "go", "rust"]);
 const VALID_DISTS = new Set(["docker", "binary", "library"]);
@@ -147,6 +154,26 @@ Options for 'loop':
 Options for 'install-schema':
   --target <dir>            Target repository path (default: .)
   --global                  Install into XDG user OpenSpec schemas dir
+
+Options for 'review':
+  finding                   Record a per-finding file (--change, --comment-id, [--scope], [--perspective], [--group], [--github-comment-id], [--reviewer], [--source], [--content], [--status])
+  perspective               Update per-perspective progress (--change, --perspective, --status, [--scope], [--reviewer], [--note])
+  consolidate               Consolidate findings into RV-<change>-NNN (--change, [--scope], [--force])
+  resolve                   Update RV record status/commits (--change, --review-id, [--scope], [--status], [--addressed-by], [--closed-by])
+  check                     Verify consolidated review records ([--change], [--target], [--json])
+`);
+}
+
+function printReviewHelp() {
+  console.log(`ai-ddd review - Durable Review Feedback Record Manager
+
+Usage:
+  ai-ddd review finding --change <name> --comment-id <id> [--scope <change|persistent>] [--perspective <name>] [--group <key>] [--github-comment-id <id>] [--reviewer <name>] [--source <src>] [--content <text>] [--status <open|in_progress|closed>] [--target <dir>] [--json]
+  ai-ddd review perspective --change <name> --perspective <name> --status <pending|in_progress|completed> [--scope <change|persistent>] [--reviewer <name>] [--note <text>] [--target <dir>] [--json]
+  ai-ddd review consolidate --change <name> [--scope <change|persistent>] [--force] [--target <dir>] [--json]
+  ai-ddd review resolve --change <name> --review-id <RV-...> [--scope <change|persistent>] [--status <open|in_progress|closed>] [--addressed-by <sha>] [--closed-by <ref>] [--target <dir>] [--json]
+  ai-ddd review check [--change <name>] [--target <dir>] [--json]
+  ai-ddd review --check [--change <name>] [--target <dir>] [--json]
 `);
 }
 
@@ -962,6 +989,122 @@ export async function runCli(argv) {
         console.log(JSON.stringify({ ok: false, error: err.message }, null, 2));
       } else {
         console.error(`Loop command failed: ${err.message}`);
+      }
+      return 1;
+    }
+  }
+
+  if (command === "review") {
+    const sub = flags._[0] || (flags.check ? "check" : "");
+    const targetDir = flags.target || ".";
+    try {
+      if (flags.help) {
+        printReviewHelp();
+        return 0;
+      }
+      if (sub === "finding") {
+        const res = recordReviewFinding({
+          targetDir,
+          change: flags.change,
+          scope: flags.scope || "persistent",
+          commentId: flags["comment-id"],
+          githubCommentId: flags["github-comment-id"] || "",
+          perspective: flags.perspective || "general",
+          groupKey: flags.group || "",
+          reviewer: flags.reviewer || "",
+          source: flags.source || "review",
+          content: flags.content || "",
+          status: flags.status || "open",
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(`Recorded review finding '${res.finding.commentId}' at ${res.findingPath}`);
+        }
+        return 0;
+      }
+
+      if (sub === "perspective") {
+        const res = setPerspectiveProgress({
+          targetDir,
+          change: flags.change,
+          scope: flags.scope || "persistent",
+          perspective: flags.perspective,
+          status: flags.status,
+          reviewer: flags.reviewer || "",
+          note: flags.note || "",
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(
+            `Updated perspective '${res.record.perspective}' -> ${res.record.status} at ${res.progressPath}`
+          );
+        }
+        return 0;
+      }
+
+      if (sub === "consolidate") {
+        const res = consolidateReviewFindings({
+          targetDir,
+          change: flags.change,
+          scope: flags.scope || "persistent",
+          force: Boolean(flags.force),
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(
+            `Consolidated ${res.consolidation.records.length} record(s) at ${res.feedbackPath} (deleteGithubCommentIds=${res.consolidation.deleteGithubCommentIds.length})`
+          );
+        }
+        return 0;
+      }
+
+      if (sub === "resolve") {
+        const res = updateFindingResolution({
+          targetDir,
+          change: flags.change,
+          scope: flags.scope || "persistent",
+          reviewId: flags["review-id"],
+          status: flags.status,
+          addressedBy: flags["addressed-by"],
+          closedBy: flags["closed-by"],
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else {
+          console.log(`Updated review record '${res.record.id}' -> ${res.record.status}`);
+        }
+        return 0;
+      }
+
+      if (sub === "check") {
+        const report = checkReviews({ targetDir, change: flags.change || null });
+        if (flags.json) {
+          console.log(JSON.stringify(report, null, 2));
+        } else if (report.skipped) {
+          console.log(`SKIP: No review feedback records found in ${report.target}`);
+        } else if (report.ok) {
+          console.log(
+            `PASS: Review feedback verification succeeded for ${report.target} (${report.checked} directory(ies) checked)`
+          );
+        } else {
+          console.error(`FAIL: Review feedback verification failed for ${report.target}:`);
+          for (const err of report.errors) {
+            console.error(`  - ${err}`);
+          }
+        }
+        return report.ok ? 0 : 1;
+      }
+
+      printReviewHelp();
+      return sub ? 1 : 0;
+    } catch (err) {
+      if (flags.json) {
+        console.log(JSON.stringify({ ok: false, error: err.message }, null, 2));
+      } else {
+        console.error(`Review command failed: ${err.message}`);
       }
       return 1;
     }

@@ -10,6 +10,7 @@ import { verifyIntegrationChecklists, verifyTestCaseIds } from "./test-spec.js";
 import { analyzeTraceability, renderTraceabilityMatrix } from "./tracer.js";
 import { checkDocsLinks } from "./docs-links.js";
 import { verifyEvidence } from "./evidence.js";
+import { checkReviews } from "./reviews.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PLATFORM_SCHEMA_PATH = path.resolve(__dirname, "..", "schemas", "ddd-driven", "schema.yaml");
@@ -600,6 +601,10 @@ export function verifyProject(targetDir, options = {}) {
     const linksReport = checkDocsLinks(absTarget);
     errors.push(...linksReport.errors);
     errors.push(...checkAgentsClaudeSync(absTarget));
+    const reviewReport = checkReviews({ targetDir: absTarget });
+    if (!reviewReport.skipped) {
+      errors.push(...reviewReport.errors);
+    }
     return {
       ok: errors.length === 0,
       target: absTarget,
@@ -610,6 +615,7 @@ export function verifyProject(targetDir, options = {}) {
         driverFilesChecked: 0,
         docFilesChecked: linksReport.filesChecked,
         evidenceSkipped: Boolean(evidenceReport.skipped),
+        reviewsSkipped: Boolean(reviewReport.skipped),
         profile: "docs",
       },
     };
@@ -819,6 +825,12 @@ export function verifyProject(targetDir, options = {}) {
   // 6. Test specifications & test case IDs
   v2Sink.push(...verifyIntegrationChecklists(absTarget));
   v2Sink.push(...verifyTestCaseIds(absTarget));
+
+  // 7. Durable review feedback records
+  const reviewReport = checkReviews({ targetDir: absTarget });
+  if (!reviewReport.skipped) {
+    errors.push(...reviewReport.errors);
+  }
 
   return {
     ok: errors.length === 0,
