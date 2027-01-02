@@ -10,5 +10,5 @@
 
 ## Verification
 
-- [ ] 2.1 Add `tests/provisional.test.mjs` and register it in `tests/run-all.mjs` (covering decision classes, env/config/default precedence, UI copy boundary rejection, TODO resolve lifecycle, `env-access` leakage rule, and template/skill sync)
+- [x] 2.1 Add `tests/provisional.test.mjs` and register it in `tests/run-all.mjs` (covering decision classes, env/config/default precedence, UI copy boundary rejection, TODO resolve lifecycle, `env-access` leakage rule, and template/skill sync)
 - [ ] 2.2 [verify] Capture verification evidence under `evidence/2.2/` (`check.sh`, `result.txt`, `README.md`) confirming tests, `check-drift.mjs`, `verify --profile docs`, `roadmap --check`, and `openspec validate --strict`
