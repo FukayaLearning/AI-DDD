@@ -9,5 +9,5 @@
 
 ## Verification
 
-- [ ] 2.1 Extend `tests/loop.test.mjs` covering `loop` config, kill switch, pause/resume, budget/retry caps, exit criteria, merge authority, review cycles, rollback planning/audit, CLI subcommands, and report sections
+- [x] 2.1 Extend `tests/loop.test.mjs` covering `loop` config, kill switch, pause/resume, budget/retry caps, exit criteria, merge authority, review cycles, rollback planning/audit, CLI subcommands, and report sections
 - [ ] 2.2 [verify] Capture verification evidence under `evidence/2.2/` and run milestone full `npm test -- --require-all` + `npm run verify:examples`

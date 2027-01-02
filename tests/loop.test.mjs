@@ -1,15 +1,23 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadProjectConfig } from "../src/config.js";
 import {
+  checkKillSwitch,
   checkLoopRuns,
+  evaluateExitCriteria,
+  evaluateLoopGuard,
   formatPrSummary,
   generateLoopReport,
+  getMergeAuthority,
   initLoopRun,
+  planRollback,
   recordCheckpoint,
+  recordReviewCycle,
+  setKillSwitch,
   validateLoopState,
 } from "../src/loop.js";
 
@@ -233,6 +241,157 @@ function runCli(args, cwd = ROOT) {
     const checkJson = JSON.parse(checkRes.stdout);
     assert.equal(checkJson.ok, true);
     assert.equal(checkJson.runs.length, 1);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 5. loop config defaults and validation
+{
+  const dir = makeTempDir();
+  try {
+    fs.writeFileSync(path.join(dir, "ai-ddd.config.json"), JSON.stringify({ schemaVersion: 2 }));
+    const defaults = loadProjectConfig(dir);
+    assert.equal(defaults.error, null);
+    assert.deepEqual(defaults.config.loop.budgets, {
+      maxChanges: 20,
+      maxIterations: 50,
+      maxRetriesPerChange: 3,
+    });
+
+    fs.writeFileSync(
+      path.join(dir, "ai-ddd.config.json"),
+      JSON.stringify({ schemaVersion: 2, loop: { budgets: { maxIterations: 0 } } })
+    );
+    const bad = loadProjectConfig(dir);
+    assert.equal(bad.config, null);
+    assert.match(bad.error, /maxIterations/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 6. evaluateExitCriteria and getMergeAuthority (ISS-0057#4 single source of truth)
+{
+  const blocked = evaluateExitCriteria({
+    deterministicPassed: true,
+    blockingFindings: 1,
+    reportComplete: true,
+  });
+  assert.equal(blocked.canExit, false);
+  assert.ok(blocked.reasons.some((r) => r.includes("blocking")));
+
+  const ok = evaluateExitCriteria({
+    deterministicPassed: true,
+    blockingFindings: 0,
+    reportComplete: true,
+  });
+  assert.equal(ok.canExit, true);
+
+  assert.equal(getMergeAuthority({ mode: "HITL", targetBranch: "feat/a" }).authority, "human");
+  assert.equal(getMergeAuthority({ mode: "HOTL", targetBranch: "epic/foo" }).authority, "ai");
+  assert.equal(getMergeAuthority({ mode: "HOTL", targetBranch: "release/v1" }).authority, "human");
+  assert.equal(getMergeAuthority({ mode: "HOTL", targetBranch: "master" }).authority, "human");
+  assert.equal(
+    getMergeAuthority({
+      mode: "HOOTL",
+      targetBranch: "master",
+      config: { git: { baseBranch: "master", hootlMergePolicy: { enabled: false, requireStrictCi: true } } },
+    }).canAutoMerge,
+    false
+  );
+  assert.equal(
+    getMergeAuthority({
+      mode: "HOOTL",
+      targetBranch: "master",
+      config: { git: { baseBranch: "master", hootlMergePolicy: { enabled: true, requireStrictCi: true } } },
+    }).canAutoMerge,
+    true
+  );
+}
+
+// 7. kill switch, guard budgets/retry cap, review-cycle, rollback plan/audit/execute, and report sections
+{
+  const dir = makeTempDir();
+  try {
+    execFileSync("git", ["init", "-q"], { cwd: dir });
+    execFileSync("git", ["config", "user.email", "test@example.com"], { cwd: dir });
+    execFileSync("git", ["config", "user.name", "Test"], { cwd: dir });
+    fs.writeFileSync(path.join(dir, "a.txt"), "one\n");
+    execFileSync("git", ["add", "a.txt"], { cwd: dir });
+    execFileSync("git", ["commit", "-q", "-m", "initial"], { cwd: dir });
+    fs.writeFileSync(path.join(dir, "a.txt"), "two\n");
+    execFileSync("git", ["add", "a.txt"], { cwd: dir });
+    execFileSync("git", ["commit", "-q", "-m", "second"], { cwd: dir });
+    const badSha = execFileSync("git", ["rev-parse", "HEAD"], { cwd: dir, encoding: "utf8" }).trim();
+
+    fs.writeFileSync(
+      path.join(dir, "ai-ddd.config.json"),
+      JSON.stringify({
+        schemaVersion: 2,
+        loop: {
+          budgets: { maxChanges: 2, maxIterations: 4, maxRetriesPerChange: 2 },
+          killSwitchFile: ".ai-ddd/loop-pause",
+          killSwitchEnv: "AI_DDD_LOOP_PAUSE",
+        },
+      })
+    );
+
+    initLoopRun({ targetDir: dir, runId: "wf-run", mode: "HOOTL", reviewUnit: "goal-wf" });
+    assert.equal(evaluateLoopGuard({ targetDir: dir, runId: "wf-run", change: "c1", env: {} }).allowed, true);
+
+    // Env kill switch blocks
+    assert.equal(checkKillSwitch({ targetDir: dir, env: { AI_DDD_LOOP_PAUSE: "1" } }).paused, true);
+    assert.equal(
+      evaluateLoopGuard({ targetDir: dir, runId: "wf-run", change: "c1", env: { AI_DDD_LOOP_PAUSE: "true" } }).allowed,
+      false
+    );
+
+    // CLI pause / guard / resume
+    assert.equal(runCli(["loop", "pause", "--target", dir, "--reason", "Maintenance"]).status, 0);
+    assert.equal(runCli(["loop", "guard", "--target", dir, "--run-id", "wf-run"]).status, 1);
+    assert.equal(runCli(["loop", "resume", "--target", dir]).status, 0);
+    assert.equal(runCli(["loop", "guard", "--target", dir, "--run-id", "wf-run"]).status, 0);
+
+    // Record retry cycles via CLI until retry cap triggers
+    assert.equal(
+      runCli(["loop", "review-cycle", "--target", dir, "--run-id", "wf-run", "--change", "c1", "--blocking", "1", "--note", "fix lint"]).status,
+      0
+    );
+    recordReviewCycle({
+      targetDir: dir,
+      runId: "wf-run",
+      change: "c1",
+      blockingFindings: 1,
+      resolvedFindings: 1,
+      deterministicPassed: false,
+      outcome: "retry",
+    });
+    const capped = evaluateLoopGuard({ targetDir: dir, runId: "wf-run", change: "c1", env: {} });
+    assert.equal(capped.allowed, false);
+    assert.ok(capped.reasons.some((r) => r.includes("Retry cap")));
+
+    // Plan rollback + audit log + execute
+    const planned = planRollback({
+      targetDir: dir,
+      runId: "wf-run",
+      commitSha: badSha,
+      reason: "Regression",
+      execute: false,
+    });
+    assert.equal(planned.entry.executed, false);
+    assert.ok(fs.existsSync(planned.auditPath));
+
+    const execRes = runCli([
+      "loop", "rollback", "--target", dir, "--run-id", "wf-run", "--commit", badSha, "--reason", "Revert bad commit", "--execute", "--json",
+    ]);
+    assert.equal(execRes.status, 0, execRes.stderr);
+    assert.equal(fs.readFileSync(path.join(dir, "a.txt"), "utf8"), "one\n");
+
+    const rep = generateLoopReport({ targetDir: dir, runId: "wf-run", write: true });
+    for (const heading of ["## AI Review Cycles", "## Budget Usage", "## Rollbacks"]) {
+      assert.ok(rep.markdown.includes(heading), `Missing ${heading}`);
+    }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
