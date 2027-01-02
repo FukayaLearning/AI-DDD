@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0060-FEATURE.md sha256=fe07d459c2803f24dda4c6521652b109fc0ac51f372957901cb9377c3ecc800d locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0060-FEATURE.md sha256=1accd290a175aabbdb335f26bb3ea79b5e2a18c1e1890775268ba2f47d2c3024 locale=ja -->
 
 # ISS-0060-FEATURE: HOOTLのSub-Issue起票と課題の流れの追跡を定義する
 

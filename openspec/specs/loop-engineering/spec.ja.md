@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=b8b473c02f65063fbd9a8c67ebafbbd2337c3cf7287adfca9a42d8c7deaadf5e locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=82b362447e479cfb48846e73784bbe6bf87f578ac063347b31931f7248780b7d locale=ja -->
 
 # loop-engineering 仕様書
 
@@ -109,3 +109,11 @@ CLI は `docs/loops/<run-id>/state.json` 配下のループ状態を決定的に
 - **GIVEN** 停止ファイルが存在する、または `AI_DDD_LOOP_PAUSE=1`、または `iterations` が `maxIterations` を超えたアクティブなループ
 - **WHEN** `evaluateLoopGuard` を実行したとき
 - **THEN** ブロック理由を明示して `allowed: false` を返す
+
+### Requirement: HOOTL sub-issue guardrail command
+CLI は `ai-ddd loop sub-issue-check --run-id <id> --parent <ISS-...> --title <text>` を提供し、任意の `--max-per-parent` / `--max-per-loop` で `checkSubIssueCreation` を実行し、ブロックまたはエスカレーション時に非ゼロ終了しなければならない（SHALL）。`skills/loop-hootl/SKILL.md` は委任 Sub-Issue の来歴、重複排除、件数上限、および `roadmap --flow` 観測手順を記載しなければならない（SHALL）。
+
+#### Scenario: CLI blocks duplicate or capped sub-issue creation
+- **GIVEN** 一致する兄弟 Sub-Issue または上限到達済みの親課題
+- **WHEN** `ai-ddd loop sub-issue-check` を実行したとき
+- **THEN** 終了コード 1 で重複またはエスカレーション理由を出力する
