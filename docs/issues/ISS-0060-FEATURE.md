@@ -1,9 +1,9 @@
 ---
 id: ISS-0060-FEATURE
-status: ready
+status: proposed
 category: TOOL
 agreed: 2027-01-01
-change:
+change: hootl-sub-issue-flow
 source: https://github.com/FukayaLearning/AI-DDD/issues/60
 title: "Define HOOTL Sub-Issue creation and issue-flow tracking"
 title_ja: "HOOTLのSub-Issue起票と課題の流れの追跡を定義する"
