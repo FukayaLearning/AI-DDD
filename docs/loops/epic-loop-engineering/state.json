@@ -7,7 +7,7 @@
   "baseBranch": "master",
   "status": "active",
   "createdAt": "2027-01-02T02:51:33.723Z",
-  "updatedAt": "2027-01-02T02:56:36.540Z",
+  "updatedAt": "2027-01-02T03:00:22.430Z",
   "changes": [
     {
       "name": "loop-engineering-profiles",
@@ -24,6 +24,14 @@
       "specDiffSummary": "Updated cli-installer (+2 reqs) and pre-review-sync (+1 req)",
       "behaviorSummary": "Added git baseBranch/mergeMethod config, init --base-branch, config-driven defaults, docs/git-policy.md, and PR template notes",
       "evidencePath": "openspec/changes/base-branch-and-merge-policy/evidence/3.2/README.md"
+    },
+    {
+      "name": "branch-strategy-and-batch-scope",
+      "issueId": "ISS-0057-FEATURE",
+      "status": "completed",
+      "specDiffSummary": "Updated pr-scope-check (+2 reqs), post-merge-close (+1 req), loop-engineering (+1 req)",
+      "behaviorSummary": "Added GitFlow develop->release strategy, allowlist+marker batch PR exemption, chore/close-issue-* multi-archive exemption, mode-aware post-merge follow-up policy, and updated workflows/skills",
+      "evidencePath": "openspec/changes/branch-strategy-and-batch-scope/evidence/3.2/README.md"
     }
   ],
   "provisionalTodos": [],
@@ -36,9 +44,9 @@
     }
   ],
   "issueFlow": {
-    "created": 2,
+    "created": 3,
     "active": 0,
-    "completed": 2,
+    "completed": 3,
     "blocked": 0,
     "exceptions": 0
   },
@@ -54,6 +62,12 @@
       "change": "base-branch-and-merge-policy",
       "status": "completed",
       "note": "Issue #2 complete"
+    },
+    {
+      "timestamp": "2027-01-02T03:00:22.430Z",
+      "change": "branch-strategy-and-batch-scope",
+      "status": "completed",
+      "note": "Issue #3 complete"
     }
   ]
 }
