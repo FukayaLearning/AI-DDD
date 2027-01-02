@@ -7,7 +7,7 @@
   "baseBranch": "master",
   "status": "active",
   "createdAt": "2027-01-02T02:51:33.723Z",
-  "updatedAt": "2027-01-02T03:05:10.690Z",
+  "updatedAt": "2027-01-02T03:09:53.382Z",
   "changes": [
     {
       "name": "loop-engineering-profiles",
@@ -40,6 +40,14 @@
       "specDiffSummary": "Updated cli-installer (+3 reqs) and pre-review-sync (+1 req)",
       "behaviorSummary": "Added src/docs-links.js, verify --profile docs, AGENTS/CLAUDE sync check, evidence 0-change skip, matrix freshness check, and pr-check.yml completeness gates",
       "evidencePath": "openspec/changes/pre-review-ci-completeness-gates/evidence/2.2/README.md"
+    },
+    {
+      "name": "provisional-external-specifications",
+      "issueId": "ISS-0058-FEATURE",
+      "status": "completed",
+      "specDiffSummary": "Added provisional-specs (5 reqs); updated spec-leakage (+1 req) and ddd-schema (+1 req)",
+      "behaviorSummary": "Added src/provisional.js, env-access leakage rule, loop todo-resolve CLI, design.md section, policy doc, and synced skills/examples",
+      "evidencePath": "openspec/changes/provisional-external-specifications/evidence/2.2/README.md"
     }
   ],
   "provisionalTodos": [],
@@ -52,9 +60,9 @@
     }
   ],
   "issueFlow": {
-    "created": 4,
+    "created": 5,
     "active": 0,
-    "completed": 4,
+    "completed": 5,
     "blocked": 0,
     "exceptions": 0
   },
@@ -82,6 +90,12 @@
       "change": "pre-review-ci-completeness-gates",
       "status": "completed",
       "note": "Issue #4 complete"
+    },
+    {
+      "timestamp": "2027-01-02T03:09:53.382Z",
+      "change": "provisional-external-specifications",
+      "status": "completed",
+      "note": "Issue #5 complete"
     }
   ]
 }
