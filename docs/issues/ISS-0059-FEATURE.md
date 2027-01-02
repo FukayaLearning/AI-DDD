@@ -1,6 +1,6 @@
 ---
 id: ISS-0059-FEATURE
-status: proposed
+status: review
 category: TOOL
 agreed: 2027-01-01
 change: loop-review-fix-merge-workflows

@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=ISS-0059-FEATURE.md sha256=45e8754f1ef83e061313ded48dadcbeb0504cc7def77ab572c22304543f9ec9c locale=ja -->
+<!-- ai-ddd-translation: source=ISS-0059-FEATURE.md sha256=accb1cbfee1c489849cc7612bfc4736f3f9f18b18c8bd20d50d3a53c3e7ae61c locale=ja -->
 
 # ISS-0059-FEATURE: HITL/HOTL/HOOTL実行プロファイル向けのAIレビュー・修正・マージを実装する
 

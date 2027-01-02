@@ -15,5 +15,5 @@
 | ISS-0056-FEATURE | TOOL | Define loop engineering review modes and execution profiles | 2027-01-01 | loop-engineering-profiles | review |
 | ISS-0057-FEATURE | ARCH | Rationalize branch strategy and batch-branch exceptions for loop engineering | 2027-01-01 | branch-strategy-and-batch-scope | review |
 | ISS-0058-FEATURE | QUAL | Allow AI development loops to continue with configurable provisional external specifications | 2027-01-01 | provisional-external-specifications | review |
-| ISS-0059-FEATURE | TOOL | Implement AI review, fix, and merge workflows for HITL/HOTL/HOOTL execution profiles | 2027-01-01 | loop-review-fix-merge-workflows | proposed |
+| ISS-0059-FEATURE | TOOL | Implement AI review, fix, and merge workflows for HITL/HOTL/HOOTL execution profiles | 2027-01-01 | loop-review-fix-merge-workflows | review |
 | ISS-0060-FEATURE | TOOL | Define HOOTL Sub-Issue creation and issue-flow tracking | 2027-01-01 | - | ready |
