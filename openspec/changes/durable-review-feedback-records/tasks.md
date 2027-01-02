@@ -2,7 +2,7 @@
 
 ## Implementation
 
-- [ ] 1.1 Create `src/reviews.js` implementing Option D per-finding files, per-perspective progress, `RV-<change>-NNN` consolidation with `deleteGithubCommentIds`, resolution updates, and `checkReviews`
+- [x] 1.1 Create `src/reviews.js` implementing Option D per-finding files, per-perspective progress, `RV-<change>-NNN` consolidation with `deleteGithubCommentIds`, resolution updates, and `checkReviews`
 - [ ] 1.2 Wire `ai-ddd review <finding|perspective|consolidate|resolve|check>` in `src/cli.js` and integrate `checkReviews` into `src/verifier.js` (`docs` and `ddd` profiles)
 
 ## Verification
