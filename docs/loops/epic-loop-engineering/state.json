@@ -7,7 +7,7 @@
   "baseBranch": "master",
   "status": "active",
   "createdAt": "2027-01-02T02:51:33.723Z",
-  "updatedAt": "2027-01-02T02:51:33.773Z",
+  "updatedAt": "2027-01-02T02:56:36.540Z",
   "changes": [
     {
       "name": "loop-engineering-profiles",
@@ -16,14 +16,29 @@
       "specDiffSummary": "Added loop-engineering main spec (5 requirements)",
       "behaviorSummary": "Added HITL/HOTL/HOOTL profiles, loop-hotl/loop-hootl skills, ai-ddd loop CLI, drift check, and 7 glossary terms",
       "evidencePath": "openspec/changes/loop-engineering-profiles/evidence/2.2/README.md"
+    },
+    {
+      "name": "base-branch-and-merge-policy",
+      "issueId": "ISS-0009-FEATURE",
+      "status": "completed",
+      "specDiffSummary": "Updated cli-installer (+2 reqs) and pre-review-sync (+1 req)",
+      "behaviorSummary": "Added git baseBranch/mergeMethod config, init --base-branch, config-driven defaults, docs/git-policy.md, and PR template notes",
+      "evidencePath": "openspec/changes/base-branch-and-merge-policy/evidence/3.2/README.md"
     }
   ],
   "provisionalTodos": [],
-  "risks": [],
+  "risks": [
+    {
+      "id": "RISK-BRANCH-PROTECT",
+      "severity": "medium",
+      "summary": "master branch protection is currently unset (HTTP 404)",
+      "mitigation": "Apply solo branch protection recipe from docs/git-policy.md at batch review"
+    }
+  ],
   "issueFlow": {
-    "created": 1,
+    "created": 2,
     "active": 0,
-    "completed": 1,
+    "completed": 2,
     "blocked": 0,
     "exceptions": 0
   },
@@ -33,6 +48,12 @@
       "change": "loop-engineering-profiles",
       "status": "completed",
       "note": "Issue #1 complete; HOTL loop initialized"
+    },
+    {
+      "timestamp": "2027-01-02T02:56:36.540Z",
+      "change": "base-branch-and-merge-policy",
+      "status": "completed",
+      "note": "Issue #2 complete"
     }
   ]
 }
