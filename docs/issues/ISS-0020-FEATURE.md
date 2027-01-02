@@ -1,6 +1,6 @@
 ---
 id: ISS-0020-FEATURE
-status: proposed
+status: review
 category: QUAL
 agreed: 2026-12-02
 change: evidence-freshness-and-index

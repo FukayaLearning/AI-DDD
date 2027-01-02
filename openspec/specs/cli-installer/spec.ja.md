@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=7fd58476a640461afdf2f65003945c0ea14f180c1d8fd1285aa6f2d384fdf95c locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=4718ddc53148654cf1e1f50695778939fe1f299a8848c9dabfb95005abf2e697 locale=ja -->
 
 # cli-installer 仕様
 
@@ -285,3 +285,11 @@ CLI は `ai-ddd review <finding|perspective|consolidate|resolve|check>`（およ
 - **GIVEN** レビュー指摘記録が存在しない、または検証済みクローズ記録を持つリポジトリ
 - **WHEN** `ai-ddd verify --profile docs` または `ai-ddd verify --target <dir>` を実行したとき
 - **THEN** 検証は成功し、未クローズの指摘がある場合は失敗する
+
+### Requirement: Evidence CLI index and reproduce flags
+`ai-ddd evidence` は `openspec/changes/<name>/evidence/index.md` を出力する `--index --change <name>` と、`check.sh` を再実行して不足ツールチェーンのスキップ理由を出力する `--check --reproduce` を支援しなければならない（SHALL）。
+
+#### Scenario: CLI generates index and runs reproduce check
+- **GIVEN** 完了済み `[verify]` タスク証跡を持つアクティブ変更
+- **WHEN** `ai-ddd evidence --index --change <name>` と `ai-ddd evidence --check --change <name> --reproduce` を実行したとき
+- **THEN** `evidence/index.md` が生成され、結果が一致していればいずれも終了コード 0 で終了する
