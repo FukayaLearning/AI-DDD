@@ -1,9 +1,9 @@
 ---
 id: ISS-0019-FEATURE
-status: ready
+status: proposed
 category: TOOL
 agreed: 2026-12-02
-change:
+change: pre-review-ci-completeness-gates
 source: https://github.com/FukayaLearning/AI-DDD/issues/19
 title: Extend the pre-review CI gate with artifact completeness checks
 title_ja: レビュー前 CI ゲートに成果物完全性検査を追加する
