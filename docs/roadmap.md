@@ -9,7 +9,7 @@
 | ISS-0009-FEATURE | QUAL | Determine the base branch and build initialization hearing and merge method into the product | 2026-11-30 | base-branch-and-merge-policy | review |
 | ISS-0012-CHORE | ARCH | Document the conversion procedure from requirements to requirements/specs and design for reproducibility | 2026-11-30 | - | hold |
 | ISS-0018-FEATURE | TOOL | Generate a human review guide and PR body from change artifacts | 2026-12-02 | - | ready |
-| ISS-0019-FEATURE | TOOL | Extend the pre-review CI gate with artifact completeness checks | 2026-12-02 | pre-review-ci-completeness-gates | proposed |
+| ISS-0019-FEATURE | TOOL | Extend the pre-review CI gate with artifact completeness checks | 2026-12-02 | pre-review-ci-completeness-gates | review |
 | ISS-0020-FEATURE | QUAL | Verify evidence freshness and reproducibility, and generate index.md | 2026-12-02 | - | ready |
 | ISS-0055-CHORE | DOC | Polish glossary representation table (IPA reference) and USDM label definitions | 2026-12-29 | - | hold |
 | ISS-0056-FEATURE | TOOL | Define loop engineering review modes and execution profiles | 2027-01-01 | loop-engineering-profiles | review |

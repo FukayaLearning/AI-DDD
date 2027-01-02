@@ -1,4 +1,4 @@
-<!-- ai-ddd-translation: source=spec.md sha256=aaa4f977445e45de86c816e28f502bd392a2197c3bf741fed920ef9238bcc75e locale=ja -->
+<!-- ai-ddd-translation: source=spec.md sha256=e6f0aa78c04ee761bb0b76899a8adc36fbfbe5dde8daa59a7a6f303872231f16 locale=ja -->
 
 # pre-review-sync 仕様
 
@@ -89,3 +89,11 @@
 - **GIVEN** `.github/pull_request_template.md`
 - **WHEN** コントリビューターが PR を開く
 - **THEN** テンプレートにベースブランチ参照と `ISS-<NNNN>-<TYPE>` / `Change: <change>` に沿ったマージコミット件名の案内が含まれる
+
+### Requirement: Artifact completeness checks in pre-review CI workflow
+`.github/workflows/pr-check.yml` は `ai-ddd verify --profile docs --target .`、`ai-ddd evidence --check --target .`、アクティブ変更の `openspec validate --strict`（0 件時はスキップログ）、`openspec validate --specs`、`diff -u AGENTS.md CLAUDE.md`、および example のトレーサビリティ鮮度検査を実行しなければならない（MUST）。
+
+#### Scenario: Pre-review CI workflow executes completeness checks
+- **GIVEN** `.github/workflows/pr-check.yml`
+- **WHEN** ワークフロー定義を検査する
+- **THEN** 上記のすべての完全性検査ステップが含まれている
