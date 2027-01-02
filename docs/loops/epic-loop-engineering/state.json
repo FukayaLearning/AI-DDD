@@ -7,7 +7,7 @@
   "baseBranch": "master",
   "status": "active",
   "createdAt": "2027-01-02T02:51:33.723Z",
-  "updatedAt": "2027-01-02T03:14:28.096Z",
+  "updatedAt": "2027-01-02T03:17:38.107Z",
   "changes": [
     {
       "name": "loop-engineering-profiles",
@@ -56,6 +56,14 @@
       "specDiffSummary": "Updated loop-engineering (+3 reqs)",
       "behaviorSummary": "Added loop budgets, kill switch (pause/resume), guard, exit criteria, merge authority helper, review-cycle tracking, safe revert rollback with audit log, report sections, and synced docs/skills; milestone full test suite passed",
       "evidencePath": "openspec/changes/loop-review-fix-merge-workflows/evidence/2.2/README.md"
+    },
+    {
+      "name": "hootl-sub-issue-flow",
+      "issueId": "ISS-0060-FEATURE",
+      "status": "completed",
+      "specDiffSummary": "Updated issue-roadmap (+2 reqs) and loop-engineering (+1 req)",
+      "behaviorSummary": "Added AI Sub-Issue provenance (origin/parent/delegated_at), delegated:<date> roadmap rendering, dedup & cap guardrails, roadmap --flow, loop sub-issue-check, and updated issue-rules & loop-hootl skill",
+      "evidencePath": "openspec/changes/hootl-sub-issue-flow/evidence/2.2/README.md"
     }
   ],
   "provisionalTodos": [],
@@ -68,9 +76,9 @@
     }
   ],
   "issueFlow": {
-    "created": 6,
+    "created": 7,
     "active": 0,
-    "completed": 6,
+    "completed": 7,
     "blocked": 0,
     "exceptions": 0
   },
@@ -110,6 +118,12 @@
       "change": "loop-review-fix-merge-workflows",
       "status": "completed",
       "note": "Issue #6 complete (milestone tests PASS)"
+    },
+    {
+      "timestamp": "2027-01-02T03:17:38.107Z",
+      "change": "hootl-sub-issue-flow",
+      "status": "completed",
+      "note": "Issue #7 complete"
     }
   ]
 }
