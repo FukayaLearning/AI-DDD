@@ -9,8 +9,10 @@ import {
   DEFAULT_MAX_FILES,
   DEFAULT_MAX_LINES,
   evaluatePrScope,
+  extractBatchMetadataFromPrBody,
   extractChangesFromPaths,
   extractExceptionReasonFromPrBody,
+  matchesBranchPattern,
   parseNumstat,
 } from "../src/pr-scope.js";
 
@@ -355,6 +357,65 @@ function runCli(args) {
   } finally {
     fs.rmSync(repo, { recursive: true, force: true });
   }
+}
+
+// 8. Batch branch exemptions and chore/close-issue-* multi-archive exemptions (ISS-0057)
+{
+  assert.equal(matchesBranchPattern("epic/loop-engineering", ["epic/*", "release/*"]), true);
+  assert.equal(matchesBranchPattern("release/v1.0", ["epic/*", "release/*"]), true);
+  assert.equal(matchesBranchPattern("feat/alpha", ["epic/*", "release/*"]), false);
+
+  const hotlMeta = extractBatchMetadataFromPrBody("Mode: HOTL\nReview-Unit: release/v1\n");
+  assert.equal(hotlMeta.hasBatchMarker, true);
+  assert.equal(hotlMeta.mode, "HOTL");
+
+  // Allowlisted batch branch without marker or label still fails
+  const denied = evaluatePrScope({
+    changes: ["alpha", "beta"],
+    headBranch: "epic/loop-engineering",
+  });
+  assert.equal(denied.ok, false);
+  assert.ok(denied.errors.some((e) => e.includes("[Multiple Changes]")));
+
+  // Allowlisted batch branch with Mode/Review-Unit passes and emits informational size summary
+  const allowedBatch = evaluatePrScope({
+    files: 60,
+    addedLines: 2000,
+    deletedLines: 500,
+    changes: ["alpha", "beta"],
+    headBranch: "epic/loop-engineering",
+    batchMetadata: hotlMeta,
+  });
+  assert.equal(allowedBatch.ok, true);
+  assert.equal(allowedBatch.exemptionType, "batch-branch");
+  assert.ok(allowedBatch.info.some((m) => m.includes("[Batch Branch Scope]")));
+  assert.ok(allowedBatch.info.some((m) => m.includes("[Batch PR Size Summary]")));
+  assert.equal(allowedBatch.warnings.filter((w) => w.includes("[PR Size Warning]")).length, 0);
+
+  // Batch label works too
+  const allowedLabel = evaluatePrScope({
+    changes: ["alpha", "beta"],
+    headBranch: "release/v1",
+    batchLabel: true,
+  });
+  assert.equal(allowedLabel.ok, true);
+  assert.equal(allowedLabel.exemptionType, "batch-branch");
+
+  // chore/close-issue-* with archive-only changes passes; mixing active fails
+  const archiveOk = evaluatePrScope({
+    changes: ["archive/2027-01-01-alpha", "archive/2027-01-01-beta"],
+    headBranch: "chore/close-issue-pr-99",
+  });
+  assert.equal(archiveOk.ok, true);
+  assert.equal(archiveOk.exemptionType, "post-merge-archive");
+  assert.ok(archiveOk.info.some((m) => m.includes("[Post-Merge Archive Scope]")));
+
+  const archiveMixed = evaluatePrScope({
+    changes: ["archive/2027-01-01-alpha", "gamma"],
+    headBranch: "chore/close-issue-pr-99",
+  });
+  assert.equal(archiveMixed.ok, false);
+  assert.ok(archiveMixed.errors.some((e) => e.includes("[Multiple Changes]")));
 }
 
 console.log("PASS: PR scope and size check tests");

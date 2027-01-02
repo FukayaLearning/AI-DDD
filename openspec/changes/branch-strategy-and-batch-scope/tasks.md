@@ -12,5 +12,5 @@
 
 ## 3. Tests & Verification
 
-- [ ] 3.1 Extend `tests/pr-scope.test.mjs` and `tests/post-merge.test.mjs` covering batch allowlist + marker/label, size summary, `chore/close-issue-*` multi-archive rules, and mode-aware follow-up merge policy
+- [x] 3.1 Extend `tests/pr-scope.test.mjs` and `tests/post-merge.test.mjs` covering batch allowlist + marker/label, size summary, `chore/close-issue-*` multi-archive rules, and mode-aware follow-up merge policy
 - [ ] 3.2 [verify] Run `node tests/pr-scope.test.mjs`, `node tests/post-merge.test.mjs`, `node tests/git-policy.test.mjs`, `npm run verify:examples`, `node bin/ai-ddd.js verify --target .`, `node bin/ai-ddd.js roadmap --check --target .`, and `openspec validate branch-strategy-and-batch-scope --strict`, capturing evidence under `openspec/changes/branch-strategy-and-batch-scope/evidence/3.2/`

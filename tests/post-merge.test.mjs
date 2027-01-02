@@ -300,6 +300,41 @@ test("supports --dry-run via CLI without mutating files", () => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 
+test("returns mode-aware followupMergePolicy for HITL, HOTL, and HOOTL", () => {
+  const root = setupFixture();
+  const changed = ["openspec/changes/post-merge-close/proposal.md"];
+
+  const hitl = closeMergedPr(root, {
+    changedFiles: changed,
+    prBody: "Standard PR",
+    dryRun: true,
+    date: "2027-01-02",
+  });
+  assert.equal(hitl.reviewMode, "HITL");
+  assert.equal(hitl.followupMergePolicy, "human");
+
+  const hotl = closeMergedPr(root, {
+    changedFiles: changed,
+    prBody: "Mode: HOTL\nReview-Unit: release/v1\n",
+    dryRun: true,
+    date: "2027-01-02",
+  });
+  assert.equal(hotl.reviewMode, "HOTL");
+  assert.equal(hotl.reviewUnit, "release/v1");
+  assert.equal(hotl.followupMergePolicy, "human");
+
+  const hootl = closeMergedPr(root, {
+    changedFiles: changed,
+    prBody: "Mode: HOOTL\nReview-Unit: goal-1\n",
+    dryRun: true,
+    date: "2027-01-02",
+  });
+  assert.equal(hootl.reviewMode, "HOOTL");
+  assert.equal(hootl.followupMergePolicy, "auto");
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
 if (process.exitCode) {
   process.exit(process.exitCode);
 }
