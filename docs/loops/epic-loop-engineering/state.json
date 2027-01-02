@@ -7,7 +7,7 @@
   "baseBranch": "master",
   "status": "active",
   "createdAt": "2027-01-02T02:51:33.723Z",
-  "updatedAt": "2027-01-02T03:09:53.382Z",
+  "updatedAt": "2027-01-02T03:14:28.096Z",
   "changes": [
     {
       "name": "loop-engineering-profiles",
@@ -48,6 +48,14 @@
       "specDiffSummary": "Added provisional-specs (5 reqs); updated spec-leakage (+1 req) and ddd-schema (+1 req)",
       "behaviorSummary": "Added src/provisional.js, env-access leakage rule, loop todo-resolve CLI, design.md section, policy doc, and synced skills/examples",
       "evidencePath": "openspec/changes/provisional-external-specifications/evidence/2.2/README.md"
+    },
+    {
+      "name": "loop-review-fix-merge-workflows",
+      "issueId": "ISS-0059-FEATURE",
+      "status": "completed",
+      "specDiffSummary": "Updated loop-engineering (+3 reqs)",
+      "behaviorSummary": "Added loop budgets, kill switch (pause/resume), guard, exit criteria, merge authority helper, review-cycle tracking, safe revert rollback with audit log, report sections, and synced docs/skills; milestone full test suite passed",
+      "evidencePath": "openspec/changes/loop-review-fix-merge-workflows/evidence/2.2/README.md"
     }
   ],
   "provisionalTodos": [],
@@ -60,9 +68,9 @@
     }
   ],
   "issueFlow": {
-    "created": 5,
+    "created": 6,
     "active": 0,
-    "completed": 5,
+    "completed": 6,
     "blocked": 0,
     "exceptions": 0
   },
@@ -96,6 +104,12 @@
       "change": "provisional-external-specifications",
       "status": "completed",
       "note": "Issue #5 complete"
+    },
+    {
+      "timestamp": "2027-01-02T03:14:28.096Z",
+      "change": "loop-review-fix-merge-workflows",
+      "status": "completed",
+      "note": "Issue #6 complete (milestone tests PASS)"
     }
   ]
 }
