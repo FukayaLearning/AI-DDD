@@ -1,11 +1,77 @@
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 
 export const CONFIG_FILENAME = "ai-ddd.config.json";
 export const DEFAULT_MAX_FILES_PER_DIR = 15;
 export const VALID_DISTRIBUTIONS = new Set(["docker", "binary", "library"]);
+export const DEFAULT_BASE_BRANCH = "master";
+export const VALID_MERGE_METHODS = new Set(["merge", "squash", "rebase"]);
+export const DEFAULT_MERGE_COMMIT_SUBJECT_FORMAT =
+  "<summary> (ISS-<NNNN>-<TYPE>, Change: <change>)";
 
 const LOCALE_SAFE_CHARS_RE = /^[A-Za-z0-9-]+$/;
+
+export function normalizeBaseBranch(branch) {
+  if (branch === undefined || branch === null) return DEFAULT_BASE_BRANCH;
+  if (typeof branch !== "string") {
+    throw new Error(`Invalid base branch '${branch}': expected a non-empty Git branch name`);
+  }
+  const trimmed = branch.trim();
+  if (
+    trimmed === "" ||
+    trimmed.startsWith("/") ||
+    trimmed.endsWith("/") ||
+    trimmed.startsWith(".") ||
+    trimmed.endsWith(".") ||
+    trimmed.endsWith(".lock") ||
+    trimmed.includes("..") ||
+    trimmed.includes("@{") ||
+    /[\s~^:?*[\\]/.test(trimmed) ||
+    /[\x00-\x1f\x7f]/.test(trimmed)
+  ) {
+    throw new Error(`Invalid base branch '${branch}': not a valid Git branch name`);
+  }
+  return trimmed;
+}
+
+export function detectGitDefaultBranch(targetDir = ".") {
+  const absDir = path.resolve(targetDir);
+  try {
+    const ref = execFileSync(
+      "git",
+      ["-C", absDir, "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
+    ).trim();
+    if (ref.startsWith("origin/")) {
+      return normalizeBaseBranch(ref.slice("origin/".length));
+    }
+  } catch {
+    // Fall through to current branch lookup.
+  }
+  try {
+    const branch = execFileSync(
+      "git",
+      ["-C", absDir, "rev-parse", "--abbrev-ref", "HEAD"],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
+    ).trim();
+    if (branch && branch !== "HEAD") {
+      return normalizeBaseBranch(branch);
+    }
+  } catch {
+    // Not a Git repository or detached HEAD.
+  }
+  return DEFAULT_BASE_BRANCH;
+}
+
+export function formatMergeCommitSubject({ summary, issueId = "", change = "" } = {}) {
+  const base = String(summary || "").trim();
+  const meta = [];
+  if (String(issueId || "").trim()) meta.push(String(issueId).trim());
+  if (String(change || "").trim()) meta.push(`Change: ${String(change).trim()}`);
+  if (meta.length === 0) return base;
+  return base ? `${base} (${meta.join(", ")})` : `(${meta.join(", ")})`;
+}
 
 export function isValidLocale(locale) {
   if (typeof locale !== "string" || locale.length === 0 || !LOCALE_SAFE_CHARS_RE.test(locale)) {
@@ -106,6 +172,9 @@ export function buildProjectConfig({
   supportedLocales,
   userLocale,
   distribution,
+  baseBranch = DEFAULT_BASE_BRANCH,
+  mergeMethod = "merge",
+  mergeCommitSubjectFormat = DEFAULT_MERGE_COMMIT_SUBJECT_FORMAT,
   schemaVersion = 2,
   maxFilesPerDirectory = DEFAULT_MAX_FILES_PER_DIR,
 }) {
@@ -115,6 +184,12 @@ export function buildProjectConfig({
         `Unsupported distribution '${distribution}'. Expected: docker, binary, library`
       );
     }
+  }
+  const resolvedBaseBranch = normalizeBaseBranch(baseBranch);
+  if (!VALID_MERGE_METHODS.has(mergeMethod)) {
+    throw new Error(
+      `Invalid 'git.mergeMethod': '${mergeMethod}' (expected 'merge', 'squash', or 'rebase')`
+    );
   }
   const locale = normalizeLocaleConfig(
     baseLocale !== undefined || supportedLocales !== undefined
@@ -130,6 +205,11 @@ export function buildProjectConfig({
       code: deriveContextCode(contextName, contextCode),
     },
     ...(distribution !== undefined && distribution !== null ? { distribution } : {}),
+    git: {
+      baseBranch: resolvedBaseBranch,
+      mergeMethod,
+      mergeCommitSubjectFormat: String(mergeCommitSubjectFormat || DEFAULT_MERGE_COMMIT_SUBJECT_FORMAT),
+    },
     locale,
     structure: {
       maxFilesPerDirectory,
@@ -320,6 +400,36 @@ export function loadProjectConfig(targetDir) {
       }
       distribution = rawDist;
     }
+    let git = {
+      baseBranch: DEFAULT_BASE_BRANCH,
+      mergeMethod: "merge",
+      mergeCommitSubjectFormat: DEFAULT_MERGE_COMMIT_SUBJECT_FORMAT,
+    };
+    if (raw.git !== undefined) {
+      if (typeof raw.git !== "object" || raw.git === null || Array.isArray(raw.git)) {
+        throw new Error("Invalid 'git' configuration: expected an object");
+      }
+      const baseBranch =
+        raw.git.baseBranch !== undefined
+          ? normalizeBaseBranch(raw.git.baseBranch)
+          : DEFAULT_BASE_BRANCH;
+      const mergeMethod = raw.git.mergeMethod ?? "merge";
+      if (typeof mergeMethod !== "string" || !VALID_MERGE_METHODS.has(mergeMethod)) {
+        throw new Error(
+          `Invalid 'git.mergeMethod': '${mergeMethod}' (expected 'merge', 'squash', or 'rebase')`
+        );
+      }
+      const mergeCommitSubjectFormat =
+        raw.git.mergeCommitSubjectFormat !== undefined
+          ? String(raw.git.mergeCommitSubjectFormat)
+          : DEFAULT_MERGE_COMMIT_SUBJECT_FORMAT;
+      git = {
+        ...raw.git,
+        baseBranch,
+        mergeMethod,
+        mergeCommitSubjectFormat,
+      };
+    }
     return {
       exists: true,
       path: cfgPath,
@@ -330,6 +440,7 @@ export function loadProjectConfig(targetDir) {
           code: raw.context?.code || "",
         },
         distribution,
+        git,
         locale,
         verification,
         structure: {

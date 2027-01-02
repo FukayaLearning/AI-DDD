@@ -2,7 +2,7 @@
 
 ## 1. Base Branch Configuration & CLI Wiring
 
-- [ ] 1.1 Extend `src/config.js` with `DEFAULT_BASE_BRANCH`, `VALID_MERGE_METHODS`, `DEFAULT_MERGE_COMMIT_SUBJECT_FORMAT`, `normalizeBaseBranch`, `detectGitDefaultBranch`, `formatMergeCommitSubject`, and optional `git` validation in `buildProjectConfig` / `loadProjectConfig`
+- [x] 1.1 Extend `src/config.js` with `DEFAULT_BASE_BRANCH`, `VALID_MERGE_METHODS`, `DEFAULT_MERGE_COMMIT_SUBJECT_FORMAT`, `normalizeBaseBranch`, `detectGitDefaultBranch`, `formatMergeCommitSubject`, and optional `git` validation in `buildProjectConfig` / `loadProjectConfig`
 - [ ] 1.2 Wire `--base-branch` in `ai-ddd init`, config-driven base defaults in `ai-ddd pr-scope` and `ai-ddd loop init`, and base-branch/merge-commit guidance in `src/installer.js` (`buildOpenSpecConfig` and `buildAgentsMd`)
 
 ## 2. Policy Documentation & Root Configuration
