@@ -12,7 +12,7 @@
 | ISS-0019-FEATURE | TOOL | レビュー前 CI ゲートに成果物完全性検査を追加する | 2026-12-02 | - | ready |
 | ISS-0020-FEATURE | QUAL | evidence の鮮度・再現性を検査し、index.md を生成する | 2026-12-02 | - | ready |
 | ISS-0055-CHORE | DOC | 用語集の表現対応表（IPA言及）と USDM ラベル定義を精緻化する | 2026-12-29 | - | hold |
-| ISS-0056-FEATURE | TOOL | ループエンジニアリングのレビューモードと実行プロファイルを定義する | 2027-01-01 | loop-engineering-profiles | proposed |
+| ISS-0056-FEATURE | TOOL | ループエンジニアリングのレビューモードと実行プロファイルを定義する | 2027-01-01 | loop-engineering-profiles | review |
 | ISS-0057-FEATURE | ARCH | ループエンジニアリング向けにブランチ戦略とバッチブランチ例外を整理する | 2027-01-01 | - | ready |
 | ISS-0058-FEATURE | QUAL | 外部仕様の暫定設定によりAI開発ループが人間待ちで止まらないようにする | 2027-01-01 | - | ready |
 | ISS-0059-FEATURE | TOOL | HITL/HOTL/HOOTL実行プロファイル向けのAIレビュー・修正・マージを実装する | 2027-01-01 | - | ready |
