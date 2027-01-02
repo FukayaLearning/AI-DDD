@@ -16,7 +16,13 @@ import { stampTranslationFile } from "./i18n.js";
 import { analyzeTraceability, writeTraceabilityMatrix } from "./tracer.js";
 import { verifyProject } from "./verifier.js";
 import { verifyEvidence } from "./evidence.js";
-import { checkRoadmap, loadIssueFiles, writeRoadmap } from "./roadmap.js";
+import {
+  buildIssueFlowReport,
+  checkRoadmap,
+  checkSubIssueCreation,
+  loadIssueFiles,
+  writeRoadmap,
+} from "./roadmap.js";
 import { closeMergedPr } from "./post-merge.js";
 import { verifyGlossary } from "./glossary.js";
 import { formatDoctorReport, inspectToolchains } from "./doctor.js";
@@ -134,6 +140,7 @@ Options for 'loop':
   pause / resume            Toggle repository kill switch ([--reason], [--target], [--json])
   review-cycle              Record an AI review/fix cycle (--run-id, --change, [--blocking], [--resolved], [--passed], [--outcome], [--note])
   rollback                  Plan or execute a git revert rollback (--run-id, --commit, [--reason], [--execute], [--json])
+  sub-issue-check           Validate AI Sub-Issue creation (--run-id, --parent, --title, [--max-per-parent], [--max-per-loop], [--json])
   report                    Generate docs/loops/<run-id>/report.md (--run-id, [--stdout], [--pr-summary], [--json])
   check                     Validate all loop runs under docs/loops/ ([--target], [--json])
 
@@ -155,6 +162,7 @@ Usage:
   ai-ddd loop resume [--target <dir>] [--json]
   ai-ddd loop review-cycle --run-id <id> --change <name> [--reviewer <name>] [--blocking <n>] [--resolved <n>] [--passed] [--outcome <pass|retry>] [--note <text>] [--target <dir>] [--json]
   ai-ddd loop rollback --run-id <id> --commit <sha> [--reason <text>] [--execute] [--target <dir>] [--json]
+  ai-ddd loop sub-issue-check --run-id <id> --parent <ISS-...> --title <text> [--max-per-parent <n>] [--max-per-loop <n>] [--target <dir>] [--json]
   ai-ddd loop report --run-id <id> [--stdout] [--pr-summary] [--target <dir>] [--json]
   ai-ddd loop check [--target <dir>] [--json]
   ai-ddd loop --check [--target <dir>] [--json]
@@ -213,6 +221,8 @@ function parseFlags(args) {
       flags.passed = true;
     } else if (token === "--execute") {
       flags.execute = true;
+    } else if (token === "--flow") {
+      flags.flow = true;
     } else if (token.startsWith("--")) {
       const key = token.slice(2);
       const val = args[i + 1];
@@ -544,6 +554,23 @@ export async function runCli(argv) {
       return result.ok ? 0 : 1;
     }
 
+    if (flags.flow) {
+      const flow = buildIssueFlowReport({ targetDir, runId: flags["run-id"] || null });
+      if (flags.json) {
+        console.log(JSON.stringify(flow, null, 2));
+      } else {
+        console.log(
+          `Issue Flow for ${flow.target}: total=${flow.totalIssues}, human=${flow.byOrigin.human.total}, ai-sub-issue=${flow.byOrigin["ai-sub-issue"].total}, exceptions=${flow.exceptions.length}`
+        );
+        console.log(`  human: ${JSON.stringify(flow.byOrigin.human.byStatus)}`);
+        console.log(`  ai-sub-issue: ${JSON.stringify(flow.byOrigin["ai-sub-issue"].byStatus)}`);
+        if (flow.loop) {
+          console.log(`  loop (${flow.loop.runId}): status=${flow.loop.status}, report=${flow.loop.reportPath}`);
+        }
+      }
+      return 0;
+    }
+
     if (flags.write) {
       const loaded = loadIssueFiles(targetDir);
       if (!loaded.exists) {
@@ -863,6 +890,31 @@ export async function runCli(argv) {
           );
         }
         return 0;
+      }
+
+      if (sub === "sub-issue-check") {
+        const res = checkSubIssueCreation({
+          targetDir,
+          parentId: flags.parent,
+          title: flags.title,
+          runId: flags["run-id"] || null,
+          maxPerParent:
+            flags["max-per-parent"] !== undefined ? Number(flags["max-per-parent"]) : 10,
+          maxPerLoop:
+            flags["max-per-loop"] !== undefined ? Number(flags["max-per-loop"]) : 20,
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(res, null, 2));
+        } else if (res.allowed) {
+          console.log(
+            `ALLOW: Sub-Issue under '${flags.parent}' permitted (parent=${res.parentCount}, loop=${res.loopCount})`
+          );
+        } else {
+          console.error(
+            `BLOCK${res.escalate ? " [ESCALATE]" : ""}: ${res.reason}`
+          );
+        }
+        return res.allowed ? 0 : 1;
       }
 
       if (sub === "report") {
