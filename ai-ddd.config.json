@@ -41,5 +41,14 @@
       "docs/issues",
       "openspec/specs"
     ]
+  },
+  "loop": {
+    "budgets": {
+      "maxChanges": 20,
+      "maxIterations": 50,
+      "maxRetriesPerChange": 3
+    },
+    "killSwitchFile": ".ai-ddd/loop-pause",
+    "killSwitchEnv": "AI_DDD_LOOP_PAUSE"
   }
 }

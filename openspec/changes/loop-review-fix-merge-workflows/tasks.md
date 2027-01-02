@@ -2,7 +2,7 @@
 
 ## Implementation
 
-- [ ] 1.1 Extend `src/config.js` and `ai-ddd.config.json` with optional `loop` configuration (`budgets`, `killSwitchFile`, `killSwitchEnv`)
+- [x] 1.1 Extend `src/config.js` and `ai-ddd.config.json` with optional `loop` configuration (`budgets`, `killSwitchFile`, `killSwitchEnv`)
 - [ ] 1.2 Extend `src/loop.js` with `checkKillSwitch`, `setKillSwitch`, `evaluateLoopGuard`, `evaluateExitCriteria`, `getMergeAuthority`, `recordReviewCycle`, `planRollback`, and report sections
 - [ ] 1.3 Wire `ai-ddd loop guard|pause|resume|review-cycle|rollback` in `src/cli.js`
 - [ ] 1.4 Update `skills/{ddd-workflow,loop-hotl,loop-hootl}/SKILL.md` (synced to root + all 4 examples) and add `docs/loop-workflows.md` (+ stamped `.ja.md`, registered in `ai-ddd.config.json`)

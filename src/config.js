@@ -23,6 +23,15 @@ export const DEFAULT_HOOTL_MERGE_POLICY = {
   requireStrictCi: true,
   auditLogPath: "docs/loops/audit.jsonl",
 };
+export const DEFAULT_LOOP_CONFIG = {
+  budgets: {
+    maxChanges: 20,
+    maxIterations: 50,
+    maxRetriesPerChange: 3,
+  },
+  killSwitchFile: ".ai-ddd/loop-pause",
+  killSwitchEnv: "AI_DDD_LOOP_PAUSE",
+};
 
 const LOCALE_SAFE_CHARS_RE = /^[A-Za-z0-9-]+$/;
 
@@ -515,6 +524,52 @@ export function loadProjectConfig(targetDir) {
         hootlMergePolicy,
       };
     }
+    let loop = {
+      budgets: { ...DEFAULT_LOOP_CONFIG.budgets },
+      killSwitchFile: DEFAULT_LOOP_CONFIG.killSwitchFile,
+      killSwitchEnv: DEFAULT_LOOP_CONFIG.killSwitchEnv,
+    };
+    if (raw.loop !== undefined) {
+      if (typeof raw.loop !== "object" || raw.loop === null || Array.isArray(raw.loop)) {
+        throw new Error("Invalid 'loop' configuration: expected an object");
+      }
+      const budgets = { ...DEFAULT_LOOP_CONFIG.budgets };
+      if (raw.loop.budgets !== undefined) {
+        if (
+          typeof raw.loop.budgets !== "object" ||
+          raw.loop.budgets === null ||
+          Array.isArray(raw.loop.budgets)
+        ) {
+          throw new Error("Invalid 'loop.budgets': expected an object");
+        }
+        for (const key of ["maxChanges", "maxIterations", "maxRetriesPerChange"]) {
+          if (raw.loop.budgets[key] !== undefined) {
+            const val = raw.loop.budgets[key];
+            if (typeof val !== "number" || !Number.isInteger(val) || val < 1) {
+              throw new Error(
+                `Invalid 'loop.budgets.${key}': '${val}' (expected a positive integer)`
+              );
+            }
+            budgets[key] = val;
+          }
+        }
+      }
+      const killSwitchFile =
+        raw.loop.killSwitchFile !== undefined
+          ? String(raw.loop.killSwitchFile).trim()
+          : DEFAULT_LOOP_CONFIG.killSwitchFile;
+      if (!killSwitchFile) {
+        throw new Error("Invalid 'loop.killSwitchFile': expected a non-empty string");
+      }
+      const killSwitchEnv =
+        raw.loop.killSwitchEnv !== undefined
+          ? String(raw.loop.killSwitchEnv).trim()
+          : DEFAULT_LOOP_CONFIG.killSwitchEnv;
+      if (!killSwitchEnv) {
+        throw new Error("Invalid 'loop.killSwitchEnv': expected a non-empty string");
+      }
+      loop = { budgets, killSwitchFile, killSwitchEnv };
+    }
     return {
       exists: true,
       path: cfgPath,
@@ -526,6 +581,7 @@ export function loadProjectConfig(targetDir) {
         },
         distribution,
         git,
+        loop,
         locale,
         verification,
         structure: {
